@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: flowdesk-postgres
+    environment:
+      POSTGRES_USER: flowdesk
+      POSTGRES_PASSWORD: flowdesk
+      POSTGRES_DB: flowdesk
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    container_name: flowdesk-redis
+    ports:
+      - "6379:6379"
+
+volumes:
+  postgres_data:
