@@ -1,0 +1,9 @@
+const BASE_URL = '/api/auth';
+
+export const AUTH_API = {
+  REGISTER_URL: BASE_URL + '/register',
+  LOGIN_URL: BASE_URL + '/login',
+  REFRESH_TOKEN: BASE_URL + '/refresh',
+  LOGOUT_URL: BASE_URL + '/logout',
+  GOOGLE_AUTH_URL: BASE_URL + '/google',
+};

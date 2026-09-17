@@ -1,0 +1,98 @@
+<div class="auth-wrapper">
+  <div class="auth-panel">
+    <h2>Create Account</h2>
+
+    <div *ngIf="errorMessage()" class="api-error">{{ errorMessage() }}</div>
+
+    <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+      <div class="input-wrapper">
+        <label for="name">Full Name</label>
+        <input
+          type="text"
+          id="name"
+          formControlName="name"
+          placeholder="Jane Doe"
+          [ngClass]="{ 'has-error': formControls['name'].touched && formControls['name'].invalid }"
+        />
+        <div
+          *ngIf="formControls['name'].touched && formControls['name'].invalid"
+          class="validation-message"
+        >
+          <span *ngIf="formControls['name'].errors?.['required']">Name is required</span>
+        </div>
+      </div>
+
+      <div class="input-wrapper">
+        <label for="email">Email Address</label>
+        <input
+          type="email"
+          id="email"
+          formControlName="email"
+          placeholder="name@company.com"
+          [ngClass]="{
+            'has-error': formControls['email'].touched && formControls['email'].invalid,
+          }"
+        />
+        <div
+          *ngIf="formControls['email'].touched && formControls['email'].invalid"
+          class="validation-message"
+        >
+          <span *ngIf="formControls['email'].errors?.['required']">Email is required</span>
+          <span *ngIf="formControls['email'].errors?.['email']">Please enter a valid email</span>
+        </div>
+      </div>
+
+      <div class="input-wrapper">
+        <label for="password">Password</label>
+        <input
+          type="password"
+          id="password"
+          formControlName="password"
+          placeholder="At least 8 characters"
+          [ngClass]="{
+            'has-error': formControls['password'].touched && formControls['password'].invalid,
+          }"
+        />
+        <div
+          *ngIf="formControls['password'].touched && formControls['password'].invalid"
+          class="validation-message"
+        >
+          <span *ngIf="formControls['password'].errors?.['required']">Password is required</span>
+          <span *ngIf="formControls['password'].errors?.['minlength']"
+            >Password must be at least 8 characters</span
+          >
+        </div>
+      </div>
+
+      <div class="input-wrapper">
+        <label for="confirmPassword">Confirm Password</label>
+        <input
+          type="password"
+          id="confirmPassword"
+          formControlName="confirmPassword"
+          placeholder="Repeat your password"
+          [ngClass]="{
+            'has-error':
+              formControls['confirmPassword'].touched &&
+              (formControls['confirmPassword'].invalid ||
+                registerForm.errors?.['passwordsMismatch']),
+          }"
+        />
+        <div
+          *ngIf="
+            formControls['confirmPassword'].touched && registerForm.errors?.['passwordsMismatch']
+          "
+          class="validation-message"
+        >
+          Passwords do not match
+        </div>
+      </div>
+
+      <button type="submit" class="auth-submit-btn" [disabled]="isSubmitting()">
+        {{ isSubmitting() ? 'Creating account…' : 'Register' }}
+      </button>
+    </form>
+
+    <div class="auth-links">Already have an account? <a routerLink="/auth/login">Sign in</a></div>
+  </div>
+</div>

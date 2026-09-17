@@ -1,0 +1,63 @@
+<div class="auth-wrapper">
+  <div class="auth-panel">
+    <h2>Sign In</h2>
+
+    <div *ngIf="errorMessage()" class="api-error">{{ errorMessage() }}</div>
+
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+      <div class="input-wrapper">
+        <label for="email">Email Address</label>
+        <input
+          type="email"
+          id="email"
+          formControlName="email"
+          placeholder="name@company.com"
+          [ngClass]="{
+            'has-error': formControls['email'].touched && formControls['email'].invalid,
+          }"
+        />
+
+        <div
+          *ngIf="formControls['email'].touched && formControls['email'].invalid"
+          class="validation-message"
+        >
+          <span *ngIf="formControls['email'].errors?.['required']">Email is required</span>
+          <span *ngIf="formControls['email'].errors?.['email']">Please enter a valid email</span>
+        </div>
+      </div>
+
+      <div class="input-wrapper">
+        <label for="password">Password</label>
+        <input
+          type="password"
+          id="password"
+          formControlName="password"
+          placeholder="••••••••"
+          [ngClass]="{
+            'has-error': formControls['password'].touched && formControls['password'].invalid,
+          }"
+        />
+
+        <div
+          *ngIf="formControls['password'].touched && formControls['password'].invalid"
+          class="validation-message"
+        >
+          <span *ngIf="formControls['password'].errors?.['required']">Password is required</span>
+        </div>
+      </div>
+
+      <button type="submit" class="auth-submit-btn" [disabled]="isSubmitting()">
+        {{ isSubmitting() ? 'Signing in…' : 'Sign In' }}
+      </button>
+    </form>
+
+    <div
+      id="googleSignInButton"
+      style="margin-top: 12px; display: flex; justify-content: center"
+    ></div>
+
+    <div class="auth-links">
+      Don't have an account? <a routerLink="/auth/register">Register here</a>
+    </div>
+  </div>
+</div>
