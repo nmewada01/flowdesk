@@ -1,10 +1,10 @@
 services:
   postgres:
     image: postgres:17
-    container_name: flowdesk-postgres
+    container_name: flowdesk
     environment:
-      POSTGRES_USER: flowdesk
-      POSTGRES_PASSWORD: flowdesk
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
       POSTGRES_DB: flowdesk
     ports:
       - "5432:5432"
