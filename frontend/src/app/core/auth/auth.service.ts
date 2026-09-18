@@ -1,4 +1,4 @@
-import { Injectable, signal } from '@angular/core';
+import { inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { ILoginRequest, IRegisterRequest, IUserProfile } from '@flowdesk/shared';
 import { AuthApiService } from '../../features/auth/services/auth-api.service';
@@ -10,11 +10,9 @@ export class AuthService {
   readonly currentUser = this._currentUser.asReadonly();
   private refreshInProgress: Promise<string> | null = null;
 
-  constructor(
-    private readonly authApi: AuthApiService,
-    private readonly tokenStorage: TokenStorageService,
-    private readonly router: Router,
-  ) {}
+  private readonly authApi = inject(AuthApiService);
+  private readonly tokenStorage = inject(TokenStorageService);
+  private readonly router = inject(Router);
 
   isAuthenticated(): boolean {
     return !!this.tokenStorage.accessToken();

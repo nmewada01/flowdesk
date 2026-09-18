@@ -2,7 +2,9 @@
   <div class="auth-panel">
     <h2>Sign In</h2>
 
-    <div *ngIf="errorMessage()" class="api-error">{{ errorMessage() }}</div>
+    @if (errorMessage()) {
+      <div class="api-error">{{ errorMessage() }}</div>
+    }
 
     <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
       <div class="input-wrapper">
@@ -17,13 +19,17 @@
           }"
         />
 
-        <div
-          *ngIf="formControls['email'].touched && formControls['email'].invalid"
-          class="validation-message"
-        >
-          <span *ngIf="formControls['email'].errors?.['required']">Email is required</span>
-          <span *ngIf="formControls['email'].errors?.['email']">Please enter a valid email</span>
-        </div>
+        @if (formControls['email'].touched && formControls['email'].invalid) {
+          <div class="validation-message">
+            @if (formControls['email'].errors?.['required']) {
+              <span>Email is required</span>
+            }
+
+            @if (formControls['email'].errors?.['email']) {
+              <span>Please enter a valid email</span>
+            }
+          </div>
+        }
       </div>
 
       <div class="input-wrapper">
@@ -38,12 +44,13 @@
           }"
         />
 
-        <div
-          *ngIf="formControls['password'].touched && formControls['password'].invalid"
-          class="validation-message"
-        >
-          <span *ngIf="formControls['password'].errors?.['required']">Password is required</span>
-        </div>
+        @if (formControls['password'].touched && formControls['password'].invalid) {
+          <div class="validation-message">
+            @if (formControls['password'].errors?.['required']) {
+              <span>Password is required</span>
+            }
+          </div>
+        }
       </div>
 
       <button type="submit" class="auth-submit-btn" [disabled]="isSubmitting()">

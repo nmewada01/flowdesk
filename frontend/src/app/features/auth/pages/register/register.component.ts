@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import {
   AbstractControl,
   FormBuilder,
@@ -29,12 +29,11 @@ export class RegisterComponent {
   registerForm: FormGroup;
   isSubmitting = signal(false);
   errorMessage = signal<string | null>(null);
+  private readonly fb = inject(FormBuilder);
+  private readonly authService = inject(AuthService);
+  private readonly router = inject(Router);
 
-  constructor(
-    private readonly fb: FormBuilder,
-    private readonly authService: AuthService,
-    private readonly router: Router,
-  ) {
+  constructor() {
     this.registerForm = this.fb.group(
       {
         name: ['', Validators.required],

@@ -1,18 +1,11 @@
-import { Injectable } from '@angular/core';
-import {
-  getError,
-  IResponse,
-  IUserProfile,
-  IAuthResponse,
-  LOCAL_URL,
-  ITokens,
-} from '@flowdesk/shared';
-import { AUTH_API } from '../api-url';
+import { inject, Injectable } from '@angular/core';
+import { getError, IAuthResponse, IResponse, IUserProfile } from '@flowdesk/shared';
 import { HttpService } from '../../../core/services/http.service';
+import { AUTH_API } from '../api-url';
 
 @Injectable({ providedIn: 'root' })
 export class AuthApiService {
-  constructor(private readonly httpService: HttpService) {}
+  private readonly httpService = inject(HttpService);
 
   async register(payload: {
     email: string;

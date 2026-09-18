@@ -1,0 +1,7 @@
+<div style="padding: 40px">
+  <h2>Dashboard</h2>
+  @if (authService.currentUser(); as user) {
+    <p>Signed in as {{ user.email }} ({{ user.roles.join(', ') }})</p>
+  }
+  <button (click)="authService.logout()">Log out</button>
+</div>

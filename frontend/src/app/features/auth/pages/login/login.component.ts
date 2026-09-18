@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { AfterViewInit, Component, signal } from '@angular/core';
+import { AfterViewInit, Component, inject, signal } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '../../../../core/auth/auth.service';
@@ -13,19 +13,18 @@ import { getError } from '@flowdesk/shared';
   styleUrl: './login.component.scss',
 })
 export class LoginComponent implements AfterViewInit {
-  loginForm: FormGroup;
+  loginForm!: FormGroup;
   isSubmitting = signal(false);
   errorMessage = signal<string | null>(null);
   get formControls() {
     return this.loginForm.controls;
   }
+  private readonly fb = inject(FormBuilder);
+  private readonly authService = inject(AuthService);
+  private readonly router = inject(Router);
+  private readonly googleIdentity = inject(GoogleIdentityService);
 
-  constructor(
-    private readonly fb: FormBuilder,
-    private readonly authService: AuthService,
-    private readonly router: Router,
-    private readonly googleIdentity: GoogleIdentityService,
-  ) {
+  coqnstructor() {
     this.loginForm = this.fb.group({
       email: ['', [Validators.required, Validators.email]],
       password: ['', Validators.required],
