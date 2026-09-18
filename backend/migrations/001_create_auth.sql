@@ -1,4 +1,6 @@
 
+    -- Up Migration
+    
     CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
     -- ========== USERS ==========
@@ -102,3 +104,12 @@
     FROM flowdesk.roles r, flowdesk.permissions p
     WHERE r.name = 'viewer' AND p.name IN ('projects:read', 'users:read');
   
+
+    -- Down Migration
+
+    DROP TABLE IF EXISTS flowdesk.refresh_tokens CASCADE;
+    DROP TABLE IF EXISTS flowdesk.user_roles CASCADE;
+    DROP TABLE IF EXISTS flowdesk.role_permissions CASCADE;
+    DROP TABLE IF EXISTS flowdesk.permissions CASCADE;
+    DROP TABLE IF EXISTS flowdesk.roles CASCADE;
+    DROP TABLE IF EXISTS flowdesk.users CASCADE;

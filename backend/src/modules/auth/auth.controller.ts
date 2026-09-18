@@ -1,3 +1,4 @@
+import { IAuthResponse } from '@flowdesk/shared';
 import {
   Body,
   Controller,
@@ -6,70 +7,100 @@ import {
   HttpStatus,
   Post,
   Req,
+  Res,
   UseGuards,
 } from '@nestjs/common';
-import { UserResponseDto } from '../users/dto/user.dto';
+import type { Request, Response } from 'express';
+import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { AuthService } from './auth.service';
 import { RequirePermissions } from './decorators/permissions.decorator';
 import { GoogleLoginDto, LoginDto, RegisterDto } from './dto/identify.dto';
-import { RefreshTokenDto } from './dto/refresh-token.dto';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import { PermissionsGuard } from './guards/permissions.guard';
-import { ApiNotFoundResponse, ApiOkResponse } from '@nestjs/swagger';
-import { IAuthResponse, IUserProfile } from '@flowdesk/shared';
+import type { JwtPayload } from './strategies/jwt.strategies';
+
+const REFRESH_COOKIE_NAME = 'refreshToken';
+const REFRESH_COOKIE_PATH = '/auth';
+const REFRESH_COOKIE_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000; // keep in sync with REFRESH_TOKEN_TTL_DAYS in auth.service.ts
 
 @Controller('auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
-  @ApiNotFoundResponse({ description: 'No Match Found' })
-  @ApiOkResponse({ type: RegisterDto })
   @Post('register')
-  async register(@Body() dto: RegisterDto): Promise<IUserProfile> {
-    return await this.authService.register(dto);
+  register(@Body() dto: RegisterDto) {
+    return this.authService.register(dto);
   }
 
-  @ApiNotFoundResponse({ description: 'No Match Found' })
-  @ApiOkResponse({ type: LoginDto })
   @Post('login')
-  async login(@Body() dto: LoginDto): Promise<IAuthResponse> {
-    return await this.authService.login(dto);
+  async login(
+    @Body() dto: LoginDto,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<IAuthResponse> {
+    const { refreshToken, accessToken, user } =
+      await this.authService.login(dto);
+    this.setRefreshCookie(res, refreshToken);
+    return { accessToken, user };
   }
 
-  // No JwtAuthGuard here on purpose — the access token may well be expired
-  // (that's the whole reason the client is calling this). Identity is
-  // proven by possession of a valid refresh token instead.
-  @ApiNotFoundResponse({ description: 'No Match Found' })
-  @ApiOkResponse({ type: RefreshTokenDto })
+  @Post('google')
+  async google(
+    @Body() dto: GoogleLoginDto,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<IAuthResponse> {
+    const { refreshToken, accessToken, user } =
+      await this.authService.loginWithGoogle(dto.idToken);
+    this.setRefreshCookie(res, refreshToken);
+    return { accessToken, user };
+  }
+
+  // No body needed — the browser attaches the cookie automatically. For
+  // Postman testing, set the "refreshToken" cookie on the request manually.
   @Post('refresh')
-  refresh(@Body() dto: RefreshTokenDto) {
-    return this.authService.refresh(dto.refreshToken);
+  async refresh(
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const { refreshToken, accessToken, user } = await this.authService.refresh(
+      req.cookies?.[REFRESH_COOKIE_NAME] as string,
+    );
+    this.setRefreshCookie(res, refreshToken);
+    return { accessToken, user };
   }
 
-  @ApiNotFoundResponse({ description: 'No Match Found' })
-  @ApiOkResponse({ type: RefreshTokenDto })
   @Post('logout')
   @HttpCode(HttpStatus.NO_CONTENT)
-  async logout(@Body() dto: RefreshTokenDto): Promise<boolean> {
-    return await this.authService.logout(dto.refreshToken);
+  async logout(
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<void> {
+    const token = req.cookies?.[REFRESH_COOKIE_NAME] as string;
+    if (token) {
+      await this.authService.logout(token);
+    }
+    res.clearCookie(REFRESH_COOKIE_NAME, { path: REFRESH_COOKIE_PATH });
   }
 
-  @ApiNotFoundResponse({ description: 'No Match Found' })
-  @ApiOkResponse({ type: UserResponseDto })
+  @UseGuards(JwtAuthGuard)
+  @Get('me')
+  me(@CurrentUser() user: JwtPayload) {
+    return user;
+  }
+
   @UseGuards(JwtAuthGuard, PermissionsGuard)
   @RequirePermissions('users:manage')
   @Get('admin-only')
-  adminOnly(@Req() req: UserResponseDto) {
-    return {
-      message: `Hello ${req.email}, you have users:manage`,
-      user: req,
-    };
+  adminOnly(@CurrentUser() user: JwtPayload) {
+    return { message: `Hello ${user.email}, you have users:manage`, user };
   }
 
-  @ApiNotFoundResponse({ description: 'No Match Found' })
-  @ApiOkResponse({ type: GoogleLoginDto })
-  @Post('google')
-  async google(@Body() dto: GoogleLoginDto): Promise<IAuthResponse> {
-    return await this.authService.loginWithGoogle(dto.idToken);
+  private setRefreshCookie(res: Response, refreshToken: string): void {
+    res.cookie(REFRESH_COOKIE_NAME, refreshToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      path: REFRESH_COOKIE_PATH,
+      maxAge: REFRESH_COOKIE_MAX_AGE_MS,
+    });
   }
 }

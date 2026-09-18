@@ -52,7 +52,7 @@ export class LoginComponent implements AfterViewInit {
 
       await this.router.navigate(['/dashboard']);
     } catch (error) {
-      throw getError(error);
+      this.errorMessage.set(getError(error).message);
     } finally {
       this.isSubmitting.set(false);
     }
@@ -67,7 +67,7 @@ export class LoginComponent implements AfterViewInit {
 
       await this.router.navigate(['/dashboard']);
     } catch (error) {
-      this.errorMessage.set(getError(error));
+      this.errorMessage.set(getError(error).message);
     } finally {
       this.isSubmitting.set(false);
     }

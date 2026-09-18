@@ -46,25 +46,20 @@ export class AuthApiService {
     }
   }
 
-  async refresh(refreshToken: string): Promise<ITokens> {
+  async refresh(): Promise<IAuthResponse> {
     try {
       const response = await this.httpService.postRequest<
-        IResponse<{ accessToken: string; refreshToken: string }>
-      >(AUTH_API.REFRESH_TOKEN, { refreshToken });
-
-      return response.data ? response.data : ({} as { accessToken: string; refreshToken: string });
+        IResponse<{ accessToken: string; user: IUserProfile }>
+      >(AUTH_API.REFRESH_TOKEN, {});
+      return response.data ? response.data : ({} as IAuthResponse);
     } catch (error) {
       throw getError(error);
     }
   }
 
-  async logout(refreshToken: string): Promise<boolean> {
+  async logout(): Promise<void> {
     try {
-      const response = await this.httpService.postRequest<IResponse<boolean>>(AUTH_API.LOGOUT_URL, {
-        refreshToken,
-      });
-      console.log('response: ', response);
-      return response.data ? response.data : false;
+      await this.httpService.postRequest(AUTH_API.LOGOUT_URL, {});
     } catch (error) {
       throw getError(error);
     }

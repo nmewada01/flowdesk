@@ -8,8 +8,13 @@ export interface IUserProfile {
   roles: string[];
 }
 
-export interface IAuthResponse extends ITokens {
+export interface IAuthResult extends IAuthResponse {
+  refreshToken: string;
+}
+
+export interface IAuthResponse {
   user: IUserProfile;
+  accessToken: string;
 }
 
 export interface ITokens {

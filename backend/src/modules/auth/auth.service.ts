@@ -1,3 +1,4 @@
+import { IAuthResult, ITokens, IUserProfile } from '@flowdesk/shared';
 import {
   ConflictException,
   Inject,
@@ -8,14 +9,13 @@ import {
 import { JwtService } from '@nestjs/jwt';
 import { InjectModel } from '@nestjs/sequelize';
 import * as bcrypt from 'bcrypt';
-import * as crypto from 'crypto';
+import { OAuth2Client } from 'google-auth-library';
+import * as crypto from 'node:crypto';
 import { RolesService } from '../roles/roles.service';
 import { UserModel } from '../users/models/user.model';
 import { UsersService } from '../users/users.service';
 import { LoginDto, RegisterDto } from './dto/identify.dto';
 import { RefreshToken } from './models/refresh-token.model';
-import { OAuth2Client } from 'google-auth-library';
-import { IAuthResponse, ITokens, IUserProfile } from '@flowdesk/shared';
 
 const BCRYPT_SALT_ROUNDS = 12;
 const REFRESH_TOKEN_TTL_DAYS = 30;
@@ -87,7 +87,7 @@ export class AuthService {
     }
   }
 
-  async login(dto: LoginDto): Promise<IAuthResponse> {
+  async login(dto: LoginDto): Promise<IAuthResult> {
     this.logger.log(`AuthService::login::Initiated :: ${dto.email}`);
 
     try {
@@ -109,10 +109,13 @@ export class AuthService {
     }
   }
 
-  async refresh(rawRefreshToken: string): Promise<ITokens> {
+  async refresh(rawRefreshToken: string): Promise<IAuthResult> {
     this.logger.log('AuthService::refresh::Initiated');
 
     try {
+      if (!rawRefreshToken) {
+        throw new UnauthorizedException('No refresh token provided');
+      }
       const tokenHash = this.hashToken(rawRefreshToken);
 
       const tokenRow = await this.refreshTokenModel.findOne({
@@ -162,7 +165,7 @@ export class AuthService {
 
       this.logger.log(`AuthService::refresh::Completed :: ${tokenRow.userId}`);
 
-      return tokens;
+      return { ...tokens, user: this.toSafeUser(user) };
     } catch (error) {
       this.logger.error('AuthService::refresh::Error', error);
       throw error;
@@ -251,7 +254,7 @@ export class AuthService {
     return crypto.createHash('sha256').update(rawToken).digest('hex');
   }
 
-  async loginWithGoogle(idToken: string): Promise<IAuthResponse> {
+  async loginWithGoogle(idToken: string): Promise<IAuthResult> {
     this.logger.log('AuthService::loginWithGoogle::Initiated');
 
     try {

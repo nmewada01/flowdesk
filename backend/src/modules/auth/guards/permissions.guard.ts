@@ -5,10 +5,15 @@ import {
   Injectable,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
+import { Request } from 'express';
 import { RolesService } from '../../roles/roles.service';
 import { PERMISSIONS_KEY } from '../decorators/permissions.decorator';
+import { JwtPayload } from '../strategies/jwt.strategies';
 
-// Runs AFTER JwtAuthGuard — it needs req.user to already be populated.
+interface RequestWithUser extends Request {
+  user: JwtPayload;
+}
+
 @Injectable()
 export class PermissionsGuard implements CanActivate {
   constructor(
@@ -21,9 +26,9 @@ export class PermissionsGuard implements CanActivate {
       PERMISSIONS_KEY,
       [context.getHandler(), context.getClass()],
     );
-    if (!required || required.length === 0) return true; // no @RequirePermissions on this route
+    if (!required || required.length === 0) return true;
 
-    const { user } = context.switchToHttp().getRequest();
+    const { user } = context.switchToHttp().getRequest<RequestWithUser>();
     const granted = await this.rolesService.getPermissionNamesForRoles(
       user.roles,
     );

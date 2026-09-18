@@ -74,7 +74,7 @@ export class RegisterComponent {
       // The user must perform a fresh login.
       await this.router.navigate(['/auth/login']);
     } catch (error) {
-      throw getError(error);
+      this.errorMessage.set(getError(error).message);
     } finally {
       this.isSubmitting.set(false);
     }
