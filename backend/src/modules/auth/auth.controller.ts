@@ -20,7 +20,7 @@ import { PermissionsGuard } from './guards/permissions.guard';
 import type { JwtPayload } from './strategies/jwt.strategies';
 
 const REFRESH_COOKIE_NAME = 'refreshToken';
-const REFRESH_COOKIE_PATH = '/auth';
+const REFRESH_COOKIE_PATH = '/';
 const REFRESH_COOKIE_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000; // keep in sync with REFRESH_TOKEN_TTL_DAYS in auth.service.ts
 
 @Controller('auth')

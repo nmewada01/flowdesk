@@ -24,14 +24,11 @@ export class AuthApiService {
   }
 
   async login(payload: { email: string; password: string }): Promise<IAuthResponse> {
-    console.log('payload: ', payload);
     try {
-      console.log('AUTH_API.LOGIN_URL: ', AUTH_API.LOGIN_URL);
       const response = await this.httpService.postRequest<IResponse<IAuthResponse>>(
         AUTH_API.LOGIN_URL,
         payload,
       );
-      console.log('response: ', response);
 
       return response.data ? response.data : ({} as IAuthResponse);
     } catch (error) {

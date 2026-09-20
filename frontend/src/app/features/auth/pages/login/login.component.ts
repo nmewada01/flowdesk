@@ -24,7 +24,7 @@ export class LoginComponent implements AfterViewInit {
   private readonly router = inject(Router);
   private readonly googleIdentity = inject(GoogleIdentityService);
 
-  coqnstructor() {
+  constructor() {
     this.loginForm = this.fb.group({
       email: ['', [Validators.required, Validators.email]],
       password: ['', Validators.required],

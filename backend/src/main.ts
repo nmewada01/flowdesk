@@ -15,4 +15,7 @@ async function bootstrap() {
   app.enableCors({ origin: 'http://localhost:4200', credentials: true });
   await app.listen(process.env.PORT ?? 3000);
 }
-bootstrap();
+bootstrap().catch((error) => {
+  console.error(error);
+  process.exit(1);
+});
