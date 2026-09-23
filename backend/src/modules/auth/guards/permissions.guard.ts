@@ -8,7 +8,7 @@ import { Reflector } from '@nestjs/core';
 import { Request } from 'express';
 import { RolesService } from '../../roles/roles.service';
 import { PERMISSIONS_KEY } from '../decorators/permissions.decorator';
-import { JwtPayload } from '../strategies/jwt.strategies';
+import { JwtPayload } from '../../../common/interface/identity.interface';
 
 interface RequestWithUser extends Request {
   user: JwtPayload;

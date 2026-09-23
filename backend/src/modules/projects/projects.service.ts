@@ -1,0 +1,148 @@
+import {
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
+import { InjectModel } from '@nestjs/sequelize';
+import { IProjectDetail, IProjectSummary } from '@flowdesk/shared';
+import { ProjectModel } from './models/project.model';
+import { ProjectMember } from './models/project-member.model';
+import { UserModel } from '../users/models/user.model';
+import { CreateProjectDto } from './dto/create-project.dto';
+import { UpdateProjectDto } from './dto/update-project.dto';
+
+@Injectable()
+export class ProjectsService {
+  private readonly logger = new Logger(ProjectsService.name);
+
+  constructor(
+    @InjectModel(ProjectModel)
+    private readonly projectModel: typeof ProjectModel,
+    @InjectModel(ProjectMember)
+    private readonly projectMemberModel: typeof ProjectMember,
+  ) {}
+
+  async create(
+    dto: CreateProjectDto,
+    creatorId: number,
+  ): Promise<IProjectDetail> {
+    const key = dto.key.toUpperCase();
+    console.log('key: ', key);
+    const existing = await this.projectModel.findOne({ where: { key } });
+    console.log('existing: ', existing);
+    if (existing) {
+      throw new ConflictException(`A project with key "${key}" already exists`);
+    }
+
+    const project = await this.projectModel.create({
+      name: dto.name,
+      key,
+      description: dto.description ?? null,
+      status: 'active',
+      createdBy: creatorId,
+    } as ProjectModel);
+    console.log('project: ', project);
+
+    // Creator becomes the first member automatically — otherwise they'd
+    // create a project they immediately can't see in "My Projects".
+    await project.$add('members', creatorId);
+
+    this.logger.log(
+      `ProjectsService::create::Completed :: ${project.projectId}`,
+    );
+    return this.toDetail(project, 1);
+  }
+
+  async findAllForUser(userId: number): Promise<IProjectSummary[]> {
+    const projects = await this.projectModel.findAll({
+      include: [{ model: UserModel, where: { userId }, attributes: [] }],
+    });
+
+    return Promise.all(
+      projects.map(async (project) => {
+        const memberCount = await this.projectMemberModel.count({
+          where: { projectId: project.projectId },
+        });
+        return this.toSummary(project, memberCount);
+      }),
+    );
+  }
+
+  async findOne(projectId: number, userId: number): Promise<IProjectDetail> {
+    const project = await this.projectModel.findByPk(projectId);
+    if (!project) throw new NotFoundException('Project not found');
+
+    await this.assertMembership(projectId, userId);
+
+    const memberCount = await this.projectMemberModel.count({
+      where: { projectId },
+    });
+    return this.toDetail(project, memberCount);
+  }
+
+  async update(
+    projectId: number,
+    dto: UpdateProjectDto,
+  ): Promise<IProjectDetail> {
+    const project = await this.projectModel.findByPk(projectId);
+    if (!project) throw new NotFoundException('Project not found');
+
+    if (dto.name !== undefined) project.name = dto.name;
+    if (dto.description !== undefined) project.description = dto.description;
+    if (dto.status !== undefined) project.status = dto.status;
+    await project.save();
+
+    const memberCount = await this.projectMemberModel.count({
+      where: { projectId },
+    });
+    return this.toDetail(project, memberCount);
+  }
+
+  async remove(projectId: number): Promise<void> {
+    const deleted = await this.projectModel.destroy({ where: { projectId } });
+    if (!deleted) throw new NotFoundException('Project not found');
+  }
+
+  async addMember(projectId: number, userId: number): Promise<void> {
+    const project = await this.projectModel.findByPk(projectId);
+    console.log('project: ', project);
+    if (!project) throw new NotFoundException('Project not found');
+    await project.$add('members', userId);
+  }
+
+  async assertMembership(projectId: number, userId: number): Promise<void> {
+    const membership = await this.projectMemberModel.findOne({
+      where: { projectId, userId },
+    });
+    if (!membership)
+      throw new ForbiddenException('You are not a member of this project');
+  }
+
+  private toSummary(
+    project: ProjectModel,
+    memberCount: number,
+  ): IProjectSummary {
+    return {
+      projectId: project.projectId,
+      name: project.name,
+      key: project.key,
+      description: project.description ?? '',
+      status: project.status,
+      openIssues: 0, // wired up once the Issues module exists
+      completedIssues: 0,
+      memberCount,
+      lastActivityAt: project.updatedAt.toISOString(),
+    };
+  }
+
+  private toDetail(project: ProjectModel, memberCount: number): IProjectDetail {
+    return {
+      ...this.toSummary(project, memberCount),
+      createdBy: project.createdBy,
+      createdAt: project.createdAt.toISOString(),
+      updatedAt: project.updatedAt.toISOString(),
+    };
+  }
+}

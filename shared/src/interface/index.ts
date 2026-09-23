@@ -1,3 +1,5 @@
 export * from "./authentication.interface";
 export * from "./error.interface";
 export * from "./response.interface";
+export * from "./dashboard.interface";
+export * from "./project.interface";

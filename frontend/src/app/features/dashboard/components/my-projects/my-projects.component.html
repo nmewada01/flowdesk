@@ -1,0 +1,39 @@
+<div class="fd-card">
+  <div class="section-header">
+    <h3 class="fd-section-title">My Projects</h3>
+    @if (canCreate()) {
+      <button class="create-btn" (click)="onCreateProject()">+ Create Project</button>
+    }
+  </div>
+  <div class="project-list">
+    @for (project of projects(); track project.projectId) {
+      <div
+        class="project-row"
+        role="button"
+        tabindex="0"
+        (click)="openProject(project.projectId)"
+        (keydown.enter)="openProject(project.projectId)"
+        (keydown.space)="openProject(project.projectId)"
+      >
+        <div class="project-main">
+          <span class="project-key">{{ project.key }}</span>
+
+          <div>
+            <div class="project-name">{{ project.name }}</div>
+            <div class="project-desc">{{ project.description }}</div>
+          </div>
+        </div>
+
+        <div class="project-meta">
+          <span class="fd-badge" [ngClass]="'fd-status-' + project.status">
+            {{ project.status }}
+          </span>
+
+          <span>{{ project.openIssues }} open</span>
+          <span>{{ project.completedIssues }} done</span>
+          <span>{{ project.memberCount }} members</span>
+        </div>
+      </div>
+    }
+  </div>
+</div>

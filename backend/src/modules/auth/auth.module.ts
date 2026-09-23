@@ -33,5 +33,6 @@ import { OAuth2Client } from 'google-auth-library';
         ),
     },
   ],
+  exports: [PermissionsGuard],
 })
 export class AuthModule {}

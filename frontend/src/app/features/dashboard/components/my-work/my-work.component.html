@@ -1,0 +1,31 @@
+<div class="fd-card">
+  <h3 class="fd-section-title">My Work</h3>
+  <div class="issue-list">
+    @for (issue of issues(); track $index) {
+      <div
+        class="issue-row"
+        (click)="openIssue(issue)"
+        (keydown.enter)="openIssue(issue)"
+        (keydown.space)="openIssue(issue)"
+        tabindex="0"
+      >
+        <span class="issue-key">{{ issue.key }}</span>
+        <span class="issue-title">{{ issue.title }}</span>
+        <span class="fd-badge" [ngClass]="'fd-badge-' + issue.status">{{
+          issue.status.replace('-', ' ')
+        }}</span>
+        <span class="fd-badge" [ngClass]="'fd-badge-' + issue.priority">{{ issue.priority }}</span>
+
+        @if (issue.dueDate) {
+          <span class="due" [class.overdue]="issue.isOverdue">{{
+            issue.isOverdue ? 'Overdue' : 'Due'
+          }}</span>
+        }
+      </div>
+    }
+
+    @if (issues().length === 0) {
+      <div class="empty">Nothing assigned to you right now 🎉</div>
+    }
+  </div>
+</div>

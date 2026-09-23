@@ -1,0 +1,46 @@
+.project-page {
+  padding: 32px;
+  max-width: 800px;
+  margin: 0 auto;
+}
+.project-page > a {
+  color: var(--fd-primary);
+  text-decoration: none;
+  font-size: 14px;
+}
+.project-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0 8px;
+}
+.project-header h2 {
+  margin: 0;
+  font-size: 22px;
+}
+.project-key {
+  font-weight: 700;
+  font-size: 12px;
+  color: var(--fd-primary);
+  background: #eef2ff;
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+.project-desc {
+  color: var(--fd-text-muted);
+}
+.project-stats {
+  display: flex;
+  gap: 18px;
+  font-size: 14px;
+  color: var(--fd-text-muted);
+  margin: 16px 0;
+}
+.coming-soon {
+  font-size: 13px;
+  color: var(--fd-text-muted);
+  font-style: italic;
+}
+.error-text {
+  color: var(--fd-danger);
+}

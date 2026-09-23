@@ -12,12 +12,12 @@ import {
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import type { JwtPayload } from '../../common/interface/identity.interface';
 import { AuthService } from './auth.service';
 import { RequirePermissions } from './decorators/permissions.decorator';
 import { GoogleLoginDto, LoginDto, RegisterDto } from './dto/identify.dto';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import { PermissionsGuard } from './guards/permissions.guard';
-import type { JwtPayload } from './strategies/jwt.strategies';
 
 const REFRESH_COOKIE_NAME = 'refreshToken';
 const REFRESH_COOKIE_PATH = '/';

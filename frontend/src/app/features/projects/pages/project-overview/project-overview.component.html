@@ -1,0 +1,33 @@
+<div class="project-page">
+  <a routerLink="/dashboard">&larr; Back to dashboard</a>
+
+  @if (!isLoading()) {
+    @if (project(); as p) {
+      <div class="project-header">
+        <span class="project-key">{{ p.key }}</span>
+
+        <h2>{{ p.name }}</h2>
+
+        <span class="fd-badge" [ngClass]="'fd-status-' + p.status">
+          {{ p.status }}
+        </span>
+      </div>
+
+      <p class="project-desc">
+        {{ p.description || 'No description yet.' }}
+      </p>
+
+      <div class="project-stats">
+        <span>{{ p.memberCount }} members</span>
+        <span>{{ p.openIssues }} open issues</span>
+        <span>{{ p.completedIssues }} completed</span>
+      </div>
+
+      <p class="coming-soon">Issues, Board, Members, Activity, and Settings tabs land here next.</p>
+    } @else {
+      <p class="error-text">{{ errorMessage() }}</p>
+    }
+  } @else {
+    <p>Loading project…</p>
+  }
+</div>

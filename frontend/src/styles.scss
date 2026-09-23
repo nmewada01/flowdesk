@@ -1,1 +1,78 @@
 /* You can add global styles to this file, and also import other style files */
+:root {
+  --fd-bg: #f7f8fa;
+  --fd-card-bg: #ffffff;
+  --fd-border: #e2e5ea;
+  --fd-text: #1a1d23;
+  --fd-text-muted: #6b7280;
+  --fd-primary: #4f46e5;
+  --fd-danger: #dc2626;
+  --fd-radius: 10px;
+}
+
+.fd-card {
+  background: var(--fd-card-bg);
+  border: 1px solid var(--fd-border);
+  border-radius: var(--fd-radius);
+  padding: 20px;
+}
+
+.fd-section-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--fd-text);
+  margin: 0 0 12px;
+}
+
+.fd-badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: capitalize;
+}
+.fd-badge-todo {
+  background: #eef2ff;
+  color: #4338ca;
+}
+.fd-badge-in-progress {
+  background: #fef3c7;
+  color: #b45309;
+}
+.fd-badge-qa {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+.fd-badge-done {
+  background: #dcfce7;
+  color: #15803d;
+}
+.fd-badge-low {
+  background: #f3f4f6;
+  color: #4b5563;
+}
+.fd-badge-medium {
+  background: #fef3c7;
+  color: #b45309;
+}
+.fd-badge-high {
+  background: #ffedd5;
+  color: #c2410c;
+}
+.fd-badge-urgent {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+.fd-status-active {
+  background: #dcfce7;
+  color: #15803d;
+}
+.fd-status-on-hold {
+  background: #fef3c7;
+  color: #b45309;
+}
+.fd-status-completed {
+  background: #e5e7eb;
+  color: #374151;
+}

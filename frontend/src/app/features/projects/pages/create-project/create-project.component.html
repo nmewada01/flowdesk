@@ -1,0 +1,66 @@
+<div class="auth-wrapper">
+  <div class="auth-panel">
+    <h2>Create Project</h2>
+    @if (errorMessage()) {
+      <div class="api-error">{{ errorMessage() }}</div>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+      <div class="input-wrapper">
+        <label for="name">Project Name</label>
+        <input
+          type="text"
+          id="name"
+          formControlName="name"
+          placeholder="FlowDesk Core"
+          [ngClass]="{ 'has-error': formControls['name'].touched && formControls['name'].invalid }"
+        />
+        @if (formControls['name'].touched && formControls['name'].invalid) {
+          <div class="validation-message">
+            @if (formControls['name'].errors?.['required']) {
+              <span>Project name is required</span>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="input-wrapper">
+        <label for="key">Project Key</label>
+        <input
+          type="text"
+          id="key"
+          formControlName="key"
+          placeholder="FD"
+          (input)="onKeyInput($event)"
+          [ngClass]="{ 'has-error': formControls['key'].touched && formControls['key'].invalid }"
+        />
+        @if (formControls['key'].touched && formControls['key'].invalid) {
+          <div class="validation-message">
+            @if (formControls['key'].errors?.['required']) {
+              <span>Project key is required</span>
+            }
+            @if (formControls['key'].errors?.['pattern']) {
+              <span>2-10 letters/numbers, no spaces</span>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="input-wrapper">
+        <label for="description">Description (optional)</label>
+        <textarea
+          id="description"
+          formControlName="description"
+          rows="3"
+          placeholder="What is this project about?"
+        ></textarea>
+      </div>
+
+      <button type="submit" class="auth-submit-btn" [disabled]="isSubmitting()">
+        {{ isSubmitting() ? 'Creating…' : 'Create Project' }}
+      </button>
+    </form>
+
+    <div class="auth-links"><a routerLink="/dashboard">Cancel and go back</a></div>
+  </div>
+</div>

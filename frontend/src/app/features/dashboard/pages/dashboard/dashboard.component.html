@@ -1,7 +1,20 @@
-<div style="padding: 40px">
-  <h2>Dashboard</h2>
-  @if (authService.currentUser(); as user) {
-    <p>Signed in as {{ user.email }} ({{ user.roles.join(', ') }})</p>
-  }
-  <button (click)="authService.logout()">Log out</button>
+<div class="dashboard-page" *ngIf="!isLoading(); else loadingTpl">
+  <app-welcome-banner [userName]="authService.currentUser()?.name ?? 'there'" />
+
+  <app-stats-overview [stats]="overview()!.stats" />
+
+  <div class="dashboard-grid">
+    <div class="dashboard-main">
+      <app-my-projects [projects]="overview()!.projects" [canCreate]="canCreateProject()" />
+      <app-my-work [issues]="overview()!.myWork" />
+      <app-recent-activity [activities]="overview()!.recentActivity" />
+    </div>
+    <div class="dashboard-side">
+      <app-notifications-panel [notifications]="overview()!.notifications" />
+    </div>
+  </div>
 </div>
+
+<ng-template #loadingTpl>
+  <div class="dashboard-loading">Loading your dashboard…</div>
+</ng-template>

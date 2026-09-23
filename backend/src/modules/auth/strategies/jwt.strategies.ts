@@ -1,12 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
-
-export interface JwtPayload {
-  sub: number;
-  email: string;
-  roles: string[];
-}
+import { JwtPayload } from '../../../common/interface/identity.interface';
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
@@ -20,6 +15,6 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
 
   // Whatever this returns becomes `req.user` in every controller.
   validate(payload: JwtPayload) {
-    return { userId: payload.sub, email: payload.email, roles: payload.roles };
+    return { sub: payload.sub, email: payload.email, roles: payload.roles };
   }
 }

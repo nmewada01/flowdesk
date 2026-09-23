@@ -1,0 +1,18 @@
+import { Routes } from '@angular/router';
+
+export const PROJECTS_ROUTES: Routes = [
+  {
+    path: 'new',
+    loadComponent: () =>
+      import('./pages/create-project/create-project.component').then(
+        (m) => m.CreateProjectComponent,
+      ),
+  },
+  {
+    path: ':projectId',
+    loadComponent: () =>
+      import('./pages/project-overview/project-overview.component').then(
+        (m) => m.ProjectOverviewComponent,
+      ),
+  },
+];

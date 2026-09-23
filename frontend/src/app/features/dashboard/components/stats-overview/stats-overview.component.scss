@@ -1,0 +1,20 @@
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 14px;
+}
+.stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 18px;
+}
+.stat-value {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--fd-text);
+}
+.stat-label {
+  font-size: 13px;
+  color: var(--fd-text-muted);
+}

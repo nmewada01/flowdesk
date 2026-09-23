@@ -1,0 +1,20 @@
+<div class="fd-card">
+  <h3 class="fd-section-title">Notifications</h3>
+  <div class="notif-list">
+    @for (notification of notifications(); track $index) {
+      <div class="notif-row" [class.unread]="!notification.isRead">
+        @if (!notification.isRead) {
+          <span class="notif-dot"></span>
+        }
+        <div>
+          <div class="notif-text">{{ notification.message }}</div>
+          <div class="notif-time">{{ timeAgo(notification.timestamp) }}</div>
+        </div>
+      </div>
+    }
+
+    @if (notifications().length === 0) {
+      <div class="empty">You're all caught up</div>
+    }
+  </div>
+</div>

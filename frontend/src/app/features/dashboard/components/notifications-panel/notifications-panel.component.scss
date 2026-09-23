@@ -1,0 +1,40 @@
+.notif-list {
+  display: flex;
+  flex-direction: column;
+  margin-top: 8px;
+}
+.notif-row {
+  display: flex;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--fd-border);
+}
+.notif-row:last-child {
+  border-bottom: none;
+}
+.notif-row.unread {
+  background: #f5f6ff;
+  border-radius: 6px;
+  padding-left: 8px;
+}
+.notif-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--fd-primary);
+  margin-top: 6px;
+  flex-shrink: 0;
+}
+.notif-text {
+  font-size: 13px;
+  color: var(--fd-text);
+}
+.notif-time {
+  font-size: 11px;
+  color: var(--fd-text-muted);
+}
+.empty {
+  padding: 16px 0;
+  color: var(--fd-text-muted);
+  font-size: 14px;
+}
