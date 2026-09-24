@@ -1,4 +1,4 @@
-@if (!isLoading) {
+@if (!isLoading()) {
   <div class="dashboard-page">
     <app-welcome-banner [userName]="authService.currentUser()?.name ?? 'there'" />
 
