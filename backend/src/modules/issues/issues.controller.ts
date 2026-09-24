@@ -77,7 +77,7 @@ export class IssuesController {
     @CurrentUser() user: JwtPayload,
   ): Promise<IIssueDetail> {
     await this.projectsService.assertMembership(projectId, user.sub);
-    return this.issuesService.update(projectId, issueId, dto);
+    return this.issuesService.update(projectId, issueId, dto, user.sub);
   }
 
   @UseGuards(PermissionsGuard)

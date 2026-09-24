@@ -13,6 +13,7 @@ import { UserModel } from '../users/models/user.model';
 import { CreateProjectDto } from './dto/create-project.dto';
 import { UpdateProjectDto } from './dto/update-project.dto';
 import { IssueModel } from '../issues/model/issue.model';
+import { ActivityLogService } from '../activity/activity-log.service';
 
 @Injectable()
 export class ProjectsService {
@@ -24,6 +25,7 @@ export class ProjectsService {
     @InjectModel(ProjectMember)
     private readonly projectMemberModel: typeof ProjectMember,
     @InjectModel(IssueModel) private readonly issueModel: typeof IssueModel,
+    private readonly activityLogService: ActivityLogService,
   ) {}
 
   async create(
@@ -51,6 +53,12 @@ export class ProjectsService {
     // create a project they immediately can't see in "My Projects".
     await project.$add('members', creatorId);
 
+    await this.activityLogService.recordProjectActivity(
+      project.projectId,
+      creatorId,
+      'project_created',
+      `created the project ${project.name}`,
+    );
     this.logger.log(
       `ProjectsService::create::Completed :: ${project.projectId}`,
     );
@@ -107,11 +115,20 @@ export class ProjectsService {
     if (!deleted) throw new NotFoundException('Project not found');
   }
 
-  async addMember(projectId: number, userId: number): Promise<void> {
+  async addMember(
+    projectId: number,
+    userId: number,
+    activityId: number,
+  ): Promise<void> {
     const project = await this.projectModel.findByPk(projectId);
-    console.log('project: ', project);
     if (!project) throw new NotFoundException('Project not found');
     await project.$add('members', userId);
+    await this.activityLogService.recordProjectActivity(
+      projectId,
+      activityId,
+      'member_added',
+      'added a new member',
+    );
   }
 
   async assertMembership(projectId: number, userId: number): Promise<void> {

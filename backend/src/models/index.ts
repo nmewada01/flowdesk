@@ -7,6 +7,7 @@ import { RefreshToken } from '../modules/auth/models/refresh-token.model';
 import { ProjectMember } from '../modules/projects/models/project-member.model';
 import { ProjectModel } from '../modules/projects/models/project.model';
 import { IssueModel } from '../modules/issues/model/issue.model';
+import { ActivityLogModel } from '../modules/activity/models/acitivity-log.model';
 
 export const modelsList = [
   UserModel,
@@ -18,4 +19,5 @@ export const modelsList = [
   ProjectMember,
   ProjectModel,
   IssueModel,
+  ActivityLogModel,
 ];

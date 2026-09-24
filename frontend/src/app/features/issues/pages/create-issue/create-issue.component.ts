@@ -4,7 +4,7 @@ import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { getError } from '@flowdesk/shared';
 import { ProjectsApiService } from '../../../projects/services/projects-api.service';
-import { IssuesApiService } from '../../issues-api.service';
+import { IssuesApiService } from '../../services/issues-api.service';
 
 @Component({
   selector: 'app-create-issue',

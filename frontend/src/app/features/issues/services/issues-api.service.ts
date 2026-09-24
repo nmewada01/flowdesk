@@ -6,8 +6,8 @@ import {
   ICreateIssueRequest,
   IUpdateIssueRequest,
 } from '@flowdesk/shared';
-import { HttpService } from '../../core/services/http.service';
-import { ISSUES_API } from './api-url';
+import { HttpService } from '../../../core/services/http.service';
+import { ISSUES_API } from '../api-url';
 
 @Injectable({ providedIn: 'root' })
 export class IssuesApiService {

@@ -8,7 +8,7 @@ import {
   transferArrayItem,
 } from '@angular/cdk/drag-drop';
 import { getError, IIssueDetail, IssueStatus } from '@flowdesk/shared';
-import { IssuesApiService } from '../../../issues/issues-api.service';
+import { IssuesApiService } from '../../../issues/services/issues-api.service';
 
 interface BoardColumn {
   status: IssueStatus;

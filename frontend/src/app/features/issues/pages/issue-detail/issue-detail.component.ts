@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { IIssueDetail, IssueStatus } from '@flowdesk/shared';
-import { IssuesApiService } from '../../issues-api.service';
+import { IssuesApiService } from '../../services/issues-api.service';
 
 @Component({
   selector: 'app-issue-detail',

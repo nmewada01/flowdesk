@@ -1,0 +1,1 @@
+export const ACTIVITY_API = { MY: '/api/activity/my' };

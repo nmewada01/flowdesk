@@ -3,7 +3,7 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { IIssueDetail, IProjectDetail } from '@flowdesk/shared';
 import { ProjectsApiService } from '../../services/projects-api.service';
-import { IssuesApiService } from '../../../issues/issues-api.service';
+import { IssuesApiService } from '../../../issues/services/issues-api.service';
 
 @Component({
   selector: 'app-project-overview',

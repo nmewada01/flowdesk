@@ -68,8 +68,9 @@ export class ProjectsController {
   addMember(
     @Param('id', ParseIntPipe) id: number,
     @Param('userId', ParseIntPipe) userId: number,
+    @CurrentUser() user: JwtPayload,
   ) {
-    return this.projectsService.addMember(id, userId);
+    return this.projectsService.addMember(id, userId, user.sub);
   }
 
   @Get(':id/members')

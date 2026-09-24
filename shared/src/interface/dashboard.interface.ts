@@ -44,7 +44,8 @@ export type ActivityType =
   | "comment_added"
   | "member_added"
   | "issue_moved_qa"
-  | "issue_completed";
+  | "issue_completed"
+  | "project_created";
 
 export interface IActivityItem {
   activityId: number;

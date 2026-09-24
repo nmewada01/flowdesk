@@ -2,19 +2,22 @@ import { inject, Injectable } from '@angular/core';
 import { IDashboardOverview } from '@flowdesk/shared';
 import { DashboardMockService } from './dashboard-mock.service';
 import { ProjectsApiService } from '../../projects/services/projects-api.service';
-import { IssuesApiService } from '../../issues/issues-api.service';
+import { ActivityApiService } from '../../activity/services/activity-api.service';
+import { IssuesApiService } from '../../issues/services/issues-api.service';
 
 @Injectable({ providedIn: 'root' })
 export class DashboardService {
   private readonly mock = inject(DashboardMockService);
   private readonly projectsApi = inject(ProjectsApiService);
   private readonly issuesApi = inject(IssuesApiService);
+  private readonly activityApi = inject(ActivityApiService);
 
   async getOverview(): Promise<IDashboardOverview> {
-    const [mocked, projects, myIssues] = await Promise.all([
+    const [mocked, projects, myIssues, recentActivity] = await Promise.all([
       this.mock.getOverview(),
       this.projectsApi.findAll(),
       this.issuesApi.findMine(),
+      this.activityApi.findMine(),
     ]);
 
     const myWork = myIssues.map((issue) => ({
@@ -33,6 +36,7 @@ export class DashboardService {
       ...mocked,
       projects,
       myWork,
+      recentActivity,
       stats: {
         ...mocked.stats,
         totalProjects: projects.length,

@@ -1,4 +1,4 @@
-import { IIssueDetail } from '@flowdesk/shared';
+import { ActivityType, IIssueDetail, IssueStatus } from '@flowdesk/shared';
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { InjectConnection, InjectModel } from '@nestjs/sequelize';
 import { Sequelize } from 'sequelize-typescript';
@@ -7,6 +7,7 @@ import { UserModel } from '../users/models/user.model';
 import { CreateIssueDto } from './dto/create-issue.dto';
 import { UpdateIssueDto } from './dto/update-issue.dto';
 import { IssueModel } from './model/issue.model';
+import { ActivityLogService } from '../activity/activity-log.service';
 
 @Injectable()
 export class IssuesService {
@@ -17,6 +18,7 @@ export class IssuesService {
     @InjectModel(ProjectModel)
     private readonly projectModel: typeof ProjectModel,
     @InjectConnection() private readonly sequelize: Sequelize,
+    private readonly activityLogService: ActivityLogService,
   ) {}
 
   private async bumpProjectIssueCounter(projectId: number): Promise<number> {
@@ -69,6 +71,13 @@ export class IssuesService {
     } as IssueModel);
 
     this.logger.log(`IssuesService::create::Completed :: ${issueKey}`);
+
+    await this.activityLogService.recordProjectActivity(
+      projectId,
+      reporterId,
+      'issue_created',
+      `created issue ${issueKey}`,
+    );
     return this.toDetail(await this.reload(issue.issueId), project.key);
   }
 
@@ -84,6 +93,7 @@ export class IssuesService {
       ],
       order: [['createdAt', 'DESC']],
     });
+
     return issues.map((issue: IssueModel): IIssueDetail =>
       this.toDetail(issue, project.key),
     );
@@ -106,6 +116,7 @@ export class IssuesService {
     projectId: number,
     issueId: number,
     dto: UpdateIssueDto,
+    activityId: number,
   ): Promise<IIssueDetail> {
     const project = await this.projectModel.findByPk(projectId);
     if (!project) throw new NotFoundException('Project not found');
@@ -113,6 +124,9 @@ export class IssuesService {
     const issue = await this.issueModel.findByPk(issueId);
     if (!issue || issue.projectId !== projectId)
       throw new NotFoundException('Issue not found');
+
+    const previousStatus = issue.status;
+    const previousAssigneeId = issue.assigneeId;
 
     if (dto.title !== undefined) issue.title = dto.title;
     if (dto.description !== undefined) issue.description = dto.description;
@@ -123,7 +137,48 @@ export class IssuesService {
       issue.dueDate = dto.dueDate ? new Date(dto.dueDate) : null;
     await issue.save();
 
+    await this.recordIssueChangeActivity(
+      project.projectId,
+      issue,
+      activityId,
+      previousStatus,
+      previousAssigneeId,
+    );
     return this.toDetail(await this.reload(issueId), project.key);
+  }
+
+  // Only logs what actually changed — a PATCH that only edits the
+  // description shouldn't produce a status-change entry on the timeline.
+  private async recordIssueChangeActivity(
+    projectId: number,
+    issue: IssueModel,
+    actorId: number,
+    previousStatus: IssueStatus,
+    previousAssigneeId: number | null,
+  ): Promise<void> {
+    if (issue.status !== previousStatus) {
+      const activityType: ActivityType =
+        issue.status === 'done'
+          ? 'issue_completed'
+          : issue.status === 'qa'
+            ? 'issue_moved_qa'
+            : 'issue_status_changed';
+      await this.activityLogService.recordProjectActivity(
+        projectId,
+        actorId,
+        activityType,
+        `moved ${issue.issueKey} to ${issue.status}`,
+      );
+    }
+
+    if (issue.assigneeId !== previousAssigneeId && issue.assigneeId !== null) {
+      await this.activityLogService.recordProjectActivity(
+        projectId,
+        actorId,
+        'issue_assigned',
+        `assigned ${issue.issueKey}`,
+      );
+    }
   }
 
   async remove(projectId: number, issueId: number): Promise<void> {

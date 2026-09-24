@@ -1,7 +1,6 @@
 @if (!isLoading()) {
   <div class="dashboard-page">
     <app-welcome-banner [userName]="authService.currentUser()?.name ?? 'there'" />
-
     <app-stats-overview [stats]="overview()!.stats" />
 
     <div class="dashboard-grid">
