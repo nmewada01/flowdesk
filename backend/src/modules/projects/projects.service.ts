@@ -118,6 +118,7 @@ export class ProjectsService {
     const membership = await this.projectMemberModel.findOne({
       where: { projectId, userId },
     });
+    console.log('membership: ', membership);
     if (!membership)
       throw new ForbiddenException('You are not a member of this project');
   }
@@ -160,5 +161,19 @@ export class ProjectsService {
       createdAt: project.createdAt.toISOString(),
       updatedAt: project.updatedAt.toISOString(),
     };
+  }
+
+  async getMembers(
+    projectId: number,
+  ): Promise<{ userId: number; name: string; email: string }[]> {
+    const project = await this.projectModel.findByPk(projectId, {
+      include: [UserModel],
+    });
+    if (!project) throw new NotFoundException('Project not found');
+    return project.members.map((m) => ({
+      userId: m.userId,
+      name: m.name,
+      email: m.email,
+    }));
   }
 }

@@ -71,4 +71,9 @@ export class ProjectsController {
   ) {
     return this.projectsService.addMember(id, userId);
   }
+
+  @Get(':id/members')
+  getMembers(@Param('id', ParseIntPipe) id: number) {
+    return this.projectsService.getMembers(id);
+  }
 }

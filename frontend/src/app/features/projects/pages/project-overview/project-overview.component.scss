@@ -44,3 +44,47 @@
 .error-text {
   color: var(--fd-danger);
 }
+.issues-section {
+  margin-top: 28px;
+}
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.create-btn {
+  background: var(--fd-primary);
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 6px 14px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.issue-row {
+  display: grid;
+  grid-template-columns: 70px 1fr auto auto auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--fd-border);
+  cursor: pointer;
+}
+.issue-row:hover {
+  background: var(--fd-bg);
+}
+.issue-key {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fd-text-muted);
+}
+.assignee {
+  font-size: 13px;
+  color: var(--fd-text-muted);
+}
+.empty {
+  padding: 16px 0;
+  color: var(--fd-text-muted);
+  font-size: 14px;
+}

@@ -1,5 +1,11 @@
 import { inject, Injectable } from '@angular/core';
-import { getError, IResponse, IIssueDetail, ICreateIssueRequest } from '@flowdesk/shared';
+import {
+  getError,
+  IResponse,
+  IIssueDetail,
+  ICreateIssueRequest,
+  IUpdateIssueRequest,
+} from '@flowdesk/shared';
 import { HttpService } from '../../core/services/http.service';
 import { ISSUES_API } from './api-url';
 
@@ -31,6 +37,33 @@ export class IssuesApiService {
     try {
       const response = await this.httpService.postRequest<IResponse<IIssueDetail>>(
         ISSUES_API.BY_PROJECT(projectId),
+        payload,
+      );
+      return response.data;
+    } catch (error) {
+      throw getError(error);
+    }
+  }
+
+  async findOne(projectId: number, issueId: number): Promise<IIssueDetail> {
+    try {
+      const response = await this.httpService.getRequest<IResponse<IIssueDetail>>(
+        `${ISSUES_API.BY_PROJECT(projectId)}/${issueId}`,
+      );
+      return response.data;
+    } catch (error) {
+      throw getError(error);
+    }
+  }
+
+  async update(
+    projectId: number,
+    issueId: number,
+    payload: Partial<IUpdateIssueRequest>,
+  ): Promise<IIssueDetail> {
+    try {
+      const response = await this.httpService.patchRequest<IResponse<IIssueDetail>>(
+        `${ISSUES_API.BY_PROJECT(projectId)}/${issueId}`,
         payload,
       );
       return response.data;

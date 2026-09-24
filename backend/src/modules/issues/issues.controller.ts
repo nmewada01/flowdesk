@@ -59,7 +59,11 @@ export class IssuesController {
     @Param('issueId', ParseIntPipe) issueId: number,
     @CurrentUser() user: JwtPayload,
   ): Promise<IIssueDetail> {
+    console.log('projectId: ', projectId);
+    console.log('issueId: ', issueId);
+    console.log('user: ', user);
     await this.projectsService.assertMembership(projectId, user.sub);
+    console.log('in between the functions ===>');
     return this.issuesService.findOne(projectId, issueId);
   }
 

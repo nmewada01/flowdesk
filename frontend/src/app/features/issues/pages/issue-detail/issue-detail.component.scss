@@ -1,0 +1,18 @@
+.issue-meta {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  margin-top: 16px;
+  font-size: 14px;
+  color: var(--fd-text-muted);
+}
+.issue-meta select {
+  padding: 4px 8px;
+  border-radius: 4px;
+  border: 1px solid var(--fd-border);
+  margin-left: 6px;
+}
+.overdue {
+  color: var(--fd-danger);
+  font-weight: 600;
+}

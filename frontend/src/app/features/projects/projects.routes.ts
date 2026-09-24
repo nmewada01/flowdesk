@@ -9,6 +9,10 @@ export const PROJECTS_ROUTES: Routes = [
       ),
   },
   {
+    path: ':projectId/issues',
+    loadChildren: () => import('../issues/issues.routes').then((m) => m.ISSUES_ROUTES),
+  },
+  {
     path: ':projectId',
     loadComponent: () =>
       import('./pages/project-overview/project-overview.component').then(

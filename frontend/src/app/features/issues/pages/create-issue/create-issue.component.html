@@ -1,0 +1,62 @@
+<div class="auth-wrapper">
+  <div class="auth-panel">
+    <h2>New Issue</h2>
+    @if (errorMessage()) {
+      <div class="api-error">{{ errorMessage() }}</div>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+      <div class="input-wrapper">
+        <label for="title">Title</label>
+        <input
+          type="text"
+          id="title"
+          formControlName="title"
+          placeholder="Fix login redirect bug"
+          [ngClass]="{
+            'has-error': formControls['title'].touched && formControls['title'].invalid,
+          }"
+        />
+        @if (formControls['title'].touched && formControls['title'].invalid) {
+          <div class="validation-message">Title is required</div>
+        }
+      </div>
+
+      <div class="input-wrapper">
+        <label for="description">Description</label>
+        <textarea id="description" formControlName="description" rows="3"></textarea>
+      </div>
+
+      <div class="input-wrapper">
+        <label for="priority">Priority</label>
+        <select id="priority" formControlName="priority">
+          <option value="low">Low</option>
+          <option value="medium">Medium</option>
+          <option value="high">High</option>
+          <option value="urgent">Urgent</option>
+        </select>
+      </div>
+
+      <div class="input-wrapper">
+        <label for="assigneeId">Assignee</label>
+        <select id="assigneeId" formControlName="assigneeId">
+          <option [ngValue]="null">Unassigned</option>
+          @for (member of members(); track $index) {
+            <option [ngValue]="member.userId">
+              {{ member.name }}
+            </option>
+          }
+        </select>
+      </div>
+
+      <div class="input-wrapper">
+        <label for="dueDate">Due Date</label>
+        <input type="date" id="dueDate" formControlName="dueDate" />
+      </div>
+
+      <button type="submit" class="auth-submit-btn" [disabled]="isSubmitting()">
+        {{ isSubmitting() ? 'Creating…' : 'Create Issue' }}
+      </button>
+    </form>
+  </div>
+</div>

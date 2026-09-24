@@ -71,7 +71,7 @@ export class IssuesService {
 
     const issues = await this.issueModel.findAll({
       where: { projectId },
-      include: [UserModel, { model: UserModel, as: 'reporter' }],
+      include: [{ model: UserModel, as: 'reporter' }],
       order: [['createdAt', 'DESC']],
     });
     return issues.map((issue: IssueModel): IIssueDetail =>
@@ -81,11 +81,14 @@ export class IssuesService {
 
   async findOne(projectId: number, issueId: number): Promise<IIssueDetail> {
     const project = await this.projectModel.findByPk(projectId);
+    console.log('project: ', project);
     if (!project) throw new NotFoundException('Project not found');
 
     const issue = await this.reload(issueId);
+    console.log('issue: ', issue);
     if (!issue || issue.projectId !== projectId)
       throw new NotFoundException('Issue not found');
+    console.log('ready to go');
     return this.toDetail(issue, project.key);
   }
 
@@ -152,7 +155,7 @@ export class IssuesService {
 
   private reload(issueId: number): Promise<IssueModel> {
     return this.issueModel.findByPk(issueId, {
-      include: [UserModel, { model: UserModel, as: 'reporter' }],
+      include: [{ model: UserModel, as: 'reporter' }],
     }) as Promise<IssueModel>;
   }
 

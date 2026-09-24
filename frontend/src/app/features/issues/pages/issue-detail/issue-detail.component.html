@@ -1,0 +1,37 @@
+@if (!isLoading()) {
+  <div class="project-page">
+    <a [routerLink]="['/projects', projectId]">&larr; Back to project</a>
+
+    @if (issue(); as i) {
+      <div class="project-header">
+        <span class="project-key">{{ i.key }}</span>
+        <h2>{{ i.title }}</h2>
+        <span class="fd-badge" [ngClass]="'fd-badge-' + i.priority">{{ i.priority }}</span>
+      </div>
+
+      <p class="project-desc">{{ i.description || 'No description.' }}</p>
+
+      <div class="issue-meta">
+        <label>
+          Status
+          <select
+            [value]="i.status"
+            (change)="onStatusChange($any($event.target).value)"
+            [disabled]="isUpdating()"
+          >
+            @for (s of statuses; track $index) {
+              <option [value]="s">{{ s }}</option>
+            }
+          </select>
+        </label>
+        <span>Assignee: {{ i.assigneeName || 'Unassigned' }}</span>
+        <span>Reporter: {{ i.reporterName }}</span>
+        @if (i.dueDate) {
+          <span [class.overdue]="i.isOverdue">Due: {{ i.dueDate | date: 'mediumDate' }}</span>
+        }
+      </div>
+    }
+  </div>
+} @else {
+  <p style="padding: 32px">Loading issue…</p>
+}

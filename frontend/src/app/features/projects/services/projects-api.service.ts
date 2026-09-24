@@ -46,4 +46,15 @@ export class ProjectsApiService {
       throw getError(error);
     }
   }
+
+  async getMembers(projectId: number): Promise<{ userId: number; name: string; email: string }[]> {
+    try {
+      const response = await this.httpService.getRequest<
+        IResponse<{ userId: number; name: string; email: string }[]>
+      >(`${PROJECTS_API.GET_PROJECT_BY_ID(projectId)}/members`);
+      return response.data;
+    } catch (error) {
+      throw getError(error);
+    }
+  }
 }

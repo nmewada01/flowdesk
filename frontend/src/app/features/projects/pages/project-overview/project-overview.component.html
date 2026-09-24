@@ -23,7 +23,34 @@
         <span>{{ p.completedIssues }} completed</span>
       </div>
 
-      <p class="coming-soon">Issues, Board, Members, Activity, and Settings tabs land here next.</p>
+      <div class="issues-section">
+        <div class="section-header">
+          <h3 class="fd-section-title">Issues</h3>
+          <button class="create-btn" (click)="newIssue()">+ New Issue</button>
+        </div>
+
+        @for (issue of issues(); track $index) {
+          <div
+            class="issue-row"
+            (click)="openIssue(issue.issueId)"
+            (keydown.enter)="openIssue(issue.issueId)"
+            (keydown.space)="openIssue(issue.issueId)"
+            tabindex="0"
+          >
+            <span class="issue-key">{{ issue.key }}</span>
+            <span class="issue-title">{{ issue.title }}</span>
+            <span class="fd-badge" [ngClass]="'fd-badge-' + issue.status">{{ issue.status }}</span>
+            <span class="fd-badge" [ngClass]="'fd-badge-' + issue.priority">{{
+              issue.priority
+            }}</span>
+            <span class="assignee">{{ issue.assigneeName || 'Unassigned' }}</span>
+          </div>
+        }
+
+        @if (issues().length === 0) {
+          <div class="empty">No issues yet — create the first one.</div>
+        }
+      </div>
     } @else {
       <p class="error-text">{{ errorMessage() }}</p>
     }
