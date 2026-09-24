@@ -1,0 +1,48 @@
+<div class="board-page">
+  <div class="board-header">
+    <a [routerLink]="['/projects', projectId]">&larr; Back to project</a>
+    <h2>Board</h2>
+  </div>
+
+  @if (errorMessage()) {
+    <div class="api-error">{{ errorMessage() }}</div>
+  }
+
+  @if (!isLoading()) {
+    <div class="board-columns" cdkDropListGroup>
+      @for (column of columns(); track column.status) {
+        <div class="board-column">
+          <div class="column-header">
+            <span>{{ column.title }}</span>
+            <span class="column-count">{{ column.issues.length }}</span>
+          </div>
+
+          <div
+            class="column-body"
+            [id]="column.status"
+            cdkDropList
+            [cdkDropListData]="column.issues"
+            (cdkDropListDropped)="onIssueDropped($event)"
+          >
+            @for (issue of column.issues; track issue.issueId) {
+              <div class="issue-card" cdkDrag>
+                <span class="issue-key">{{ issue.key }}</span>
+                <div class="issue-title">{{ issue.title }}</div>
+                <div class="card-footer">
+                  <span class="fd-badge" [ngClass]="'fd-badge-' + issue.priority">{{
+                    issue.priority
+                  }}</span>
+                  <span class="assignee">{{ issue.assigneeName || 'Unassigned' }}</span>
+                </div>
+              </div>
+            } @empty {
+              <div class="empty-column">No issues</div>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  } @else {
+    <p>Loading board…</p>
+  }
+</div>

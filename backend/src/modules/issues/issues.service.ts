@@ -1,13 +1,12 @@
-import { Injectable, Logger, NotFoundException } from '@nestjs/common';
-import { InjectModel, InjectConnection } from '@nestjs/sequelize';
-import { Sequelize } from 'sequelize-typescript';
 import { IIssueDetail } from '@flowdesk/shared';
+import { Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { InjectConnection, InjectModel } from '@nestjs/sequelize';
+import { Sequelize } from 'sequelize-typescript';
 import { ProjectModel } from '../projects/models/project.model';
 import { UserModel } from '../users/models/user.model';
 import { CreateIssueDto } from './dto/create-issue.dto';
 import { UpdateIssueDto } from './dto/update-issue.dto';
 import { IssueModel } from './model/issue.model';
-import { QueryTypes } from 'sequelize';
 
 @Injectable()
 export class IssuesService {
@@ -20,6 +19,24 @@ export class IssuesService {
     @InjectConnection() private readonly sequelize: Sequelize,
   ) {}
 
+  private async bumpProjectIssueCounter(projectId: number): Promise<number> {
+    const [affectedRows] = await this.projectModel.increment(
+      { issueCounter: 1 },
+      {
+        where: { projectId },
+      },
+    );
+    console.log('affectedRows: ', affectedRows);
+
+    const updatedRows = affectedRows as unknown as Array<
+      Array<{ issue_counter: number }>
+    >;
+    const issueCounter = updatedRows[0]?.[0]?.issue_counter;
+    if (typeof issueCounter !== 'number') {
+      throw new TypeError('Failed to retrieve the updated issue counter');
+    }
+    return issueCounter;
+  }
   async create(
     projectId: number,
     dto: CreateIssueDto,
@@ -35,20 +52,10 @@ export class IssuesService {
     // the same round trip, closes that gap regardless of how many requests
     // land concurrently.
 
-    const [rows] = await this.sequelize.query<{ issue_counter: number }>(
-      `UPDATE flowdesk.projects
-   SET issue_counter = issue_counter + 1
-   WHERE project_id = :projectId
-   RETURNING issue_counter`,
-      {
-        replacements: { projectId },
-        type: QueryTypes.SELECT,
-      },
-    );
-
-    const nextNumber = rows.issue_counter;
-
+    const nextNumber = await this.bumpProjectIssueCounter(projectId);
+    console.log('nextNumber: ', nextNumber);
     const issueKey = `${project.key}-${nextNumber}`;
+    console.log('issueKey: ', issueKey);
 
     const issue = await this.issueModel.create({
       projectId,
@@ -71,7 +78,10 @@ export class IssuesService {
 
     const issues = await this.issueModel.findAll({
       where: { projectId },
-      include: [{ model: UserModel, as: 'reporter' }],
+      include: [
+        { model: UserModel, as: 'reporter' },
+        { model: UserModel, as: 'assignee' },
+      ],
       order: [['createdAt', 'DESC']],
     });
     return issues.map((issue: IssueModel): IIssueDetail =>
@@ -155,7 +165,10 @@ export class IssuesService {
 
   private reload(issueId: number): Promise<IssueModel> {
     return this.issueModel.findByPk(issueId, {
-      include: [{ model: UserModel, as: 'reporter' }],
+      include: [
+        { model: UserModel, as: 'reporter' },
+        { model: UserModel, as: 'assignee' },
+      ],
     }) as Promise<IssueModel>;
   }
 

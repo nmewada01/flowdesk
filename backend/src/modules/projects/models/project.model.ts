@@ -50,6 +50,14 @@ export class ProjectModel extends Model<ProjectModel> {
   })
   declare status: ProjectStatus;
 
+  @Column({
+    field: 'issue_counter',
+    type: DataType.INTEGER,
+    allowNull: false,
+    defaultValue: 0,
+  })
+  declare issueCounter: number;
+
   @ForeignKey(() => UserModel)
   @Column({ field: 'created_by', type: DataType.INTEGER, allowNull: false })
   declare createdBy: number;

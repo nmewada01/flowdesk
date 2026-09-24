@@ -1,1 +1,1 @@
-export * from "./test.type";
+export * from "./counter.type";

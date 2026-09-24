@@ -1,0 +1,94 @@
+import { CommonModule } from '@angular/common';
+import { Component, inject, OnInit, signal } from '@angular/core';
+import { ActivatedRoute, RouterModule } from '@angular/router';
+import {
+  CdkDragDrop,
+  DragDropModule,
+  moveItemInArray,
+  transferArrayItem,
+} from '@angular/cdk/drag-drop';
+import { getError, IIssueDetail, IssueStatus } from '@flowdesk/shared';
+import { IssuesApiService } from '../../../issues/issues-api.service';
+
+interface BoardColumn {
+  status: IssueStatus;
+  title: string;
+  issues: IIssueDetail[];
+}
+
+const COLUMN_DEFINITIONS: { status: IssueStatus; title: string }[] = [
+  { status: 'todo', title: 'To Do' },
+  { status: 'in-progress', title: 'In Progress' },
+  { status: 'qa', title: 'QA' },
+  { status: 'done', title: 'Done' },
+];
+
+@Component({
+  selector: 'app-board',
+  imports: [CommonModule, RouterModule, DragDropModule],
+  templateUrl: './board.component.html',
+  styleUrl: './board.component.scss',
+})
+export class BoardComponent implements OnInit {
+  private readonly route = inject(ActivatedRoute);
+  private readonly issuesApi = inject(IssuesApiService);
+
+  projectId = 0;
+  isLoading = signal(true);
+  errorMessage = signal<string | null>(null);
+  columns = signal<BoardColumn[]>(COLUMN_DEFINITIONS.map((c) => ({ ...c, issues: [] })));
+
+  async ngOnInit(): Promise<void> {
+    this.projectId = Number(this.route.snapshot.paramMap.get('projectId'));
+    try {
+      const issues = await this.issuesApi.findAllForProject(this.projectId);
+      this.columns.set(this.groupIssuesByStatus(issues));
+    } catch {
+      this.errorMessage.set('Could not load the board — you may not have access to this project.');
+    } finally {
+      this.isLoading.set(false);
+    }
+  }
+
+  async onIssueDropped(event: CdkDragDrop<IIssueDetail[]>): Promise<void> {
+    if (event.previousContainer === event.container) {
+      moveItemInArray(event.container.data, event.previousIndex, event.currentIndex);
+      return;
+    }
+
+    const movedIssue = event.previousContainer.data[event.previousIndex];
+    const previousStatus = movedIssue.status;
+    const newStatus = event.container.id as IssueStatus;
+
+    // Optimistic move: the card jumps columns immediately. If the update
+    // fails server-side, we put it back exactly where it came from and
+    // surface why, rather than leaving the board out of sync with the DB.
+    transferArrayItem(
+      event.previousContainer.data,
+      event.container.data,
+      event.previousIndex,
+      event.currentIndex,
+    );
+    movedIssue.status = newStatus;
+
+    try {
+      await this.issuesApi.update(this.projectId, movedIssue.issueId, { status: newStatus });
+    } catch (error) {
+      transferArrayItem(
+        event.container.data,
+        event.previousContainer.data,
+        event.currentIndex,
+        event.previousIndex,
+      );
+      movedIssue.status = previousStatus;
+      this.errorMessage.set(getError(error).message);
+    }
+  }
+
+  private groupIssuesByStatus(issues: IIssueDetail[]): BoardColumn[] {
+    return COLUMN_DEFINITIONS.map((definition) => ({
+      ...definition,
+      issues: issues.filter((issue) => issue.status === definition.status),
+    }));
+  }
+}

@@ -26,7 +26,10 @@
       <div class="issues-section">
         <div class="section-header">
           <h3 class="fd-section-title">Issues</h3>
-          <button class="create-btn" (click)="newIssue()">+ New Issue</button>
+          <div class="header-actions">
+            <a [routerLink]="['/projects', projectId, 'board']" class="board-link">View Board</a>
+            <button class="create-btn" (click)="newIssue()">+ New Issue</button>
+          </div>
         </div>
 
         @for (issue of issues(); track $index) {
