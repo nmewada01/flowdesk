@@ -12,6 +12,7 @@ import { ProjectMember } from './models/project-member.model';
 import { UserModel } from '../users/models/user.model';
 import { CreateProjectDto } from './dto/create-project.dto';
 import { UpdateProjectDto } from './dto/update-project.dto';
+import { IssueModel } from '../issues/model/issue.model';
 
 @Injectable()
 export class ProjectsService {
@@ -22,6 +23,7 @@ export class ProjectsService {
     private readonly projectModel: typeof ProjectModel,
     @InjectModel(ProjectMember)
     private readonly projectMemberModel: typeof ProjectMember,
+    @InjectModel(IssueModel) private readonly issueModel: typeof IssueModel,
   ) {}
 
   async create(
@@ -120,26 +122,40 @@ export class ProjectsService {
       throw new ForbiddenException('You are not a member of this project');
   }
 
-  private toSummary(
+  private async toSummary(
     project: ProjectModel,
     memberCount: number,
-  ): IProjectSummary {
+  ): Promise<IProjectSummary> {
+    const [openIssues, completedIssues] = await Promise.all([
+      this.issueModel.count({
+        where: {
+          projectId: project.projectId,
+          status: ['todo', 'in-progress', 'qa'],
+        },
+      }),
+      this.issueModel.count({
+        where: { projectId: project.projectId, status: 'done' },
+      }),
+    ]);
     return {
       projectId: project.projectId,
       name: project.name,
       key: project.key,
       description: project.description ?? '',
       status: project.status,
-      openIssues: 0, // wired up once the Issues module exists
-      completedIssues: 0,
+      openIssues,
+      completedIssues,
       memberCount,
       lastActivityAt: project.updatedAt.toISOString(),
     };
   }
 
-  private toDetail(project: ProjectModel, memberCount: number): IProjectDetail {
+  private async toDetail(
+    project: ProjectModel,
+    memberCount: number,
+  ): Promise<IProjectDetail> {
     return {
-      ...this.toSummary(project, memberCount),
+      ...(await this.toSummary(project, memberCount)),
       createdBy: project.createdBy,
       createdAt: project.createdAt.toISOString(),
       updatedAt: project.updatedAt.toISOString(),

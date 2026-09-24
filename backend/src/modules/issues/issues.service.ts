@@ -1,0 +1,183 @@
+import { Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { InjectModel, InjectConnection } from '@nestjs/sequelize';
+import { Sequelize } from 'sequelize-typescript';
+import { IIssueDetail } from '@flowdesk/shared';
+import { ProjectModel } from '../projects/models/project.model';
+import { UserModel } from '../users/models/user.model';
+import { CreateIssueDto } from './dto/create-issue.dto';
+import { UpdateIssueDto } from './dto/update-issue.dto';
+import { IssueModel } from './model/issue.model';
+import { QueryTypes } from 'sequelize';
+
+@Injectable()
+export class IssuesService {
+  private readonly logger = new Logger(IssuesService.name);
+
+  constructor(
+    @InjectModel(IssueModel) private readonly issueModel: typeof IssueModel,
+    @InjectModel(ProjectModel)
+    private readonly projectModel: typeof ProjectModel,
+    @InjectConnection() private readonly sequelize: Sequelize,
+  ) {}
+
+  async create(
+    projectId: number,
+    dto: CreateIssueDto,
+    reporterId: number,
+  ): Promise<IIssueDetail> {
+    const project = await this.projectModel.findByPk(projectId);
+    if (!project) throw new NotFoundException('Project not found');
+
+    // Two people creating issues in the same project at the same instant
+    // must never get the same number — a plain "read counter, add 1, write
+    // it back" from the app has a race condition. Doing the increment as a
+    // single atomic SQL statement, with RETURNING to get the new value in
+    // the same round trip, closes that gap regardless of how many requests
+    // land concurrently.
+
+    const [rows] = await this.sequelize.query<{ issue_counter: number }>(
+      `UPDATE flowdesk.projects
+   SET issue_counter = issue_counter + 1
+   WHERE project_id = :projectId
+   RETURNING issue_counter`,
+      {
+        replacements: { projectId },
+        type: QueryTypes.SELECT,
+      },
+    );
+
+    const nextNumber = rows.issue_counter;
+
+    const issueKey = `${project.key}-${nextNumber}`;
+
+    const issue = await this.issueModel.create({
+      projectId,
+      issueKey,
+      title: dto.title,
+      description: dto.description ?? null,
+      priority: dto.priority ?? 'medium',
+      assigneeId: dto.assigneeId ?? null,
+      reporterId,
+      dueDate: dto.dueDate ? new Date(dto.dueDate) : null,
+    } as IssueModel);
+
+    this.logger.log(`IssuesService::create::Completed :: ${issueKey}`);
+    return this.toDetail(await this.reload(issue.issueId), project.key);
+  }
+
+  async findAllForProject(projectId: number): Promise<IIssueDetail[]> {
+    const project = await this.projectModel.findByPk(projectId);
+    if (!project) throw new NotFoundException('Project not found');
+
+    const issues = await this.issueModel.findAll({
+      where: { projectId },
+      include: [UserModel, { model: UserModel, as: 'reporter' }],
+      order: [['createdAt', 'DESC']],
+    });
+    return issues.map((issue: IssueModel): IIssueDetail =>
+      this.toDetail(issue, project.key),
+    );
+  }
+
+  async findOne(projectId: number, issueId: number): Promise<IIssueDetail> {
+    const project = await this.projectModel.findByPk(projectId);
+    if (!project) throw new NotFoundException('Project not found');
+
+    const issue = await this.reload(issueId);
+    if (!issue || issue.projectId !== projectId)
+      throw new NotFoundException('Issue not found');
+    return this.toDetail(issue, project.key);
+  }
+
+  async update(
+    projectId: number,
+    issueId: number,
+    dto: UpdateIssueDto,
+  ): Promise<IIssueDetail> {
+    const project = await this.projectModel.findByPk(projectId);
+    if (!project) throw new NotFoundException('Project not found');
+
+    const issue = await this.issueModel.findByPk(issueId);
+    if (!issue || issue.projectId !== projectId)
+      throw new NotFoundException('Issue not found');
+
+    if (dto.title !== undefined) issue.title = dto.title;
+    if (dto.description !== undefined) issue.description = dto.description;
+    if (dto.status !== undefined) issue.status = dto.status;
+    if (dto.priority !== undefined) issue.priority = dto.priority;
+    if (dto.assigneeId !== undefined) issue.assigneeId = dto.assigneeId;
+    if (dto.dueDate !== undefined)
+      issue.dueDate = dto.dueDate ? new Date(dto.dueDate) : null;
+    await issue.save();
+
+    return this.toDetail(await this.reload(issueId), project.key);
+  }
+
+  async remove(projectId: number, issueId: number): Promise<void> {
+    const deleted = await this.issueModel.destroy({
+      where: { issueId, projectId },
+    });
+    if (!deleted) throw new NotFoundException('Issue not found');
+  }
+
+  // Powers the dashboard's "My Work" — issues assigned to the user across
+  // every project they belong to, not scoped to one project.
+  async findAssignedToUser(userId: number): Promise<IIssueDetail[]> {
+    const issues = await this.issueModel.findAll({
+      where: { assigneeId: userId },
+      include: [
+        { model: UserModel, as: 'assignee' },
+        { model: UserModel, as: 'reporter' },
+        ProjectModel,
+      ],
+      order: [['dueDate', 'ASC']],
+    });
+
+    return issues.map((issue: IssueModel): IIssueDetail =>
+      this.toDetail(issue, issue.project.key),
+    );
+  }
+
+  async getCountsByProject(
+    projectId: number,
+  ): Promise<{ open: number; completed: number }> {
+    const [open, completed] = await Promise.all([
+      this.issueModel.count({
+        where: { projectId, status: ['todo', 'in-progress', 'qa'] },
+      }),
+      this.issueModel.count({ where: { projectId, status: 'done' } }),
+    ]);
+    return { open, completed };
+  }
+
+  private reload(issueId: number): Promise<IssueModel> {
+    return this.issueModel.findByPk(issueId, {
+      include: [UserModel, { model: UserModel, as: 'reporter' }],
+    }) as Promise<IssueModel>;
+  }
+
+  private toDetail(issue: IssueModel, projectKey: string): IIssueDetail {
+    const isOverdue =
+      !!issue.dueDate &&
+      issue.dueDate.getTime() < Date.now() &&
+      issue.status !== 'done';
+    return {
+      issueId: issue.issueId,
+      key: issue.issueKey,
+      projectId: issue.projectId,
+      projectKey,
+      title: issue.title,
+      description: issue.description,
+      status: issue.status,
+      priority: issue.priority,
+      assigneeId: issue.assigneeId,
+      assigneeName: issue.assignee?.name ?? null,
+      reporterId: issue.reporterId,
+      reporterName: issue.reporter?.name ?? '',
+      dueDate: issue.dueDate?.toISOString() ?? null,
+      isOverdue,
+      createdAt: issue.createdAt.toISOString(),
+      updatedAt: issue.updatedAt.toISOString(),
+    };
+  }
+}

@@ -8,6 +8,7 @@ import { UsersModule } from './modules/users/users.module';
 import { RolesModule } from './modules/roles/roles.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { ProjectsModule } from './modules/projects/projects.module';
+import { IssuesModule } from './modules/issues/issues.module';
 
 @Module({
   imports: [
@@ -16,11 +17,13 @@ import { ProjectsModule } from './modules/projects/projects.module';
       models: modelsList,
       synchronize: false,
       autoLoadModels: true,
+      logging: console.log,
     }),
     UsersModule,
     RolesModule,
     AuthModule,
     ProjectsModule,
+    IssuesModule,
   ],
   controllers: [AppController],
   providers: [AppService],

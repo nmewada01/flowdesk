@@ -6,6 +6,7 @@ import { RolePermission } from '../modules/roles/models/role-permission.model';
 import { RefreshToken } from '../modules/auth/models/refresh-token.model';
 import { ProjectMember } from '../modules/projects/models/project-member.model';
 import { ProjectModel } from '../modules/projects/models/project.model';
+import { IssueModel } from '../modules/issues/model/issue.model';
 
 export const modelsList = [
   UserModel,
@@ -16,4 +17,5 @@ export const modelsList = [
   RefreshToken,
   ProjectMember,
   ProjectModel,
+  IssueModel,
 ];

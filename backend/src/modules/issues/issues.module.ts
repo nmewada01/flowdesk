@@ -1,0 +1,23 @@
+import { Module } from '@nestjs/common';
+import { SequelizeModule } from '@nestjs/sequelize';
+import { AuthModule } from '../auth/auth.module';
+import { ProjectModel } from '../projects/models/project.model';
+import { ProjectsModule } from '../projects/projects.module';
+import { RolesModule } from '../roles/roles.module';
+import { IssuesController } from './issues.controller';
+import { IssuesService } from './issues.service';
+import { IssueModel } from './model/issue.model';
+import { MyIssuesController } from './my-issue.controller';
+
+@Module({
+  imports: [
+    SequelizeModule.forFeature([IssueModel, ProjectModel]),
+    AuthModule,
+    ProjectsModule,
+    RolesModule,
+  ],
+  controllers: [IssuesController, MyIssuesController],
+  providers: [IssuesService],
+  exports: [IssuesService],
+})
+export class IssuesModule {}
