@@ -5,7 +5,7 @@
   </div>
   <div class="notif-list">
     @for (notification of notifications(); track notification.notificationId) {
-      <div
+      <button
         class="notif-row"
         [class.unread]="!notification.isRead"
         (click)="onNotificationClick(notification)"
@@ -17,7 +17,7 @@
           <div class="notif-text">{{ notification.message }}</div>
           <div class="notif-time">{{ notification.timestamp | date: 'short' }}</div>
         </div>
-      </div>
+      </button>
     } @empty {
       <div class="empty">You're all caught up</div>
     }

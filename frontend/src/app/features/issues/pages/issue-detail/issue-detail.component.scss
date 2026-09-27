@@ -16,3 +16,42 @@
   color: var(--fd-danger);
   font-weight: 600;
 }
+.comments-section {
+  margin-top: 28px;
+}
+.comment-row {
+  border-bottom: 1px solid var(--fd-border);
+  padding: 12px 0;
+}
+.comment-header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+}
+.comment-time {
+  color: var(--fd-text-muted);
+  font-size: 12px;
+}
+.comment-body {
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: var(--fd-text);
+  white-space: pre-wrap;
+}
+.comment-form {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.comment-form textarea {
+  padding: 10px 12px;
+  border: 1px solid #cbd5e0;
+  border-radius: 4px;
+  font: inherit;
+  resize: vertical;
+}
+.empty {
+  color: var(--fd-text-muted);
+  font-size: 14px;
+}

@@ -1,28 +1,45 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterModule } from '@angular/router';
-import { IIssueDetail, IssueStatus } from '@flowdesk/shared';
+import { IComment, IIssueDetail, IssueStatus } from '@flowdesk/shared';
+import { CommentsApiService } from '../../comments-api.service';
 import { IssuesApiService } from '../../services/issues-api.service';
 
 @Component({
   selector: 'app-issue-detail',
-  imports: [CommonModule, RouterModule],
+  imports: [CommonModule, RouterModule, ReactiveFormsModule],
   templateUrl: './issue-detail.component.html',
   styleUrl: './issue-detail.component.scss',
 })
 export class IssueDetailComponent implements OnInit {
-  issue = signal<IIssueDetail | null>(null);
-  isLoading = signal(true);
-  isUpdating = signal(false);
-  projectId = 0;
-  statuses: IssueStatus[] = ['todo', 'in-progress', 'qa', 'done'];
   private readonly route = inject(ActivatedRoute);
   private readonly issuesApi = inject(IssuesApiService);
+  private readonly commentsApi = inject(CommentsApiService);
+  private readonly fb = inject(FormBuilder);
+
+  issue = signal<IIssueDetail | null>(null);
+  comments = signal<IComment[]>([]);
+  isLoading = signal(true);
+  isUpdating = signal(false);
+  isPostingComment = signal(false);
+  projectId = 0;
+  statuses: IssueStatus[] = ['todo', 'in-progress', 'qa', 'done'];
+
+  commentForm = this.fb.group({
+    body: ['', [Validators.required, Validators.maxLength(2000)]],
+  });
 
   async ngOnInit(): Promise<void> {
     this.projectId = Number(this.route.snapshot.paramMap.get('projectId'));
     const issueId = Number(this.route.snapshot.paramMap.get('issueId'));
-    this.issue.set(await this.issuesApi.findOne(this.projectId, issueId));
+
+    const [issue, comments] = await Promise.all([
+      this.issuesApi.findOne(this.projectId, issueId),
+      this.commentsApi.findAllForIssue(this.projectId, issueId),
+    ]);
+    this.issue.set(issue);
+    this.comments.set(comments);
     this.isLoading.set(false);
   }
 
@@ -36,5 +53,17 @@ export class IssueDetailComponent implements OnInit {
       }),
     );
     this.isUpdating.set(false);
+  }
+
+  async onPostComment(): Promise<void> {
+    const current = this.issue();
+    if (!current || this.commentForm.invalid) return;
+
+    this.isPostingComment.set(true);
+    const body = this.commentForm.getRawValue().body ?? '';
+    const comment = await this.commentsApi.addComment(this.projectId, current.issueId, body);
+    this.comments.update((existing) => [...existing, comment]);
+    this.commentForm.reset();
+    this.isPostingComment.set(false);
   }
 }

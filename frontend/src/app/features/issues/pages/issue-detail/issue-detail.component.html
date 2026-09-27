@@ -30,6 +30,32 @@
           <span [class.overdue]="i.isOverdue">Due: {{ i.dueDate | date: 'mediumDate' }}</span>
         }
       </div>
+      <div class="comments-section">
+        <h3 class="fd-section-title">Comments</h3>
+
+        @for (comment of comments(); track comment.commentId) {
+          <div class="comment-row">
+            <div class="comment-header">
+              <strong>{{ comment.authorName }}</strong>
+              <span class="comment-time">{{ comment.createdAt | date: 'short' }}</span>
+            </div>
+            <p class="comment-body">{{ comment.body }}</p>
+          </div>
+        } @empty {
+          <p class="empty">No comments yet.</p>
+        }
+
+        <form [formGroup]="commentForm" (ngSubmit)="onPostComment()" class="comment-form">
+          <textarea formControlName="body" rows="3" placeholder="Add a comment…"></textarea>
+          <button
+            type="submit"
+            class="auth-submit-btn"
+            [disabled]="isPostingComment() || commentForm.invalid"
+          >
+            {{ isPostingComment() ? 'Posting…' : 'Comment' }}
+          </button>
+        </form>
+      </div>
     }
   </div>
 } @else {

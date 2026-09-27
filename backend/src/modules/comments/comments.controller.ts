@@ -1,0 +1,58 @@
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  ParseIntPipe,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
+import { CommentsService } from './comments.service';
+import { CreateCommentDto } from './dto/create-comment.dto';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { PermissionsGuard } from '../auth/guards/permissions.guard';
+import { RequirePermissions } from '../auth/decorators/permissions.decorator';
+import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import { ProjectsService } from '../projects/projects.service';
+import type { JwtPayload } from '../../common/interface/identity.interface';
+import { IComment } from '@flowdesk/shared';
+
+@UseGuards(JwtAuthGuard, PermissionsGuard)
+@Controller('projects/:projectId/issues/:issueId/comments')
+export class CommentsController {
+  constructor(
+    private readonly commentsService: CommentsService,
+    private readonly projectsService: ProjectsService,
+  ) {}
+
+  @RequirePermissions('issues:read')
+  @Get()
+  async findAll(
+    @Param('projectId', ParseIntPipe) projectId: number,
+    @Param('issueId', ParseIntPipe) issueId: number,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    await this.projectsService.assertMembership(projectId, user.sub);
+    return this.commentsService.findCommentsForIssue(projectId, issueId);
+  }
+
+  // issues:manage (not issues:read) on purpose — viewers can read
+  // discussions but shouldn't be able to add to them, same split as
+  // issue creation/updates.
+  @RequirePermissions('issues:manage')
+  @Post()
+  async create(
+    @Param('projectId', ParseIntPipe) projectId: number,
+    @Param('issueId', ParseIntPipe) issueId: number,
+    @Body() dto: CreateCommentDto,
+    @CurrentUser() user: JwtPayload,
+  ): Promise<IComment> {
+    await this.projectsService.assertMembership(projectId, user.sub);
+    return this.commentsService.addCommentToIssue(
+      projectId,
+      issueId,
+      dto,
+      user.sub,
+    );
+  }
+}

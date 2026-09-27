@@ -9,6 +9,7 @@ import { RolesModule } from './modules/roles/roles.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { ProjectsModule } from './modules/projects/projects.module';
 import { IssuesModule } from './modules/issues/issues.module';
+import { CommentsModule } from './modules/comments/comments.module';
 
 @Module({
   imports: [
@@ -24,6 +25,7 @@ import { IssuesModule } from './modules/issues/issues.module';
     AuthModule,
     ProjectsModule,
     IssuesModule,
+    CommentsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
