@@ -61,6 +61,8 @@ export interface INotificationItem {
   message: string;
   isRead: boolean;
   timestamp: string;
+  projectId?: number;
+  issueId?: number;
 }
 
 export interface IDashboardOverview {

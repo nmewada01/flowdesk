@@ -8,6 +8,7 @@ import { CreateIssueDto } from './dto/create-issue.dto';
 import { UpdateIssueDto } from './dto/update-issue.dto';
 import { IssueModel } from './model/issue.model';
 import { ActivityLogService } from '../activity/activity-log.service';
+import { NotificationsService } from '../notifications/notifications.service';
 
 @Injectable()
 export class IssuesService {
@@ -19,6 +20,7 @@ export class IssuesService {
     private readonly projectModel: typeof ProjectModel,
     @InjectConnection() private readonly sequelize: Sequelize,
     private readonly activityLogService: ActivityLogService,
+    private readonly notificationsService: NotificationsService,
   ) {}
 
   private async bumpProjectIssueCounter(projectId: number): Promise<number> {
@@ -78,6 +80,19 @@ export class IssuesService {
       'issue_created',
       `created issue ${issueKey}`,
     );
+
+    console.log('issue: ', issue);
+    if (issue.assigneeId) {
+      await this.notificationsService.notifyUser(
+        issue.assigneeId,
+        reporterId,
+        `You were assigned ${issueKey}`,
+        {
+          projectId,
+          issueId: issue.issueId,
+        },
+      );
+    }
     return this.toDetail(await this.reload(issue.issueId), project.key);
   }
 
@@ -116,7 +131,7 @@ export class IssuesService {
     projectId: number,
     issueId: number,
     dto: UpdateIssueDto,
-    activityId: number,
+    actorId: number,
   ): Promise<IIssueDetail> {
     const project = await this.projectModel.findByPk(projectId);
     if (!project) throw new NotFoundException('Project not found');
@@ -137,10 +152,10 @@ export class IssuesService {
       issue.dueDate = dto.dueDate ? new Date(dto.dueDate) : null;
     await issue.save();
 
-    await this.recordIssueChangeActivity(
+    await this.recordIssueChangeSideEffects(
       project.projectId,
       issue,
-      activityId,
+      actorId,
       previousStatus,
       previousAssigneeId,
     );
@@ -149,7 +164,7 @@ export class IssuesService {
 
   // Only logs what actually changed — a PATCH that only edits the
   // description shouldn't produce a status-change entry on the timeline.
-  private async recordIssueChangeActivity(
+  private async recordIssueChangeSideEffects(
     projectId: number,
     issue: IssueModel,
     actorId: number,
@@ -169,6 +184,18 @@ export class IssuesService {
         activityType,
         `moved ${issue.issueKey} to ${issue.status}`,
       );
+
+      if (issue.status === 'qa' && issue.assigneeId) {
+        await this.notificationsService.notifyUser(
+          issue.assigneeId,
+          actorId,
+          `${issue.issueKey} moved to QA`,
+          {
+            projectId,
+            issueId: issue.issueId,
+          },
+        );
+      }
     }
 
     if (issue.assigneeId !== previousAssigneeId && issue.assigneeId !== null) {
@@ -177,6 +204,15 @@ export class IssuesService {
         actorId,
         'issue_assigned',
         `assigned ${issue.issueKey}`,
+      );
+      await this.notificationsService.notifyUser(
+        issue.assigneeId,
+        actorId,
+        `You were assigned ${issue.issueKey}`,
+        {
+          projectId,
+          issueId: issue.issueId,
+        },
       );
     }
   }

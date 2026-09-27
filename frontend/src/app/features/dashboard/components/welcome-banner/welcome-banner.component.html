@@ -1,4 +1,8 @@
 <div class="welcome-banner">
-  <h2>{{ greeting() }}, {{ userName() }}</h2>
-  <p>Here's what's happening across your projects.</p>
+  <div class="left-side">
+    <h2>{{ greeting() }}, {{ userName() }}</h2>
+    <p>Here's what's happening across your projects.</p>
+    0
+  </div>
+  <button class="right-side" (click)="logout()">logout</button>
 </div>

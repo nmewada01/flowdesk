@@ -1,20 +1,36 @@
-import { Component, input } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { Component, inject, input, output } from '@angular/core';
+import { Router } from '@angular/router';
 import { INotificationItem } from '@flowdesk/shared';
+import { NotificationsApiService } from '../../../notifications/services/notification-api.service';
 
 @Component({
   selector: 'app-notifications-panel',
-  imports: [],
+  imports: [CommonModule],
   templateUrl: './notifications-panel.component.html',
   styleUrl: './notifications-panel.component.scss',
 })
 export class NotificationsPanelComponent {
-  notifications = input.required<INotificationItem[]>();
+  private readonly notificationsApi = inject(NotificationsApiService);
+  private readonly router = inject(Router);
 
-  timeAgo(iso: string): string {
-    const minutes = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
-    if (minutes < 60) return `${minutes}m ago`;
-    const hours = Math.round(minutes / 60);
-    if (hours < 24) return `${hours}h ago`;
-    return `${Math.round(hours / 24)}d ago`;
+  notifications = input.required<INotificationItem[]>();
+  notificationRead = output<number>();
+
+  async onNotificationClick(notification: INotificationItem): Promise<void> {
+    if (!notification.isRead) {
+      await this.notificationsApi.markAsRead(notification.notificationId);
+      this.notificationRead.emit(notification.notificationId);
+    }
+    if (notification.issueId && notification.projectId) {
+      this.router.navigate(['/projects', notification.projectId, 'issues', notification.issueId]);
+    } else if (notification.projectId) {
+      this.router.navigate(['/projects', notification.projectId]);
+    }
+  }
+
+  async onMarkAllRead(): Promise<void> {
+    await this.notificationsApi.markAllAsRead();
+    this.notifications().forEach((n) => this.notificationRead.emit(n.notificationId));
   }
 }

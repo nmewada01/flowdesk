@@ -1,4 +1,5 @@
-import { Component, input } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
+import { AuthService } from '../../../../core/auth/auth.service';
 
 @Component({
   selector: 'app-welcome-banner',
@@ -8,11 +9,16 @@ import { Component, input } from '@angular/core';
 })
 export class WelcomeBannerComponent {
   userName = input.required<string>();
+  private readonly authService = inject(AuthService);
 
   greeting(): string {
     const hour = new Date().getHours();
     if (hour < 12) return 'Good morning';
     if (hour < 17) return 'Good afternoon';
     return 'Good evening';
+  }
+
+  logout() {
+    this.authService.logout();
   }
 }

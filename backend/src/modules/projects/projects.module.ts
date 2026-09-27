@@ -8,6 +8,7 @@ import { ProjectMember } from './models/project-member.model';
 import { ProjectModel } from './models/project.model';
 import { ProjectsController } from './projects.controller';
 import { ProjectsService } from './projects.service';
+import { NotificationsModule } from '../notifications/notifications.module';
 
 @Module({
   imports: [
@@ -15,6 +16,7 @@ import { ProjectsService } from './projects.service';
     AuthModule,
     RolesModule,
     ActivityModule,
+    NotificationsModule,
   ],
   controllers: [ProjectsController],
   providers: [ProjectsService],

@@ -43,4 +43,15 @@ export class DashboardComponent implements OnInit {
       .then((overview) => this.overview.set(overview))
       .finally(() => this.isLoading.set(false));
   }
+
+  onNotificationRead(notificationId: number): void {
+    const current = this.overview();
+    if (!current) return;
+    this.overview.set({
+      ...current,
+      notifications: current.notifications.map((n) =>
+        n.notificationId === notificationId ? { ...n, isRead: true } : n,
+      ),
+    });
+  }
 }

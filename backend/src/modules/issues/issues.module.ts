@@ -9,6 +9,7 @@ import { IssuesService } from './issues.service';
 import { IssueModel } from './model/issue.model';
 import { MyIssuesController } from './my-issue.controller';
 import { ActivityModule } from '../activity/activity.module';
+import { NotificationsModule } from '../notifications/notifications.module';
 
 @Module({
   imports: [
@@ -17,6 +18,7 @@ import { ActivityModule } from '../activity/activity.module';
     ProjectsModule,
     RolesModule,
     ActivityModule,
+    NotificationsModule,
   ],
   controllers: [IssuesController, MyIssuesController],
   providers: [IssuesService],

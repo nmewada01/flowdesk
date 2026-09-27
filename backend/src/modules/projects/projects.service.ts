@@ -14,6 +14,7 @@ import { CreateProjectDto } from './dto/create-project.dto';
 import { UpdateProjectDto } from './dto/update-project.dto';
 import { IssueModel } from '../issues/model/issue.model';
 import { ActivityLogService } from '../activity/activity-log.service';
+import { NotificationsService } from '../notifications/notifications.service';
 
 @Injectable()
 export class ProjectsService {
@@ -26,6 +27,7 @@ export class ProjectsService {
     private readonly projectMemberModel: typeof ProjectMember,
     @InjectModel(IssueModel) private readonly issueModel: typeof IssueModel,
     private readonly activityLogService: ActivityLogService,
+    private readonly notificationsService: NotificationsService,
   ) {}
 
   async create(
@@ -129,6 +131,12 @@ export class ProjectsService {
       'member_added',
       'added a new member',
     );
+    await this.notificationsService.notifyUser(
+      userId,
+      activityId,
+      `You were added to ${project.name}`,
+      { projectId },
+    );
   }
 
   async assertMembership(projectId: number, userId: number): Promise<void> {
@@ -186,6 +194,8 @@ export class ProjectsService {
     const project = await this.projectModel.findByPk(projectId, {
       include: [UserModel],
     });
+    console.log('project: ', project);
+    console.log('project members: ', project?.members);
     if (!project) throw new NotFoundException('Project not found');
     return project.members.map((m) => ({
       userId: m.userId,

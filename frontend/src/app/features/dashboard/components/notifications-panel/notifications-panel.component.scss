@@ -1,3 +1,16 @@
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.mark-all-btn {
+  background: none;
+  border: none;
+  color: var(--fd-primary);
+  font-size: 12px;
+  cursor: pointer;
+  padding: 0;
+}
 .notif-list {
   display: flex;
   flex-direction: column;
@@ -8,6 +21,7 @@
   gap: 10px;
   padding: 10px 0;
   border-bottom: 1px solid var(--fd-border);
+  cursor: pointer;
 }
 .notif-row:last-child {
   border-bottom: none;

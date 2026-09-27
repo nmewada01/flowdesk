@@ -8,3 +8,9 @@
   margin: 0;
   color: var(--fd-text-muted);
 }
+
+.welcome-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}

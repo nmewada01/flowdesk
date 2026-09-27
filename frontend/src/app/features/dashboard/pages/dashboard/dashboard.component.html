@@ -10,7 +10,10 @@
         <app-recent-activity [activities]="overview()!.recentActivity" />
       </div>
       <div class="dashboard-side">
-        <app-notifications-panel [notifications]="overview()!.notifications" />
+        <app-notifications-panel
+          [notifications]="overview()!.notifications"
+          (notificationRead)="onNotificationRead($event)"
+        />
       </div>
     </div>
   </div>
