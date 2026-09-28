@@ -70,7 +70,7 @@ export class CreateIssueComponent {
 
   private async loadProjectMembers(projectId: number): Promise<void> {
     try {
-      const members = await this.projectsApi.getMembers(projectId);
+      const members = await this.projectsApi.findProjectMembers(projectId);
       if (this.projectId() === projectId) {
         this.members.set(members);
       }

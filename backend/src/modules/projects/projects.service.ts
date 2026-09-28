@@ -6,7 +6,11 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
-import { IProjectDetail, IProjectSummary } from '@flowdesk/shared';
+import {
+  IProjectDetail,
+  IProjectMember,
+  IProjectSummary,
+} from '@flowdesk/shared';
 import { ProjectModel } from './models/project.model';
 import { ProjectMember } from './models/project-member.model';
 import { UserModel } from '../users/models/user.model';
@@ -15,6 +19,7 @@ import { UpdateProjectDto } from './dto/update-project.dto';
 import { IssueModel } from '../issues/model/issue.model';
 import { ActivityLogService } from '../activity/activity-log.service';
 import { NotificationsService } from '../notifications/notifications.service';
+import { AddProjectMemberDto } from './dto/add-project-member.dto';
 
 @Injectable()
 export class ProjectsService {
@@ -26,6 +31,7 @@ export class ProjectsService {
     @InjectModel(ProjectMember)
     private readonly projectMemberModel: typeof ProjectMember,
     @InjectModel(IssueModel) private readonly issueModel: typeof IssueModel,
+    @InjectModel(UserModel) private readonly userModel: typeof UserModel,
     private readonly activityLogService: ActivityLogService,
     private readonly notificationsService: NotificationsService,
   ) {}
@@ -117,27 +123,27 @@ export class ProjectsService {
     if (!deleted) throw new NotFoundException('Project not found');
   }
 
-  async addMember(
-    projectId: number,
-    userId: number,
-    activityId: number,
-  ): Promise<void> {
-    const project = await this.projectModel.findByPk(projectId);
-    if (!project) throw new NotFoundException('Project not found');
-    await project.$add('members', userId);
-    await this.activityLogService.recordProjectActivity(
-      projectId,
-      activityId,
-      'member_added',
-      'added a new member',
-    );
-    await this.notificationsService.notifyUser(
-      userId,
-      activityId,
-      `You were added to ${project.name}`,
-      { projectId },
-    );
-  }
+  // async addMember(
+  //   projectId: number,
+  //   userId: number,
+  //   activityId: number,
+  // ): Promise<void> {
+  //   const project = await this.projectModel.findByPk(projectId);
+  //   if (!project) throw new NotFoundException('Project not found');
+  //   await project.$add('members', userId);
+  //   await this.activityLogService.recordProjectActivity(
+  //     projectId,
+  //     activityId,
+  //     'member_added',
+  //     'added a new member',
+  //   );
+  //   await this.notificationsService.notifyUser(
+  //     userId,
+  //     activityId,
+  //     `You were added to ${project.name}`,
+  //     { projectId },
+  //   );
+  // }
 
   async assertMembership(projectId: number, userId: number): Promise<void> {
     const membership = await this.projectMemberModel.findOne({
@@ -188,19 +194,117 @@ export class ProjectsService {
     };
   }
 
-  async getMembers(
-    projectId: number,
-  ): Promise<{ userId: number; name: string; email: string }[]> {
+  // async getMembers(
+  //   projectId: number,
+  // ): Promise<{ userId: number; name: string; email: string }[]> {
+  //   const project = await this.projectModel.findByPk(projectId, {
+  //     include: [UserModel],
+  //   });
+  //   console.log('project: ', project);
+  //   console.log('project members: ', project?.members);
+  //   if (!project) throw new NotFoundException('Project not found');
+  //   return project.members.map((m) => ({
+  //     userId: m.userId,
+  //     name: m.name,
+  //     email: m.email,
+  //   }));
+  // }
+
+  async listProjectMembers(projectId: number): Promise<IProjectMember[]> {
     const project = await this.projectModel.findByPk(projectId, {
       include: [UserModel],
     });
-    console.log('project: ', project);
-    console.log('project members: ', project?.members);
     if (!project) throw new NotFoundException('Project not found');
-    return project.members.map((m) => ({
-      userId: m.userId,
-      name: m.name,
-      email: m.email,
-    }));
+
+    return project.members
+      .map((member) => ({
+        userId: member.userId,
+        name: member.name,
+        email: member.email,
+        isOwner: member.userId === project.createdBy,
+      }))
+      .sort(
+        (a, b) =>
+          Number(b.isOwner) - Number(a.isOwner) || a.name.localeCompare(b.name),
+      );
+  }
+
+  async addMemberByEmail(
+    projectId: number,
+    dto: AddProjectMemberDto,
+    actorId: number,
+  ): Promise<IProjectMember> {
+    const project = await this.findProjectOrFail(projectId);
+
+    const user = await this.userModel.findOne({
+      where: { email: dto.email.toLowerCase() },
+    });
+    if (!user)
+      throw new NotFoundException('No FlowDesk user found with that email');
+
+    const existingMembership = await this.projectMemberModel.findOne({
+      where: { projectId, userId: user.userId },
+    });
+    if (existingMembership)
+      throw new ConflictException(
+        `${user.name} is already a member of this project`,
+      );
+
+    await project.$add('members', user.userId);
+    await this.activityLogService.recordProjectActivity(
+      projectId,
+      actorId,
+      'member_added',
+      `added ${user.name} to the project`,
+    );
+    await this.notificationsService.notifyUser(
+      user.userId,
+      actorId,
+      `You were added to ${project.name}`,
+      { projectId },
+    );
+
+    return {
+      userId: user.userId,
+      name: user.name,
+      email: user.email,
+      isOwner: false,
+    };
+  }
+
+  async removeMemberFromProject(
+    projectId: number,
+    memberUserId: number,
+    actorId: number,
+  ): Promise<void> {
+    const project = await this.findProjectOrFail(projectId);
+
+    // An ownerless project can't be managed by anyone, so the creator is protected.
+    if (project.createdBy === memberUserId) {
+      throw new ForbiddenException('The project owner cannot be removed');
+    }
+
+    const removedCount = await this.projectMemberModel.destroy({
+      where: { projectId, userId: memberUserId },
+    });
+    if (!removedCount)
+      throw new NotFoundException('That user is not a member of this project');
+
+    // Don't leave issues assigned to someone who can no longer see them.
+    await this.issueModel.update(
+      { assigneeId: null },
+      { where: { projectId, assigneeId: memberUserId } },
+    );
+    await this.notificationsService.notifyUser(
+      memberUserId,
+      actorId,
+      `You were removed from ${project.name}`,
+    );
+  }
+
+  private async findProjectOrFail(projectId: number): Promise<ProjectModel> {
+    const project = await this.projectModel.findByPk(projectId);
+    if (!project) throw new NotFoundException('Project not found');
+    return project;
   }
 }

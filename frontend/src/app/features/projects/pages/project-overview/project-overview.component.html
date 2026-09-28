@@ -11,7 +11,9 @@
     </div>
     <p class="project-desc">{{ p.description || 'No description yet.' }}</p>
     <div class="project-stats">
-      <span>{{ p.memberCount }} members</span>
+      <button type="button" class="stat-link" (click)="openMembersDrawer()">
+        {{ p.memberCount }} members
+      </button>
       <span>{{ p.openIssues }} open issues</span>
       <span>{{ p.completedIssues }} completed</span>
     </div>
@@ -58,6 +60,25 @@
       #createIssueForm
       [projectId]="projectId()"
       (created)="onIssueCreated($event)"
+    />
+  </app-drawer-container>
+</app-right-drawer>
+
+<app-right-drawer
+  [isOpen]="isMembersDrawerOpen()"
+  headerTitle="Project Members"
+  actionLabel="Add Member"
+  actionLoadingLabel="Adding…"
+  cancelLabel="Close"
+  [isActionLoading]="membersPanel.isSubmitting()"
+  (closed)="closeMembersDrawer()"
+  (actionClicked)="membersPanel.onAddMember()"
+>
+  <app-drawer-container>
+    <app-project-members
+      #membersPanel
+      [projectId]="projectId()"
+      (memberCountChanged)="onMemberCountChanged($event)"
     />
   </app-drawer-container>
 </app-right-drawer>

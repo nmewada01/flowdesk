@@ -5,9 +5,10 @@ import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { IIssueDetail, IProjectDetail } from '@flowdesk/shared';
 import { ProjectsApiService } from '../../services/projects-api.service';
 import { CreateIssueComponent } from '../../../issues/pages/create-issue/create-issue.component';
-import { DrawerContainerComponent } from '../../../../shared/drawer-container/drawer-container.component';
-import { RightDrawerComponent } from '../../../../shared/right-drawer/right-drawer.component';
+import { DrawerContainerComponent } from '../../../../shared/atoms/drawer-container/drawer-container.component';
+import { RightDrawerComponent } from '../../../../shared/atoms/right-drawer/right-drawer.component';
 import { IssuesApiService } from '../../../issues/services/issues-api.service';
+import { ProjectMembersComponent } from '../../components/project-members/project-members.component';
 @Component({
   selector: 'app-project-overview',
   imports: [
@@ -16,6 +17,7 @@ import { IssuesApiService } from '../../../issues/services/issues-api.service';
     RightDrawerComponent,
     DrawerContainerComponent,
     CreateIssueComponent,
+    ProjectMembersComponent,
   ],
   templateUrl: './project-overview.component.html',
   styleUrl: './project-overview.component.scss',
@@ -32,6 +34,7 @@ export class ProjectOverviewComponent {
   isLoading = signal(true);
   errorMessage = signal<string | null>(null);
   isCreateIssueDrawerOpen = signal(false);
+  isMembersDrawerOpen = signal(false);
 
   constructor() {
     // The router reuses this component when only :projectId changes, so
@@ -82,5 +85,17 @@ export class ProjectOverviewComponent {
         this.isLoading.set(false);
       }
     }
+  }
+
+  openMembersDrawer(): void {
+    this.isMembersDrawerOpen.set(true);
+  }
+
+  closeMembersDrawer(): void {
+    this.isMembersDrawerOpen.set(false);
+  }
+
+  onMemberCountChanged(memberCount: number): void {
+    this.project.update((current) => (current ? { ...current, memberCount } : current));
   }
 }

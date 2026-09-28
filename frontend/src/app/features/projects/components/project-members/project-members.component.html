@@ -1,0 +1,54 @@
+<form [formGroup]="form" (ngSubmit)="onAddMember()" class="add-member-form">
+  <label for="memberEmail">Add by email</label>
+  <input
+    id="memberEmail"
+    type="email"
+    formControlName="email"
+    placeholder="teammate@company.com"
+    [class.has-error]="form.controls.email.touched && form.controls.email.invalid"
+  />
+  @if (form.controls.email.touched && form.controls.email.invalid) {
+    <div class="validation-message">Enter a valid email address</div>
+  }
+  @if (errorMessage()) {
+    <div class="api-error">{{ errorMessage() }}</div>
+  }
+  <!-- Lets Enter submit; the visible button lives in the drawer footer -->
+  <button type="submit" hidden></button>
+</form>
+
+<h4 class="members-heading">Members ({{ members().length }})</h4>
+
+@if (isLoading()) {
+  <p class="muted">Loading members…</p>
+} @else {
+  <ul class="member-list">
+    @for (member of members(); track member.userId) {
+      <li class="member-row">
+        <span class="member-avatar">{{ getInitials(member.name) }}</span>
+        <div class="member-info">
+          <div class="member-name">
+            {{ member.name }}
+            @if (member.userId === currentUserId()) {
+              <span class="member-tag">You</span>
+            }
+            @if (member.isOwner) {
+              <span class="member-tag member-tag-owner">Owner</span>
+            }
+          </div>
+          <div class="member-email">{{ member.email }}</div>
+        </div>
+        @if (!member.isOwner) {
+          <button
+            type="button"
+            class="member-remove-btn"
+            [disabled]="removingUserId() === member.userId"
+            (click)="onRemoveMember(member)"
+          >
+            {{ removingUserId() === member.userId ? 'Removing…' : 'Remove' }}
+          </button>
+        }
+      </li>
+    }
+  </ul>
+}

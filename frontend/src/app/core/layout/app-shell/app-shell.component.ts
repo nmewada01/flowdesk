@@ -7,8 +7,8 @@ import { CreateProjectDrawerService } from '../../../features/projects/services/
 import { CreateProjectComponent } from '../../../features/projects/pages/create-project/create-project.component';
 import { NotificationBellComponent } from '../notification-bell/notification-bell.component';
 import { MainMenuDrawerComponent } from '../main-menu-drawer/main-menu-drawer.component';
-import { RightDrawerComponent } from '../../../shared/right-drawer/right-drawer.component';
-import { DrawerContainerComponent } from '../../../shared/drawer-container/drawer-container.component';
+import { RightDrawerComponent } from '../../../shared/atoms/right-drawer/right-drawer.component';
+import { DrawerContainerComponent } from '../../../shared/atoms/drawer-container/drawer-container.component';
 
 @Component({
   selector: 'app-shell',

@@ -17,6 +17,8 @@ import { PermissionsGuard } from '../auth/guards/permissions.guard';
 import { RequirePermissions } from '../auth/decorators/permissions.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import type { JwtPayload } from '../../common/interface/identity.interface';
+import { AddProjectMemberDto } from './dto/add-project-member.dto';
+import { IProjectMember } from '@flowdesk/shared';
 
 @UseGuards(JwtAuthGuard)
 @Controller('projects')
@@ -62,19 +64,52 @@ export class ProjectsController {
     return this.projectsService.remove(id);
   }
 
+  // @UseGuards(PermissionsGuard)
+  // @RequirePermissions('projects:manage')
+  // @Post(':id/members/:userId')
+  // addMember(
+  //   @Param('id', ParseIntPipe) id: number,
+  //   @Param('userId', ParseIntPipe) userId: number,
+  //   @CurrentUser() user: JwtPayload,
+  // ) {
+  //   return this.projectsService.addMember(id, userId, user.sub);
+  // }
+
+  // @Get(':id/members')
+  // getMembers(@Param('id', ParseIntPipe) id: number) {
+  //   return this.projectsService.getMembers(id);
+  // }
+
+  @Get(':id/members')
+  async listMembers(
+    @Param('id', ParseIntPipe) id: number,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    await this.projectsService.assertMembership(id, user.sub);
+    return this.projectsService.listProjectMembers(id);
+  }
+
   @UseGuards(PermissionsGuard)
   @RequirePermissions('projects:manage')
-  @Post(':id/members/:userId')
-  addMember(
+  @Post(':id/members')
+  async addMember(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: AddProjectMemberDto,
+    @CurrentUser() user: JwtPayload,
+  ): Promise<IProjectMember> {
+    await this.projectsService.assertMembership(id, user.sub);
+    return this.projectsService.addMemberByEmail(id, dto, user.sub);
+  }
+
+  @UseGuards(PermissionsGuard)
+  @RequirePermissions('projects:manage')
+  @Delete(':id/members/:userId')
+  async removeMember(
     @Param('id', ParseIntPipe) id: number,
     @Param('userId', ParseIntPipe) userId: number,
     @CurrentUser() user: JwtPayload,
   ) {
-    return this.projectsService.addMember(id, userId, user.sub);
-  }
-
-  @Get(':id/members')
-  getMembers(@Param('id', ParseIntPipe) id: number) {
-    return this.projectsService.getMembers(id);
+    await this.projectsService.assertMembership(id, user.sub);
+    return this.projectsService.removeMemberFromProject(id, userId, user.sub);
   }
 }

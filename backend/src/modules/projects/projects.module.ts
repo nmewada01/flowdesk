@@ -9,10 +9,16 @@ import { ProjectModel } from './models/project.model';
 import { ProjectsController } from './projects.controller';
 import { ProjectsService } from './projects.service';
 import { NotificationsModule } from '../notifications/notifications.module';
+import { UserModel } from '../users/models/user.model';
 
 @Module({
   imports: [
-    SequelizeModule.forFeature([ProjectModel, ProjectMember, IssueModel]),
+    SequelizeModule.forFeature([
+      ProjectModel,
+      ProjectMember,
+      IssueModel,
+      UserModel,
+    ]),
     AuthModule,
     RolesModule,
     ActivityModule,

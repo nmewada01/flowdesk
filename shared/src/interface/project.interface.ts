@@ -17,3 +17,14 @@ export interface IProjectDetail extends IProjectSummary {
   createdAt: string;
   updatedAt: string;
 }
+
+export interface IAddProjectMemberRequest {
+  email: string;
+}
+
+export interface IProjectMember {
+  userId: number;
+  name: string;
+  email: string;
+  isOwner: boolean;
+}
