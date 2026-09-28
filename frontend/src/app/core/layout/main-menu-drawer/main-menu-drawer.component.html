@@ -1,0 +1,53 @@
+<div class="menu-backdrop" [class.is-open]="isOpen()" (click)="closed.emit()"></div>
+
+<aside
+  class="menu-panel"
+  [class.is-open]="isOpen()"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Main menu"
+  [attr.aria-hidden]="!isOpen()"
+>
+  <header class="menu-header">
+    <span class="menu-brand">FlowDesk</span>
+    <button type="button" class="menu-close-btn" (click)="closed.emit()" aria-label="Close menu">
+      ✕
+    </button>
+  </header>
+
+  <nav class="menu-body">
+    <div class="menu-section">
+      <a routerLink="/dashboard" routerLinkActive="active" class="menu-link" (click)="closed.emit()"
+        >Dashboard</a
+      >
+    </div>
+
+    <div class="menu-section">
+      <div class="menu-section-header">
+        <span>Projects</span>
+        <button
+          type="button"
+          class="menu-add-btn"
+          (click)="createProjectClicked.emit()"
+          aria-label="Create project"
+        >
+          +
+        </button>
+      </div>
+
+      @for (project of projects(); track project.projectId) {
+        <a
+          routerLink="/dashboard"
+          routerLinkActive="active"
+          class="menu-link"
+          (click)="closed.emit()"
+        >
+          <span class="menu-project-key">{{ project.key }}</span>
+          <span class="menu-project-name">{{ project.name }}</span>
+        </a>
+      } @empty {
+        <p class="menu-empty">No projects yet</p>
+      }
+    </div>
+  </nav>
+</aside>

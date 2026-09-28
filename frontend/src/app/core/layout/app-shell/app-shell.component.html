@@ -1,0 +1,48 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <button type="button" class="menu-btn" (click)="openMenu()" aria-label="Open menu">☰</button>
+    <a routerLink="/dashboard" class="topbar-brand">FlowDesk</a>
+  </div>
+
+  <div class="topbar-right">
+    <app-notification-bell />
+
+    <div class="user-menu">
+      <button type="button" class="avatar-btn" (click)="toggleUserMenu()">
+        {{ getInitials(authService.currentUser()?.name) }}
+      </button>
+      @if (isUserMenuOpen()) {
+        <div class="user-dropdown">
+          <div class="user-dropdown-name">{{ authService.currentUser()?.name }}</div>
+          <div class="user-dropdown-email">{{ authService.currentUser()?.email }}</div>
+          <button type="button" class="logout-btn" (click)="onLogout()">Log out</button>
+        </div>
+      }
+    </div>
+  </div>
+</header>
+
+<main class="content">
+  <router-outlet />
+</main>
+
+<app-main-menu-drawer
+  [isOpen]="isMenuOpen()"
+  [projects]="projects()"
+  (closed)="closeMenu()"
+  (createProjectClicked)="onCreateProjectFromMenu()"
+/>
+
+<app-right-drawer
+  [isOpen]="createProjectDrawer.isOpen()"
+  headerTitle="Create Project"
+  actionLabel="Create Project"
+  actionLoadingLabel="Creating…"
+  [isActionLoading]="createProjectForm.isSubmitting()"
+  (closed)="createProjectDrawer.close()"
+  (actionClicked)="createProjectForm.onSubmit()"
+>
+  <app-drawer-container>
+    <app-create-project #createProjectForm (created)="onProjectCreated($event)" />
+  </app-drawer-container>
+</app-right-drawer>

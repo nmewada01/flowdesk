@@ -1,46 +1,46 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, OnInit, signal } from '@angular/core';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute, Router, RouterModule } from '@angular/router';
-import { getError } from '@flowdesk/shared';
+import { Component, effect, inject, input, output, signal } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { getError, IIssueDetail, IssuePriority } from '@flowdesk/shared';
 import { ProjectsApiService } from '../../../projects/services/projects-api.service';
 import { IssuesApiService } from '../../services/issues-api.service';
 
 @Component({
   selector: 'app-create-issue',
-  imports: [CommonModule, ReactiveFormsModule, RouterModule],
+  imports: [CommonModule, ReactiveFormsModule],
   templateUrl: './create-issue.component.html',
   styleUrl: './create-issue.component.scss',
 })
-export class CreateIssueComponent implements OnInit {
-  form: FormGroup;
-  isSubmitting = signal(false);
-  errorMessage = signal<string | null>(null);
-  members = signal<{ userId: number; name: string }[]>([]);
-  projectId = 0;
+export class CreateIssueComponent {
   private readonly fb = inject(FormBuilder);
-  private readonly route = inject(ActivatedRoute);
-  private readonly router = inject(Router);
   private readonly issuesApi = inject(IssuesApiService);
   private readonly projectsApi = inject(ProjectsApiService);
 
-  constructor() {
-    this.form = this.fb.group({
-      title: ['', [Validators.required, Validators.maxLength(255)]],
-      description: [''],
-      priority: ['medium'],
-      assigneeId: [null],
-      dueDate: [''],
-    });
-  }
+  projectId = input.required<number>();
+  created = output<IIssueDetail>();
 
-  async ngOnInit(): Promise<void> {
-    this.projectId = Number(this.route.snapshot.paramMap.get('projectId'));
-    this.members.set(await this.projectsApi.getMembers(this.projectId));
-  }
+  isSubmitting = signal(false);
+  errorMessage = signal<string | null>(null);
+  members = signal<{ userId: number; name: string }[]>([]);
+
+  form = this.fb.group({
+    title: ['', [Validators.required, Validators.maxLength(255)]],
+    description: [''],
+    priority: ['medium' as IssuePriority],
+    assigneeId: [null as number | null],
+    dueDate: [''],
+  });
 
   get formControls() {
     return this.form.controls;
+  }
+
+  constructor() {
+    effect(() => {
+      const projectId = this.projectId();
+      this.form.reset({ priority: 'medium' });
+      void this.loadProjectMembers(projectId);
+    });
   }
 
   async onSubmit(): Promise<void> {
@@ -52,18 +52,30 @@ export class CreateIssueComponent implements OnInit {
     this.errorMessage.set(null);
     try {
       const raw = this.form.getRawValue();
-      const issue = await this.issuesApi.create(this.projectId, {
-        title: raw.title,
+      const issue = await this.issuesApi.create(this.projectId(), {
+        title: raw.title!,
         description: raw.description || undefined,
-        priority: raw.priority,
+        priority: raw.priority ?? 'medium',
         assigneeId: raw.assigneeId ? Number(raw.assigneeId) : undefined,
         dueDate: raw.dueDate || undefined,
       });
-      await this.router.navigate(['/projects', this.projectId, 'issues', issue.issueId]);
+      this.created.emit(issue);
+      this.form.reset({ priority: 'medium' });
     } catch (error) {
       this.errorMessage.set(getError(error).message);
     } finally {
       this.isSubmitting.set(false);
+    }
+  }
+
+  private async loadProjectMembers(projectId: number): Promise<void> {
+    try {
+      const members = await this.projectsApi.getMembers(projectId);
+      if (this.projectId() === projectId) {
+        this.members.set(members);
+      }
+    } catch {
+      this.members.set([]);
     }
   }
 }

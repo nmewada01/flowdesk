@@ -3,6 +3,7 @@ import { Component, inject, input, output } from '@angular/core';
 import { Router } from '@angular/router';
 import { INotificationItem } from '@flowdesk/shared';
 import { NotificationsApiService } from '../../../notifications/services/notification-api.service';
+import { NotificationsStateService } from '../../../../core/notifications/notifications-state.service';
 
 @Component({
   selector: 'app-notifications-panel',
@@ -13,13 +14,14 @@ import { NotificationsApiService } from '../../../notifications/services/notific
 export class NotificationsPanelComponent {
   private readonly notificationsApi = inject(NotificationsApiService);
   private readonly router = inject(Router);
+  private readonly notificationsState = inject(NotificationsStateService);
 
   notifications = input.required<INotificationItem[]>();
   notificationRead = output<number>();
 
   async onNotificationClick(notification: INotificationItem): Promise<void> {
     if (!notification.isRead) {
-      await this.notificationsApi.markAsRead(notification.notificationId);
+      await this.notificationsState.markAsRead(notification.notificationId);
       this.notificationRead.emit(notification.notificationId);
     }
     if (notification.issueId && notification.projectId) {
@@ -30,7 +32,7 @@ export class NotificationsPanelComponent {
   }
 
   async onMarkAllRead(): Promise<void> {
-    await this.notificationsApi.markAllAsRead();
+    await this.notificationsState.markAllAsRead();
     this.notifications().forEach((n) => this.notificationRead.emit(n.notificationId));
   }
 }

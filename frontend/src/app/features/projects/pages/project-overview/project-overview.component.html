@@ -1,63 +1,63 @@
 <div class="project-page">
   <a routerLink="/dashboard">&larr; Back to dashboard</a>
 
-  @if (!isLoading()) {
-    @if (project(); as p) {
-      <div class="project-header">
-        <span class="project-key">{{ p.key }}</span>
-
-        <h2>{{ p.name }}</h2>
-
-        <span class="fd-badge" [ngClass]="'fd-status-' + p.status">
-          {{ p.status }}
-        </span>
-      </div>
-
-      <p class="project-desc">
-        {{ p.description || 'No description yet.' }}
-      </p>
-
-      <div class="project-stats">
-        <span>{{ p.memberCount }} members</span>
-        <span>{{ p.openIssues }} open issues</span>
-        <span>{{ p.completedIssues }} completed</span>
-      </div>
-
-      <div class="issues-section">
-        <div class="section-header">
-          <h3 class="fd-section-title">Issues</h3>
-          <div class="header-actions">
-            <a [routerLink]="['/projects', projectId, 'board']" class="board-link">View Board</a>
-            <button class="create-btn" (click)="newIssue()">+ New Issue</button>
-          </div>
-        </div>
-
-        @for (issue of issues(); track $index) {
-          <div
-            class="issue-row"
-            (click)="openIssue(issue.issueId)"
-            (keydown.enter)="openIssue(issue.issueId)"
-            (keydown.space)="openIssue(issue.issueId)"
-            tabindex="0"
-          >
-            <span class="issue-key">{{ issue.key }}</span>
-            <span class="issue-title">{{ issue.title }}</span>
-            <span class="fd-badge" [ngClass]="'fd-badge-' + issue.status">{{ issue.status }}</span>
-            <span class="fd-badge" [ngClass]="'fd-badge-' + issue.priority">{{
-              issue.priority
-            }}</span>
-            <span class="assignee">{{ issue.assigneeName || 'Unassigned' }}</span>
-          </div>
-        }
-
-        @if (issues().length === 0) {
-          <div class="empty">No issues yet — create the first one.</div>
-        }
-      </div>
-    } @else {
-      <p class="error-text">{{ errorMessage() }}</p>
-    }
-  } @else {
+  @if (isLoading()) {
     <p>Loading project…</p>
+  } @else if (project(); as p) {
+    <div class="project-header">
+      <span class="project-key">{{ p.key }}</span>
+      <h2>{{ p.name }}</h2>
+      <span class="fd-badge" [ngClass]="'fd-status-' + p.status">{{ p.status }}</span>
+    </div>
+    <p class="project-desc">{{ p.description || 'No description yet.' }}</p>
+    <div class="project-stats">
+      <span>{{ p.memberCount }} members</span>
+      <span>{{ p.openIssues }} open issues</span>
+      <span>{{ p.completedIssues }} completed</span>
+    </div>
+
+    <div class="issues-section">
+      <div class="section-header">
+        <h3 class="fd-section-title">Issues</h3>
+        <div class="header-actions">
+          <a [routerLink]="['/projects', projectId(), 'board']" class="board-link">View Board</a>
+          <button class="create-btn" (click)="openCreateIssueDrawer()">+ New Issue</button>
+        </div>
+      </div>
+
+      @for (issue of issues(); track issue.issueId) {
+        <div class="issue-row" (click)="openIssue(issue.issueId)">
+          <span class="issue-key">{{ issue.key }}</span>
+          <span class="issue-title">{{ issue.title }}</span>
+          <span class="fd-badge" [ngClass]="'fd-badge-' + issue.status">{{ issue.status }}</span>
+          <span class="fd-badge" [ngClass]="'fd-badge-' + issue.priority">{{
+            issue.priority
+          }}</span>
+          <span class="assignee">{{ issue.assigneeName || 'Unassigned' }}</span>
+        </div>
+      } @empty {
+        <div class="empty">No issues yet — create the first one.</div>
+      }
+    </div>
+  } @else {
+    <p class="error-text">{{ errorMessage() }}</p>
   }
 </div>
+
+<app-right-drawer
+  [isOpen]="isCreateIssueDrawerOpen()"
+  headerTitle="New Issue"
+  actionLabel="Create Issue"
+  actionLoadingLabel="Creating…"
+  [isActionLoading]="createIssueForm.isSubmitting()"
+  (closed)="closeCreateIssueDrawer()"
+  (actionClicked)="createIssueForm.onSubmit()"
+>
+  <app-drawer-container>
+    <app-create-issue
+      #createIssueForm
+      [projectId]="projectId()"
+      (created)="onIssueCreated($event)"
+    />
+  </app-drawer-container>
+</app-right-drawer>

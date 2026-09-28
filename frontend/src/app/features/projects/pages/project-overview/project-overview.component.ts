@@ -1,52 +1,86 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { IIssueDetail, IProjectDetail } from '@flowdesk/shared';
 import { ProjectsApiService } from '../../services/projects-api.service';
+import { CreateIssueComponent } from '../../../issues/pages/create-issue/create-issue.component';
+import { DrawerContainerComponent } from '../../../../shared/drawer-container/drawer-container.component';
+import { RightDrawerComponent } from '../../../../shared/right-drawer/right-drawer.component';
 import { IssuesApiService } from '../../../issues/services/issues-api.service';
-
 @Component({
   selector: 'app-project-overview',
-  imports: [CommonModule, RouterModule],
+  imports: [
+    CommonModule,
+    RouterModule,
+    RightDrawerComponent,
+    DrawerContainerComponent,
+    CreateIssueComponent,
+  ],
   templateUrl: './project-overview.component.html',
   styleUrl: './project-overview.component.scss',
 })
-export class ProjectOverviewComponent implements OnInit {
-  project = signal<IProjectDetail | null>(null);
-  issues = signal<IIssueDetail[]>([]);
-  isLoading = signal(true);
-  errorMessage = signal<string | null>(null);
-  projectId = 0;
+export class ProjectOverviewComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly projectsApi = inject(ProjectsApiService);
   private readonly issuesApi = inject(IssuesApiService);
 
-  ngOnInit(): void {
-    void this.loadProject();
-  }
+  projectId = signal(0);
+  project = signal<IProjectDetail | null>(null);
+  issues = signal<IIssueDetail[]>([]);
+  isLoading = signal(true);
+  errorMessage = signal<string | null>(null);
+  isCreateIssueDrawerOpen = signal(false);
 
-  private async loadProject(): Promise<void> {
-    this.projectId = Number(this.route.snapshot.paramMap.get('projectId'));
-    try {
-      const [project, issues] = await Promise.all([
-        this.projectsApi.findOne(this.projectId),
-        this.issuesApi.findAllForProject(this.projectId),
-      ]);
-      this.project.set(project);
-      this.issues.set(issues);
-    } catch {
-      this.errorMessage.set('Could not load this project — you may not have access to it.');
-    } finally {
-      this.isLoading.set(false);
-    }
+  constructor() {
+    // The router reuses this component when only :projectId changes, so
+    // ngOnInit would run once and go stale. paramMap emits on every change.
+    this.route.paramMap.pipe(takeUntilDestroyed()).subscribe((params) => {
+      void this.loadProjectWorkspace(Number(params.get('projectId')));
+    });
   }
 
   openIssue(issueId: number): void {
-    this.router.navigate(['/projects', this.projectId, 'issues', issueId]);
+    void this.router.navigate(['/projects', this.projectId(), 'issues', issueId]);
   }
 
-  newIssue(): void {
-    this.router.navigate(['/projects', this.projectId, 'issues', 'new']);
+  openCreateIssueDrawer(): void {
+    this.isCreateIssueDrawerOpen.set(true);
+  }
+
+  closeCreateIssueDrawer(): void {
+    this.isCreateIssueDrawerOpen.set(false);
+  }
+
+  onIssueCreated(issue: IIssueDetail): void {
+    this.issues.update((list) => [issue, ...list]);
+    this.closeCreateIssueDrawer();
+  }
+
+  private async loadProjectWorkspace(projectId: number): Promise<void> {
+    this.projectId.set(projectId);
+    this.isLoading.set(true);
+    this.errorMessage.set(null);
+    this.project.set(null);
+    this.issues.set([]);
+
+    try {
+      const [project, issues] = await Promise.all([
+        this.projectsApi.findOne(projectId),
+        this.issuesApi.findAllForProject(projectId),
+      ]);
+      // Ignore a slow response if the user has already switched projects.
+      if (this.projectId() !== projectId) return;
+      this.project.set(project);
+      this.issues.set(issues);
+    } catch {
+      if (this.projectId() !== projectId) return;
+      this.errorMessage.set('Could not load this project — you may not have access to it.');
+    } finally {
+      if (this.projectId() === projectId) {
+        this.isLoading.set(false);
+      }
+    }
   }
 }

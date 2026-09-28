@@ -33,4 +33,15 @@ export class NotificationsApiService {
       throw getError(error);
     }
   }
+
+  async getUnreadCount(): Promise<number> {
+    try {
+      const response = await this.httpService.getRequest<IResponse<number>>(
+        NOTIFICATIONS_API.UNREAD_COUNT,
+      );
+      return response.data;
+    } catch (error) {
+      throw getError(error);
+    }
+  }
 }

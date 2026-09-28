@@ -1,0 +1,6 @@
+<a class="bell-btn" routerLink="/dashboard" title="Notifications">
+  🔔
+  @if (unreadCount() > 0) {
+    <span class="bell-badge">{{ unreadCount() > 9 ? '9+' : unreadCount() }}</span>
+  }
+</a>

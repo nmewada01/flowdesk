@@ -1,0 +1,35 @@
+<div class="drawer-backdrop" [class.is-open]="isOpen()" (click)="closed.emit()"></div>
+
+<aside
+  class="drawer-panel"
+  [class.is-open]="isOpen()"
+  role="dialog"
+  aria-modal="true"
+  [attr.aria-label]="headerTitle()"
+  [attr.aria-hidden]="!isOpen()"
+>
+  <header class="drawer-header">
+    <h3 class="drawer-title">{{ headerTitle() }}</h3>
+    <button type="button" class="drawer-close-btn" (click)="closed.emit()" aria-label="Close">
+      ✕
+    </button>
+  </header>
+
+  <div class="drawer-body">
+    <ng-content />
+  </div>
+
+  <footer class="drawer-footer">
+    <button
+      type="button"
+      class="drawer-action-btn"
+      [disabled]="isActionLoading() || isActionDisabled()"
+      (click)="actionClicked.emit()"
+    >
+      {{ isActionLoading() ? actionLoadingLabel() : actionLabel() }}
+    </button>
+    <button type="button" class="drawer-cancel-btn" (click)="closed.emit()">
+      {{ cancelLabel() }}
+    </button>
+  </footer>
+</aside>
