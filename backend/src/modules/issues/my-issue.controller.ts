@@ -14,4 +14,9 @@ export class MyIssuesController {
   async findMine(@CurrentUser() user: JwtPayload): Promise<IIssueDetail[]> {
     return await this.issuesService.findAssignedToUser(user.sub);
   }
+
+  @Get('stats')
+  getMyIssueStats(@CurrentUser() user: JwtPayload) {
+    return this.issuesService.getIssueStatsForUser(user.sub);
+  }
 }

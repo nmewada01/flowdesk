@@ -6,6 +6,7 @@ export interface IUserProfile {
   name: string;
   provider: AuthProvider;
   roles: string[];
+  permissions: string[];
 }
 
 export interface IAuthResult extends IAuthResponse {

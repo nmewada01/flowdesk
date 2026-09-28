@@ -5,6 +5,7 @@ import {
   IIssueDetail,
   ICreateIssueRequest,
   IUpdateIssueRequest,
+  IIssueStats,
 } from '@flowdesk/shared';
 import { HttpService } from '../../../core/services/http.service';
 import { ISSUES_API } from '../api-url';
@@ -65,6 +66,17 @@ export class IssuesApiService {
       const response = await this.httpService.patchRequest<IResponse<IIssueDetail>>(
         `${ISSUES_API.BY_PROJECT(projectId)}/${issueId}`,
         payload,
+      );
+      return response.data;
+    } catch (error) {
+      throw getError(error);
+    }
+  }
+
+  async findMyIssueStats(): Promise<IIssueStats> {
+    try {
+      const response = await this.httpService.getRequest<IResponse<IIssueStats>>(
+        ISSUES_API.MY_STATS,
       );
       return response.data;
     } catch (error) {

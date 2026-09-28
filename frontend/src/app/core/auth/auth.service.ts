@@ -1,4 +1,4 @@
-import { inject, Injectable, signal } from '@angular/core';
+import { computed, inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { ILoginRequest, IRegisterRequest, IUserProfile } from '@flowdesk/shared';
 import { AuthApiService } from '../../features/auth/services/auth-api.service';
@@ -7,6 +7,7 @@ import { TokenStorageService } from './token-storage.service';
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly _currentUser = signal<IUserProfile | null>(null);
+  private readonly permissionSet = computed(() => new Set(this.currentUser()?.permissions ?? []));
   readonly currentUser = this._currentUser.asReadonly();
   private refreshInProgress: Promise<string> | null = null;
 
@@ -64,6 +65,7 @@ export class AuthService {
   private async performTokenRefresh(): Promise<string> {
     const response = await this.authApi.refresh();
     this.tokenStorage.setAccessToken(response.accessToken);
+    this._currentUser.set(response.user);
     return response.accessToken;
   }
 
@@ -76,5 +78,9 @@ export class AuthService {
       // best-effort — local state is already cleared regardless
     }
     await this.router.navigate(['/auth/login']);
+  }
+
+  hasPermission(permission: string): boolean {
+    return this.permissionSet().has(permission);
   }
 }

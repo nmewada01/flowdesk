@@ -17,7 +17,7 @@
           <select
             [value]="i.status"
             (change)="onStatusChange($any($event.target).value)"
-            [disabled]="isUpdating()"
+            [disabled]="isUpdating() || !canManageIssues()"
           >
             @for (s of statuses; track $index) {
               <option [value]="s">{{ s }}</option>
@@ -45,16 +45,18 @@
           <p class="empty">No comments yet.</p>
         }
 
-        <form [formGroup]="commentForm" (ngSubmit)="onPostComment()" class="comment-form">
-          <textarea formControlName="body" rows="3" placeholder="Add a comment…"></textarea>
-          <button
-            type="submit"
-            class="auth-submit-btn"
-            [disabled]="isPostingComment() || commentForm.invalid"
-          >
-            {{ isPostingComment() ? 'Posting…' : 'Comment' }}
-          </button>
-        </form>
+        @if (canManageIssues()) {
+          <form [formGroup]="commentForm" (ngSubmit)="onPostComment()" class="comment-form">
+            <textarea formControlName="body" rows="3" placeholder="Add a comment…"></textarea>
+            <button
+              type="submit"
+              class="auth-submit-btn"
+              [disabled]="isPostingComment() || commentForm.invalid"
+            >
+              {{ isPostingComment() ? 'Posting…' : 'Comment' }}
+            </button>
+          </form>
+        }
       </div>
     }
   </div>

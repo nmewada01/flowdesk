@@ -23,7 +23,9 @@
         <h3 class="fd-section-title">Issues</h3>
         <div class="header-actions">
           <a [routerLink]="['/projects', projectId(), 'board']" class="board-link">View Board</a>
-          <button class="create-btn" (click)="openCreateIssueDrawer()">+ New Issue</button>
+          @if (canManageIssues()) {
+            <button class="create-btn" (click)="openCreateIssueDrawer()">+ New Issue</button>
+          }
         </div>
       </div>
 
@@ -48,6 +50,7 @@
 
 <app-right-drawer
   [isOpen]="isCreateIssueDrawerOpen()"
+  [showAction]="canManageIssues()"
   headerTitle="New Issue"
   actionLabel="Create Issue"
   actionLoadingLabel="Creating…"
@@ -66,6 +69,7 @@
 
 <app-right-drawer
   [isOpen]="isMembersDrawerOpen()"
+  [showAction]="canManageMembers()"
   headerTitle="Project Members"
   actionLabel="Add Member"
   actionLoadingLabel="Adding…"
@@ -78,6 +82,7 @@
     <app-project-members
       #membersPanel
       [projectId]="projectId()"
+      [canManage]="canManageMembers()"
       (memberCountChanged)="onMemberCountChanged($event)"
     />
   </app-drawer-container>

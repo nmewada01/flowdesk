@@ -1,10 +1,11 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { IComment, IIssueDetail, IssueStatus } from '@flowdesk/shared';
 import { CommentsApiService } from '../../comments-api.service';
 import { IssuesApiService } from '../../services/issues-api.service';
+import { AuthService } from '../../../../core/auth/auth.service';
 
 @Component({
   selector: 'app-issue-detail',
@@ -17,7 +18,9 @@ export class IssueDetailComponent implements OnInit {
   private readonly issuesApi = inject(IssuesApiService);
   private readonly commentsApi = inject(CommentsApiService);
   private readonly fb = inject(FormBuilder);
+  private readonly authService = inject(AuthService);
 
+  canManageIssues = computed(() => this.authService.hasPermission('issues:manage'));
   issue = signal<IIssueDetail | null>(null);
   comments = signal<IComment[]>([]);
   isLoading = signal(true);

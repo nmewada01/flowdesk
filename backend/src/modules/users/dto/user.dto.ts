@@ -27,6 +27,11 @@ export class UserResponseDto implements IUserProfile {
   declare roles: string[];
 
   @ApiProperty({
+    type: [String],
+  })
+  declare permissions: string[];
+
+  @ApiProperty({
     example: '2026-09-13T10:30:00.000Z',
   })
   declare createdAt: Date;

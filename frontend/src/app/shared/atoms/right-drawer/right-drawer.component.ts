@@ -14,6 +14,7 @@ export class RightDrawerComponent {
   cancelLabel = input('Cancel');
   isActionLoading = input(false);
   isActionDisabled = input(false);
+  showAction = input(true);
 
   closed = output<void>();
   actionClicked = output<void>();

@@ -102,6 +102,10 @@
   margin-bottom: 12px;
 }
 
+.issue-card.is-readonly {
+  cursor: default;
+}
+
 @media (max-width: 900px) {
   .board-columns {
     grid-template-columns: 1fr;

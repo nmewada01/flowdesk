@@ -1,14 +1,22 @@
-import { ActivityType, IIssueDetail, IssueStatus } from '@flowdesk/shared';
+import {
+  ActivityType,
+  IIssueDetail,
+  IIssueStats,
+  IssueStatus,
+} from '@flowdesk/shared';
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
-import { InjectConnection, InjectModel } from '@nestjs/sequelize';
-import { Sequelize } from 'sequelize-typescript';
+import { InjectModel } from '@nestjs/sequelize';
+import { Op } from 'sequelize';
+import { ActivityLogService } from '../activity/activity-log.service';
+import { NotificationsService } from '../notifications/notifications.service';
+import { ProjectMember } from '../projects/models/project-member.model';
 import { ProjectModel } from '../projects/models/project.model';
 import { UserModel } from '../users/models/user.model';
 import { CreateIssueDto } from './dto/create-issue.dto';
 import { UpdateIssueDto } from './dto/update-issue.dto';
 import { IssueModel } from './model/issue.model';
-import { ActivityLogService } from '../activity/activity-log.service';
-import { NotificationsService } from '../notifications/notifications.service';
+
+const OPEN_ISSUE_STATUSES: IssueStatus[] = ['todo', 'in-progress', 'qa'];
 
 @Injectable()
 export class IssuesService {
@@ -18,7 +26,8 @@ export class IssuesService {
     @InjectModel(IssueModel) private readonly issueModel: typeof IssueModel,
     @InjectModel(ProjectModel)
     private readonly projectModel: typeof ProjectModel,
-    @InjectConnection() private readonly sequelize: Sequelize,
+    @InjectModel(ProjectMember)
+    private readonly projectMemberModel: typeof ProjectMember,
     private readonly activityLogService: ActivityLogService,
     private readonly notificationsService: NotificationsService,
   ) {}
@@ -228,7 +237,7 @@ export class IssuesService {
   // every project they belong to, not scoped to one project.
   async findAssignedToUser(userId: number): Promise<IIssueDetail[]> {
     const issues = await this.issueModel.findAll({
-      where: { assigneeId: userId },
+      where: { assigneeId: userId, status: OPEN_ISSUE_STATUSES },
       include: [
         { model: UserModel, as: 'assignee' },
         { model: UserModel, as: 'reporter' },
@@ -286,5 +295,58 @@ export class IssuesService {
       createdAt: issue.createdAt.toISOString(),
       updatedAt: issue.updatedAt.toISOString(),
     };
+  }
+
+  async getIssueStatsForUser(userId: number): Promise<IIssueStats> {
+    const memberships = await this.projectMemberModel.findAll({
+      where: { userId },
+      attributes: ['projectId'],
+    });
+    const projectIds = memberships.map((membership) => membership.projectId);
+
+    const [countsByStatus, assignedToMe, overdueIssues] = await Promise.all([
+      this.countIssuesByStatus(projectIds),
+      this.issueModel.count({
+        where: { assigneeId: userId, status: OPEN_ISSUE_STATUSES },
+      }),
+      this.issueModel.count({
+        where: {
+          assigneeId: userId,
+          status: OPEN_ISSUE_STATUSES,
+          dueDate: { [Op.lt]: new Date() },
+        },
+      }),
+    ]);
+
+    return {
+      openIssues:
+        countsByStatus.todo + countsByStatus['in-progress'] + countsByStatus.qa,
+      inProgressIssues: countsByStatus['in-progress'],
+      inQaIssues: countsByStatus.qa,
+      completedIssues: countsByStatus.done,
+      assignedToMe,
+      overdueIssues,
+    };
+  }
+
+  private async countIssuesByStatus(
+    projectIds: number[],
+  ): Promise<Record<IssueStatus, number>> {
+    const counts: Record<IssueStatus, number> = {
+      todo: 0,
+      'in-progress': 0,
+      qa: 0,
+      done: 0,
+    };
+    if (projectIds.length === 0) return counts;
+
+    const rows = await this.issueModel.count({
+      where: { projectId: projectIds },
+      group: ['status'],
+    });
+    for (const row of rows) {
+      counts[row.status as IssueStatus] = row.count;
+    }
+    return counts;
   }
 }

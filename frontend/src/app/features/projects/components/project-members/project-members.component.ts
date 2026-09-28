@@ -25,6 +25,7 @@ export class ProjectMembersComponent {
   removingUserId = signal<number | null>(null);
   errorMessage = signal<string | null>(null);
   currentUserId = computed(() => this.authService.currentUser()?.userId ?? null);
+  canManage = input(false);
 
   form = this.fb.group({
     email: ['', [Validators.required, Validators.email]],

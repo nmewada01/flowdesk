@@ -72,3 +72,5 @@ export interface IDashboardOverview {
   recentActivity: IActivityItem[];
   notifications: INotificationItem[];
 }
+
+export type IIssueStats = Omit<IDashboardStats, "totalProjects">;

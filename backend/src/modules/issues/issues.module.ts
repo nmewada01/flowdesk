@@ -10,10 +10,11 @@ import { IssueModel } from './model/issue.model';
 import { MyIssuesController } from './my-issue.controller';
 import { ActivityModule } from '../activity/activity.module';
 import { NotificationsModule } from '../notifications/notifications.module';
+import { ProjectMember } from '../projects/models/project-member.model';
 
 @Module({
   imports: [
-    SequelizeModule.forFeature([IssueModel, ProjectModel]),
+    SequelizeModule.forFeature([IssueModel, ProjectModel, ProjectMember]),
     AuthModule,
     ProjectsModule,
     RolesModule,

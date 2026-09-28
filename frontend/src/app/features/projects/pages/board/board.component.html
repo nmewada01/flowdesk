@@ -25,7 +25,12 @@
             (cdkDropListDropped)="onIssueDropped($event)"
           >
             @for (issue of column.issues; track issue.issueId) {
-              <div class="issue-card" cdkDrag>
+              <div
+                class="issue-card"
+                cdkDrag
+                [cdkDragDisabled]="!canManageIssues()"
+                [class.is-readonly]="!canManageIssues()"
+              >
                 <span class="issue-key">{{ issue.key }}</span>
                 <div class="issue-title">{{ issue.title }}</div>
                 <div class="card-footer">

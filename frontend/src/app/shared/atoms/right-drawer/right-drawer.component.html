@@ -20,14 +20,16 @@
   </div>
 
   <footer class="drawer-footer">
-    <button
-      type="button"
-      class="drawer-action-btn"
-      [disabled]="isActionLoading() || isActionDisabled()"
-      (click)="actionClicked.emit()"
-    >
-      {{ isActionLoading() ? actionLoadingLabel() : actionLabel() }}
-    </button>
+    @if (showAction()) {
+      <button
+        type="button"
+        class="drawer-action-btn"
+        [disabled]="isActionLoading() || isActionDisabled()"
+        (click)="actionClicked.emit()"
+      >
+        {{ isActionLoading() ? actionLoadingLabel() : actionLabel() }}
+      </button>
+    }
     <button type="button" class="drawer-cancel-btn" (click)="closed.emit()">
       {{ cancelLabel() }}
     </button>

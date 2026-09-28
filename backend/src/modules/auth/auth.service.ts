@@ -49,7 +49,7 @@ export class AuthService {
         defaultRole,
       );
 
-      const safeUser = this.toSafeUser(user);
+      const safeUser = await this.buildUserProfile(user);
 
       this.logger.log(`AuthService::register::Completed :: ${dto.email}`);
 
@@ -97,7 +97,7 @@ export class AuthService {
 
       const response = {
         ...tokens,
-        user: this.toSafeUser(user),
+        user: await this.buildUserProfile(user),
       };
 
       this.logger.log(`AuthService::login::Completed :: ${dto.email}`);
@@ -165,7 +165,7 @@ export class AuthService {
 
       this.logger.log(`AuthService::refresh::Completed :: ${tokenRow.userId}`);
 
-      return { ...tokens, user: this.toSafeUser(user) };
+      return { ...tokens, user: await this.buildUserProfile(user) };
     } catch (error) {
       this.logger.error('AuthService::refresh::Error', error);
       throw error;
@@ -240,13 +240,24 @@ export class AuthService {
     }
   }
 
-  private toSafeUser(user: UserModel): IUserProfile {
+  // private toSafeUser(user: UserModel): IUserProfile {
+  //   return {
+  //     userId: user.userId,
+  //     email: user.email,
+  //     name: user.name,
+  //     provider: user.provider,
+  //     roles: (user.roles ?? []).map((role) => role.name),
+  //   };
+  // }
+  private async buildUserProfile(user: UserModel): Promise<IUserProfile> {
+    const roles = (user.roles ?? []).map((role) => role.name);
     return {
       userId: user.userId,
       email: user.email,
       name: user.name,
       provider: user.provider,
-      roles: (user.roles ?? []).map((role) => role.name),
+      roles,
+      permissions: await this.rolesService.getPermissionNamesForRoles(roles),
     };
   }
 
@@ -299,7 +310,7 @@ export class AuthService {
 
       const response = {
         ...tokens,
-        user: this.toSafeUser(user),
+        user: await this.buildUserProfile(user),
       };
 
       this.logger.log(

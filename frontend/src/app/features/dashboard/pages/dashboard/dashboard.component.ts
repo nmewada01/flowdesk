@@ -33,9 +33,7 @@ export class DashboardComponent implements OnInit {
   // Placeholder permission check until real permissions are fetched —
   // hides "Create Project" for viewers. Swap for a real permission check
   // once /auth/me or a dedicated permissions endpoint exposes them.
-  canCreateProject = computed(() =>
-    (this.authService.currentUser()?.roles ?? []).some((role) => role !== 'viewer'),
-  );
+  canCreateProject = computed(() => this.authService.hasPermission('projects:manage'));
 
   ngOnInit(): void {
     void this.dashboardService

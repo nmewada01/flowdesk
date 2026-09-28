@@ -1,21 +1,23 @@
-<form [formGroup]="form" (ngSubmit)="onAddMember()" class="add-member-form">
-  <label for="memberEmail">Add by email</label>
-  <input
-    id="memberEmail"
-    type="email"
-    formControlName="email"
-    placeholder="teammate@company.com"
-    [class.has-error]="form.controls.email.touched && form.controls.email.invalid"
-  />
-  @if (form.controls.email.touched && form.controls.email.invalid) {
-    <div class="validation-message">Enter a valid email address</div>
-  }
-  @if (errorMessage()) {
-    <div class="api-error">{{ errorMessage() }}</div>
-  }
-  <!-- Lets Enter submit; the visible button lives in the drawer footer -->
-  <button type="submit" hidden></button>
-</form>
+@if (canManage()) {
+  <form [formGroup]="form" (ngSubmit)="onAddMember()" class="add-member-form">
+    <label for="memberEmail">Add by email</label>
+    <input
+      id="memberEmail"
+      type="email"
+      formControlName="email"
+      placeholder="teammate@company.com"
+      [class.has-error]="form.controls.email.touched && form.controls.email.invalid"
+    />
+    @if (form.controls.email.touched && form.controls.email.invalid) {
+      <div class="validation-message">Enter a valid email address</div>
+    }
+    @if (errorMessage()) {
+      <div class="api-error">{{ errorMessage() }}</div>
+    }
+    <!-- Lets Enter submit; the visible button lives in the drawer footer -->
+    <button type="submit" hidden></button>
+  </form>
+}
 
 <h4 class="members-heading">Members ({{ members().length }})</h4>
 
@@ -32,7 +34,7 @@
             @if (member.userId === currentUserId()) {
               <span class="member-tag">You</span>
             }
-            @if (member.isOwner) {
+            @if (canManage() && member.isOwner) {
               <span class="member-tag member-tag-owner">Owner</span>
             }
           </div>

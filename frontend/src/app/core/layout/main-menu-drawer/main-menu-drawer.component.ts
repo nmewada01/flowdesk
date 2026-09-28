@@ -15,6 +15,7 @@ export class MainMenuDrawerComponent {
 
   closed = output<void>();
   createProjectClicked = output<void>();
+  canCreateProject = input(false);
 
   onEscapePressed(): void {
     if (this.isOpen()) {

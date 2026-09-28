@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { IIssueDetail, IProjectDetail } from '@flowdesk/shared';
@@ -9,6 +9,7 @@ import { DrawerContainerComponent } from '../../../../shared/atoms/drawer-contai
 import { RightDrawerComponent } from '../../../../shared/atoms/right-drawer/right-drawer.component';
 import { IssuesApiService } from '../../../issues/services/issues-api.service';
 import { ProjectMembersComponent } from '../../components/project-members/project-members.component';
+import { AuthService } from '../../../../core/auth/auth.service';
 @Component({
   selector: 'app-project-overview',
   imports: [
@@ -27,7 +28,10 @@ export class ProjectOverviewComponent {
   private readonly router = inject(Router);
   private readonly projectsApi = inject(ProjectsApiService);
   private readonly issuesApi = inject(IssuesApiService);
+  private readonly authService = inject(AuthService);
 
+  canManageIssues = computed(() => this.authService.hasPermission('issues:manage'));
+  canManageMembers = computed(() => this.authService.hasPermission('projects:manage'));
   projectId = signal(0);
   project = signal<IProjectDetail | null>(null);
   issues = signal<IIssueDetail[]>([]);

@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import {
   CdkDragDrop,
@@ -9,6 +9,7 @@ import {
 } from '@angular/cdk/drag-drop';
 import { getError, IIssueDetail, IssueStatus } from '@flowdesk/shared';
 import { IssuesApiService } from '../../../issues/services/issues-api.service';
+import { AuthService } from '../../../../core/auth/auth.service';
 
 interface BoardColumn {
   status: IssueStatus;
@@ -32,7 +33,9 @@ const COLUMN_DEFINITIONS: { status: IssueStatus; title: string }[] = [
 export class BoardComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly issuesApi = inject(IssuesApiService);
+  private readonly authService = inject(AuthService);
 
+  canManageIssues = computed(() => this.authService.hasPermission('issues:manage'));
   projectId = 0;
   isLoading = signal(true);
   errorMessage = signal<string | null>(null);
