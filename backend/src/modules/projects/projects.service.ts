@@ -279,9 +279,13 @@ export class ProjectsService {
   ): Promise<void> {
     const project = await this.findProjectOrFail(projectId);
 
-    // An ownerless project can't be managed by anyone, so the creator is protected.
     if (project.createdBy === memberUserId) {
       throw new ForbiddenException('The project owner cannot be removed');
+    }
+    if (memberUserId === actorId) {
+      throw new ForbiddenException(
+        'You cannot remove yourself from the project — ask an admin, or leave that to project settings later',
+      );
     }
 
     const removedCount = await this.projectMemberModel.destroy({
@@ -290,7 +294,6 @@ export class ProjectsService {
     if (!removedCount)
       throw new NotFoundException('That user is not a member of this project');
 
-    // Don't leave issues assigned to someone who can no longer see them.
     await this.issueModel.update(
       { assigneeId: null },
       { where: { projectId, assigneeId: memberUserId } },

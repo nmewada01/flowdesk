@@ -11,7 +11,11 @@
     </div>
     <p class="project-desc">{{ p.description || 'No description yet.' }}</p>
     <div class="project-stats">
-      <button type="button" class="stat-link" (click)="openMembersDrawer()">
+      <button
+        type="button"
+        class="stat-link"
+        (click)="openMembersDrawer(); membersPanel.reloadMembers()"
+      >
         {{ p.memberCount }} members
       </button>
       <span>{{ p.openIssues }} open issues</span>
@@ -24,7 +28,12 @@
         <div class="header-actions">
           <a [routerLink]="['/projects', projectId(), 'board']" class="board-link">View Board</a>
           @if (canManageIssues()) {
-            <button class="create-btn" (click)="openCreateIssueDrawer()">+ New Issue</button>
+            <button
+              class="create-btn"
+              (click)="openCreateIssueDrawer(); createIssueForm.reloadMembers()"
+            >
+              + New Issue
+            </button>
           }
         </div>
       </div>

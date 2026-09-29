@@ -1,19 +1,18 @@
-import { CommonModule } from '@angular/common';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { IDashboardOverview } from '@flowdesk/shared';
 import { AuthService } from '../../../../core/auth/auth.service';
+import { DashboardService } from '../../services/dashboard.service';
+import { WelcomeBannerComponent } from '../../components/welcome-banner/welcome-banner.component';
+import { StatsOverviewComponent } from '../../components/stats-overview/stats-overview.component';
 import { MyProjectsComponent } from '../../components/my-projects/my-projects.component';
 import { MyWorkComponent } from '../../components/my-work/my-work.component';
-import { NotificationsPanelComponent } from '../../components/notifications-panel/notifications-panel.component';
 import { RecentActivityComponent } from '../../components/recent-activity/recent-activity.component';
-import { StatsOverviewComponent } from '../../components/stats-overview/stats-overview.component';
-import { WelcomeBannerComponent } from '../../components/welcome-banner/welcome-banner.component';
-import { DashboardService } from '../../services/dashboard.service';
+import { NotificationsPanelComponent } from '../../components/notifications-panel/notifications-panel.component';
+import { ProjectContextService } from '../../../../core/services/project-context.service';
 
 @Component({
   selector: 'app-dashboard',
   imports: [
-    CommonModule,
     WelcomeBannerComponent,
     StatsOverviewComponent,
     MyProjectsComponent,
@@ -25,21 +24,61 @@ import { DashboardService } from '../../services/dashboard.service';
   styleUrl: './dashboard.component.scss',
 })
 export class DashboardComponent implements OnInit {
+  private readonly dashboardService = inject(DashboardService);
+  private readonly projectContext = inject(ProjectContextService);
+  readonly authService = inject(AuthService);
+
   overview = signal<IDashboardOverview | null>(null);
   isLoading = signal(true);
-  public readonly authService = inject(AuthService);
-  private readonly dashboardService = inject(DashboardService);
 
-  // Placeholder permission check until real permissions are fetched —
-  // hides "Create Project" for viewers. Swap for a real permission check
-  // once /auth/me or a dedicated permissions endpoint exposes them.
+  // Reads the SAME signal the drawer writes to — there is no second copy
+  // of "which project is selected" anywhere in the app.
+  selectedProjectId = this.projectContext.selectedProjectId;
+
   canCreateProject = computed(() => this.authService.hasPermission('projects:manage'));
 
-  ngOnInit(): void {
-    void this.dashboardService
-      .getOverview()
-      .then((overview) => this.overview.set(overview))
-      .finally(() => this.isLoading.set(false));
+  filteredProjects = computed(() => {
+    const all = this.overview()?.projects ?? [];
+    const id = this.selectedProjectId();
+    return id === null ? all : all.filter((p) => p.projectId === id);
+  });
+
+  filteredMyWork = computed(() => {
+    const all = this.overview()?.myWork ?? [];
+    const id = this.selectedProjectId();
+    return id === null ? all : all.filter((issue) => issue.projectId === id);
+  });
+
+  filteredActivity = computed(() => {
+    const all = this.overview()?.recentActivity ?? [];
+    const id = this.selectedProjectId();
+    if (id === null) return all;
+    const key = this.overview()?.projects.find((p) => p.projectId === id)?.key;
+    return all.filter((activity) => activity.projectKey === key);
+  });
+
+  filteredStats = computed(() => {
+    const overview = this.overview();
+    if (!overview) return null;
+    const id = this.selectedProjectId();
+    if (id === null) return overview.stats;
+
+    const project = overview.projects.find((p) => p.projectId === id);
+    const myWork = this.filteredMyWork();
+    return {
+      totalProjects: 1,
+      openIssues: project?.openIssues ?? 0,
+      completedIssues: project?.completedIssues ?? 0,
+      inProgressIssues: myWork.filter((i) => i.status === 'in-progress').length,
+      inQaIssues: myWork.filter((i) => i.status === 'qa').length,
+      assignedToMe: myWork.length,
+      overdueIssues: myWork.filter((i) => i.isOverdue).length,
+    };
+  });
+
+  async ngOnInit(): Promise<void> {
+    this.overview.set(await this.dashboardService.getOverview());
+    this.isLoading.set(false);
   }
 
   onNotificationRead(notificationId: number): void {

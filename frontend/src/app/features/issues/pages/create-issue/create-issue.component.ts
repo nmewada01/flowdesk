@@ -37,9 +37,8 @@ export class CreateIssueComponent {
 
   constructor() {
     effect(() => {
-      const projectId = this.projectId();
       this.form.reset({ priority: 'medium' });
-      void this.loadProjectMembers(projectId);
+      void this.reloadMembers();
     });
   }
 
@@ -68,12 +67,10 @@ export class CreateIssueComponent {
     }
   }
 
-  private async loadProjectMembers(projectId: number): Promise<void> {
+  async reloadMembers(): Promise<void> {
     try {
-      const members = await this.projectsApi.findProjectMembers(projectId);
-      if (this.projectId() === projectId) {
-        this.members.set(members);
-      }
+      const members = await this.projectsApi.findProjectMembers(this.projectId());
+      this.members.set(members);
     } catch {
       this.members.set([]);
     }

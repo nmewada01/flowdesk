@@ -149,3 +149,11 @@
   font-size: 13px;
   color: var(--fd-text-muted);
 }
+.menu-filter-link {
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  font: inherit;
+  cursor: pointer;
+}

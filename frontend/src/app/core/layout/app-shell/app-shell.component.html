@@ -29,7 +29,6 @@
 <app-main-menu-drawer
   [isOpen]="isMenuOpen()"
   [projects]="projects()"
-  [canCreateProject]="authService.hasPermission('projects:manage')"
   (closed)="closeMenu()"
   (createProjectClicked)="onCreateProjectFromMenu()"
 />

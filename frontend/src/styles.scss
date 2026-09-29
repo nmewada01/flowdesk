@@ -76,3 +76,47 @@
   background: #e5e7eb;
   color: #374151;
 }
+.fd-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+.fd-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--fd-text);
+}
+.fd-input,
+.fd-select,
+.fd-textarea {
+  padding: 10px 12px;
+  border: 1px solid var(--fd-border);
+  border-radius: 6px;
+  font: inherit;
+  color: var(--fd-text);
+  background: var(--fd-card-bg);
+  transition: border-color 0.15s ease;
+}
+.fd-input:focus,
+.fd-select:focus,
+.fd-textarea:focus {
+  outline: none;
+  border-color: var(--fd-primary);
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+}
+.fd-input.has-error,
+.fd-select.has-error {
+  border-color: var(--fd-danger);
+}
+.fd-select {
+  appearance: none;
+  background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%236b7280'%3E%3Cpath d='M6 8l4 4 4-4' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 16px;
+  padding-right: 32px;
+}
+.fd-textarea {
+  resize: vertical;
+}

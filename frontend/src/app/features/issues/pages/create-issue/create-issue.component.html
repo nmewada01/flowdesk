@@ -1,33 +1,37 @@
-<h2>New Issue</h2>
 @if (errorMessage()) {
   <div class="api-error">{{ errorMessage() }}</div>
 }
 
 <form [formGroup]="form" (ngSubmit)="onSubmit()">
-  <div class="input-wrapper">
-    <label for="title">Title</label>
+  <div class="fd-field">
+    <label class="fd-label" for="issueTitle">Title</label>
     <input
+      id="issueTitle"
       type="text"
-      id="title"
+      class="fd-input"
       formControlName="title"
       placeholder="Fix login redirect bug"
-      [ngClass]="{
-        'has-error': formControls['title'].touched && formControls['title'].invalid,
-      }"
+      [class.has-error]="formControls['title'].touched && formControls['title'].invalid"
     />
     @if (formControls['title'].touched && formControls['title'].invalid) {
       <div class="validation-message">Title is required</div>
     }
   </div>
 
-  <div class="input-wrapper">
-    <label for="description">Description</label>
-    <textarea id="description" formControlName="description" rows="3"></textarea>
+  <div class="fd-field">
+    <label class="fd-label" for="issueDescription">Description</label>
+    <textarea
+      id="issueDescription"
+      class="fd-textarea"
+      formControlName="description"
+      rows="3"
+      placeholder="Add more detail (optional)"
+    ></textarea>
   </div>
 
-  <div class="input-wrapper">
-    <label for="priority">Priority</label>
-    <select id="priority" formControlName="priority">
+  <div class="fd-field">
+    <label class="fd-label" for="issuePriority">Priority</label>
+    <select id="issuePriority" class="fd-select" formControlName="priority">
       <option value="low">Low</option>
       <option value="medium">Medium</option>
       <option value="high">High</option>
@@ -35,24 +39,20 @@
     </select>
   </div>
 
-  <div class="input-wrapper">
-    <label for="assigneeId">Assignee</label>
-    <select id="assigneeId" formControlName="assigneeId">
+  <div class="fd-field">
+    <label class="fd-label" for="issueAssignee">Assignee</label>
+    <select id="issueAssignee" class="fd-select" formControlName="assigneeId">
       <option [ngValue]="null">Unassigned</option>
-      @for (member of members(); track $index) {
-        <option [ngValue]="member.userId">
-          {{ member.name }}
-        </option>
+      @for (member of members(); track member.userId) {
+        <option [ngValue]="member.userId">{{ member.name }}</option>
       }
     </select>
   </div>
 
-  <div class="input-wrapper">
-    <label for="dueDate">Due Date</label>
-    <input type="date" id="dueDate" formControlName="dueDate" />
+  <div class="fd-field">
+    <label class="fd-label" for="issueDueDate">Due Date</label>
+    <input id="issueDueDate" type="date" class="fd-input" formControlName="dueDate" />
   </div>
 
-  <button type="submit" class="auth-submit-btn" [disabled]="isSubmitting()">
-    {{ isSubmitting() ? 'Creating…' : 'Create Issue' }}
-  </button>
+  <button type="submit" hidden></button>
 </form>

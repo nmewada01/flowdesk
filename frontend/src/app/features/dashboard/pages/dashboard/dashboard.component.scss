@@ -22,3 +22,7 @@
   text-align: center;
   color: var(--fd-text-muted);
 }
+
+.dashboard-filter select {
+  min-width: 200px;
+}

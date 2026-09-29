@@ -10,6 +10,7 @@ import {
 import { getError, IIssueDetail, IssueStatus } from '@flowdesk/shared';
 import { IssuesApiService } from '../../../issues/services/issues-api.service';
 import { AuthService } from '../../../../core/auth/auth.service';
+import { getInitials } from '../../../../shared/utils/get-initials';
 
 interface BoardColumn {
   status: IssueStatus;
@@ -39,6 +40,7 @@ export class BoardComponent implements OnInit {
   projectId = 0;
   isLoading = signal(true);
   errorMessage = signal<string | null>(null);
+  readonly getInitials = getInitials;
   columns = signal<BoardColumn[]>(COLUMN_DEFINITIONS.map((c) => ({ ...c, issues: [] })));
 
   async ngOnInit(): Promise<void> {

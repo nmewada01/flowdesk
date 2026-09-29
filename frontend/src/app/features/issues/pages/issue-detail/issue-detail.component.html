@@ -18,6 +18,7 @@
             [value]="i.status"
             (change)="onStatusChange($any($event.target).value)"
             [disabled]="isUpdating() || !canManageIssues()"
+            class="fd-select"
           >
             @for (s of statuses; track $index) {
               <option [value]="s">{{ s }}</option>

@@ -25,28 +25,35 @@
     <div class="menu-section">
       <div class="menu-section-header">
         <span>Projects</span>
-        @if (canCreateProject()) {
-          <button
-            type="button"
-            class="menu-add-btn"
-            (click)="createProjectClicked.emit()"
-            aria-label="Create project"
-          >
-            +
-          </button>
-        }
+        <button
+          type="button"
+          class="menu-add-btn"
+          (click)="createProjectClicked.emit()"
+          aria-label="Create project"
+        >
+          +
+        </button>
       </div>
 
+      <button
+        type="button"
+        class="menu-link menu-filter-link"
+        [class.active]="selectedProjectId() === null"
+        (click)="selectAllProjects()"
+      >
+        All Projects
+      </button>
+
       @for (project of projects(); track project.projectId) {
-        <a
-          routerLink="/dashboard"
-          routerLinkActive="active"
-          class="menu-link"
-          (click)="closed.emit()"
+        <button
+          type="button"
+          class="menu-link menu-filter-link"
+          [class.active]="selectedProjectId() === project.projectId"
+          (click)="selectProject(project.projectId)"
         >
           <span class="menu-project-key">{{ project.key }}</span>
           <span class="menu-project-name">{{ project.name }}</span>
-        </a>
+        </button>
       } @empty {
         <p class="menu-empty">No projects yet</p>
       }

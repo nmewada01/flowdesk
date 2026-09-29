@@ -1,13 +1,14 @@
 @if (!isLoading()) {
   <div class="dashboard-page">
     <app-welcome-banner [userName]="authService.currentUser()?.name ?? 'there'" />
-    <app-stats-overview [stats]="overview()!.stats" />
+
+    <app-stats-overview [stats]="filteredStats()!" />
 
     <div class="dashboard-grid">
       <div class="dashboard-main">
-        <app-my-projects [projects]="overview()!.projects" [canCreate]="canCreateProject()" />
-        <app-my-work [issues]="overview()!.myWork" />
-        <app-recent-activity [activities]="overview()!.recentActivity" />
+        <app-my-projects [projects]="filteredProjects()" [canCreate]="canCreateProject()" />
+        <app-my-work [issues]="filteredMyWork()" />
+        <app-recent-activity [activities]="filteredActivity()" />
       </div>
       <div class="dashboard-side">
         <app-notifications-panel

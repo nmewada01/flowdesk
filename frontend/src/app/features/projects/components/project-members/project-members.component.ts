@@ -35,10 +35,9 @@ export class ProjectMembersComponent {
 
   constructor() {
     effect(() => {
-      const projectId = this.projectId();
       this.form.reset();
       this.errorMessage.set(null);
-      void this.loadMembers(projectId);
+      void this.reloadMembers();
     });
   }
 
@@ -85,13 +84,11 @@ export class ProjectMembersComponent {
     }
   }
 
-  private async loadMembers(projectId: number): Promise<void> {
+  async reloadMembers(): Promise<void> {
     this.isLoading.set(true);
     try {
-      const members = await this.projectsApi.findProjectMembers(projectId);
-      if (this.projectId() === projectId) {
-        this.members.set(members);
-      }
+      const members = await this.projectsApi.findProjectMembers(this.projectId());
+      this.members.set(members);
     } catch (error) {
       this.errorMessage.set(getError(error).message);
     } finally {

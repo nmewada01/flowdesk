@@ -6,6 +6,7 @@
       type="email"
       formControlName="email"
       placeholder="teammate@company.com"
+      class="fd-input"
       [class.has-error]="form.controls.email.touched && form.controls.email.invalid"
     />
     @if (form.controls.email.touched && form.controls.email.invalid) {
@@ -40,7 +41,7 @@
           </div>
           <div class="member-email">{{ member.email }}</div>
         </div>
-        @if (!member.isOwner) {
+        @if (canManage() && !member.isOwner && member.userId !== currentUserId()) {
           <button
             type="button"
             class="member-remove-btn"
