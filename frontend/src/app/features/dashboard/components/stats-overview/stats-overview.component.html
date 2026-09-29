@@ -1,8 +1,8 @@
 <div class="stats-grid">
   @for (stat of statList(); track stat.label) {
-    <div class="fd-card stat-card">
+    <app-card class="stat-card">
       <span class="stat-value">{{ stat.value }}</span>
       <span class="stat-label">{{ stat.label }}</span>
-    </div>
+    </app-card>
   }
 </div>

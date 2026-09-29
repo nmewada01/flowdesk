@@ -100,9 +100,9 @@
         }
       </div>
 
-      <button type="submit" class="auth-submit-btn" [disabled]="isSubmitting()">
+      <app-button type="submit" [disabled]="isSubmitting()">
         {{ isSubmitting() ? 'Creating account…' : 'Register' }}
-      </button>
+      </app-button>
     </form>
 
     <div class="auth-links">Already have an account? <a routerLink="/auth/login">Sign in</a></div>

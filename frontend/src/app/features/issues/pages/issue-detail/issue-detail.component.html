@@ -6,7 +6,7 @@
       <div class="project-header">
         <span class="project-key">{{ i.key }}</span>
         <h2>{{ i.title }}</h2>
-        <span class="fd-badge" [ngClass]="'fd-badge-' + i.priority">{{ i.priority }}</span>
+        <app-badge [variant]="i.priority">{{ i.priority }}</app-badge>
       </div>
 
       <p class="project-desc">{{ i.description || 'No description.' }}</p>
@@ -49,13 +49,9 @@
         @if (canManageIssues()) {
           <form [formGroup]="commentForm" (ngSubmit)="onPostComment()" class="comment-form">
             <textarea formControlName="body" rows="3" placeholder="Add a comment…"></textarea>
-            <button
-              type="submit"
-              class="auth-submit-btn"
-              [disabled]="isPostingComment() || commentForm.invalid"
-            >
+            <app-button type="submit" [disabled]="isPostingComment() || commentForm.invalid">
               {{ isPostingComment() ? 'Posting…' : 'Comment' }}
-            </button>
+            </app-button>
           </form>
         }
       </div>

@@ -64,16 +64,6 @@
   margin-bottom: var(--spacing-8);
 }
 
-.create-btn {
-  padding: var(--spacing-6) var(--spacing-14);
-  background: var(--fd-primary);
-  border: none;
-  border-radius: var(--radius-md);
-  color: var(--fd-primary-contrast);
-  font-size: var(--font-size-13);
-  cursor: pointer;
-}
-
 .issue-row {
   display: grid;
   grid-template-columns: 70px 1fr auto auto auto;

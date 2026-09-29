@@ -1,82 +1,11 @@
 @use './styles/color';
 @use './styles/variable';
 
-.fd-card {
-  background: var(--fd-card-bg);
-  border: 1px solid var(--fd-border);
-  border-radius: var(--radius-xl);
-  padding: var(--spacing-20);
-}
-
 .fd-section-title {
   margin: 0 0 var(--spacing-12);
   color: var(--fd-text);
   font-size: var(--font-size-16);
   font-weight: 600;
-}
-
-.fd-badge {
-  display: inline-block;
-  padding: 2px var(--spacing-10);
-  border-radius: var(--radius-pill);
-  font-size: var(--font-size-12);
-  font-weight: 500;
-  text-transform: capitalize;
-}
-
-.fd-badge-todo {
-  background: var(--fd-primary-soft);
-  color: var(--fd-primary-strong);
-}
-
-.fd-badge-in-progress {
-  background: var(--fd-warning-soft);
-  color: var(--fd-warning);
-}
-
-.fd-badge-qa {
-  background: var(--fd-info-soft);
-  color: var(--fd-info);
-}
-
-.fd-badge-done {
-  background: var(--fd-success-soft);
-  color: var(--fd-success);
-}
-
-.fd-badge-low {
-  background: var(--fd-surface-muted);
-  color: var(--fd-text-muted);
-}
-
-.fd-badge-medium {
-  background: var(--fd-warning-soft);
-  color: var(--fd-warning);
-}
-
-.fd-badge-high {
-  background: #ffedd5;
-  color: #c2410c;
-}
-
-.fd-badge-urgent {
-  background: #fee2e2;
-  color: #b91c1c;
-}
-
-.fd-status-active {
-  background: var(--fd-success-soft);
-  color: var(--fd-success);
-}
-
-.fd-status-on-hold {
-  background: var(--fd-warning-soft);
-  color: var(--fd-warning);
-}
-
-.fd-status-completed {
-  background: var(--fd-surface-muted);
-  color: var(--fd-text-soft);
 }
 
 .fd-field {

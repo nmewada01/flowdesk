@@ -1,4 +1,4 @@
-<div class="fd-card">
+<app-card>
   <h3 class="fd-section-title">My Work</h3>
   <div class="issue-list">
     @for (issue of issues(); track $index) {
@@ -11,10 +11,10 @@
       >
         <span class="issue-key">{{ issue.key }}</span>
         <span class="issue-title">{{ issue.title }}</span>
-        <span class="fd-badge" [ngClass]="'fd-badge-' + issue.status">{{
+        <app-badge [variant]="issue.status">{{
           issue.status.replace('-', ' ')
-        }}</span>
-        <span class="fd-badge" [ngClass]="'fd-badge-' + issue.priority">{{ issue.priority }}</span>
+        }}</app-badge>
+        <app-badge [variant]="issue.priority">{{ issue.priority }}</app-badge>
 
         @if (issue.dueDate) {
           <span class="due" [class.overdue]="issue.isOverdue">{{
@@ -28,4 +28,4 @@
       <div class="empty">Nothing assigned to you right now 🎉</div>
     }
   </div>
-</div>
+</app-card>

@@ -1,8 +1,10 @@
-<div class="fd-card">
+<app-card>
   <div class="section-header">
     <h3 class="fd-section-title">My Projects</h3>
     @if (canCreate()) {
-      <button class="create-btn" (click)="onCreateProject()">+ Create Project</button>
+      <app-button size="compact" variant="primary" (clicked)="onCreateProject()">
+        + Create Project
+      </app-button>
     }
   </div>
   <div class="project-list">
@@ -25,9 +27,9 @@
         </div>
 
         <div class="project-meta">
-          <span class="fd-badge" [ngClass]="'fd-status-' + project.status">
+          <app-badge [variant]="'status-' + project.status">
             {{ project.status }}
-          </span>
+          </app-badge>
 
           <span>{{ project.openIssues }} open</span>
           <span>{{ project.completedIssues }} done</span>
@@ -36,4 +38,4 @@
       </div>
     }
   </div>
-</div>
+</app-card>

@@ -36,9 +36,9 @@
                 <span class="issue-key">{{ issue.key }}</span>
                 <div class="issue-title">{{ issue.title }}</div>
                 <div class="card-footer">
-                  <span class="fd-badge" [ngClass]="'fd-badge-' + issue.priority">{{
+                  <app-badge [variant]="issue.priority">{{
                     issue.priority
-                  }}</span>
+                  }}</app-badge>
                   <span
                     class="assignee-chip"
                     [class.assignee-chip-empty]="!issue.assigneeName"

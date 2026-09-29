@@ -1,0 +1,9 @@
+<button
+  [type]="type()"
+  [disabled]="disabled()"
+  [class.is-compact]="size() === 'compact'"
+  [class.is-primary]="variant() === 'primary'"
+  (click)="onClick()"
+>
+  <ng-content />
+</button>

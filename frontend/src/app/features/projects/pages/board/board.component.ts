@@ -11,6 +11,7 @@ import { getError, IIssueDetail, IssueStatus } from '@flowdesk/shared';
 import { IssuesApiService } from '../../../issues/services/issues-api.service';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { getInitials } from '../../../../shared/utils/get-initials';
+import { BadgeComponent } from '../../../../shared/atoms/badge/badge.component';
 
 interface BoardColumn {
   status: IssueStatus;
@@ -27,7 +28,7 @@ const COLUMN_DEFINITIONS: { status: IssueStatus; title: string }[] = [
 
 @Component({
   selector: 'app-board',
-  imports: [CommonModule, RouterModule, DragDropModule],
+  imports: [CommonModule, RouterModule, DragDropModule, BadgeComponent],
   templateUrl: './board.component.html',
   styleUrl: './board.component.scss',
 })

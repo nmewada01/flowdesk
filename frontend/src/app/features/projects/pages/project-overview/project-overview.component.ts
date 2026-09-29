@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { IIssueDetail, IProjectDetail } from '@flowdesk/shared';
@@ -10,6 +10,8 @@ import { RightDrawerComponent } from '../../../../shared/atoms/right-drawer/righ
 import { IssuesApiService } from '../../../issues/services/issues-api.service';
 import { ProjectMembersComponent } from '../../components/project-members/project-members.component';
 import { AuthService } from '../../../../core/auth/auth.service';
+import { BadgeComponent } from '../../../../shared/atoms/badge/badge.component';
+import { ButtonComponent } from '../../../../shared/atoms/button/button.component';
 @Component({
   selector: 'app-project-overview',
   imports: [
@@ -19,11 +21,15 @@ import { AuthService } from '../../../../core/auth/auth.service';
     DrawerContainerComponent,
     CreateIssueComponent,
     ProjectMembersComponent,
+    BadgeComponent,
+    ButtonComponent,
   ],
   templateUrl: './project-overview.component.html',
   styleUrl: './project-overview.component.scss',
 })
 export class ProjectOverviewComponent {
+  private readonly createIssueForm = viewChild.required(CreateIssueComponent);
+
   canManageIssues = computed(() => this.authService.hasPermission('issues:manage'));
   canManageMembers = computed(() => this.authService.hasPermission('projects:manage'));
   projectId = signal(0);
@@ -54,6 +60,11 @@ export class ProjectOverviewComponent {
 
   openCreateIssueDrawer(): void {
     this.isCreateIssueDrawerOpen.set(true);
+  }
+
+  onCreateIssue(): void {
+    this.openCreateIssueDrawer();
+    void this.createIssueForm().reloadMembers();
   }
 
   closeCreateIssueDrawer(): void {

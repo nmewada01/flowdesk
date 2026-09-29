@@ -7,7 +7,7 @@
     <div class="project-header">
       <span class="project-key">{{ p.key }}</span>
       <h2>{{ p.name }}</h2>
-      <span class="fd-badge" [ngClass]="'fd-status-' + p.status">{{ p.status }}</span>
+      <app-badge [variant]="'status-' + p.status">{{ p.status }}</app-badge>
     </div>
     <p class="project-desc">{{ p.description || 'No description yet.' }}</p>
     <div class="project-stats">
@@ -28,12 +28,13 @@
         <div class="header-actions">
           <a [routerLink]="['/projects', projectId(), 'board']" class="board-link">View Board</a>
           @if (canManageIssues()) {
-            <button
-              class="create-btn"
-              (click)="openCreateIssueDrawer(); createIssueForm.reloadMembers()"
+            <app-button
+              size="compact"
+              variant="primary"
+              (clicked)="onCreateIssue()"
             >
               + New Issue
-            </button>
+            </app-button>
           }
         </div>
       </div>
@@ -42,10 +43,10 @@
         <div class="issue-row" (click)="openIssue(issue.issueId)">
           <span class="issue-key">{{ issue.key }}</span>
           <span class="issue-title">{{ issue.title }}</span>
-          <span class="fd-badge" [ngClass]="'fd-badge-' + issue.status">{{ issue.status }}</span>
-          <span class="fd-badge" [ngClass]="'fd-badge-' + issue.priority">{{
+          <app-badge [variant]="issue.status">{{ issue.status }}</app-badge>
+          <app-badge [variant]="issue.priority">{{
             issue.priority
-          }}</span>
+          }}</app-badge>
           <span class="assignee">{{ issue.assigneeName || 'Unassigned' }}</span>
         </div>
       } @empty {

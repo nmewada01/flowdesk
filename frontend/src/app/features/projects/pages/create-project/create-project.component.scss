@@ -73,28 +73,6 @@ textarea {
   }
 }
 
-.auth-submit-btn {
-  width: 100%;
-  padding: var(--spacing-12);
-  background-color: var(--fd-blue-strong);
-  border: none;
-  border-radius: var(--radius-sm);
-  color: var(--fd-primary-contrast);
-  font-size: var(--font-size-16);
-  font-weight: 700;
-  cursor: pointer;
-  transition: background-color 0.2s;
-
-  &:hover {
-    background-color: var(--fd-primary-strong);
-  }
-
-  &:disabled {
-    background-color: #a0aec0;
-    cursor: not-allowed;
-  }
-}
-
 .auth-links {
   margin-top: var(--spacing-24);
   color: #718096;

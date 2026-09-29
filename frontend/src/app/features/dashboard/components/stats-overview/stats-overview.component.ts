@@ -1,10 +1,10 @@
-import { CommonModule } from '@angular/common';
 import { Component, computed, input } from '@angular/core';
 import { IDashboardStats } from '@flowdesk/shared';
+import { CardComponent } from '../../../../shared/atoms/card/card.component';
 
 @Component({
   selector: 'app-stats-overview',
-  imports: [CommonModule],
+  imports: [CardComponent],
   templateUrl: './stats-overview.component.html',
   styleUrl: './stats-overview.component.scss',
 })

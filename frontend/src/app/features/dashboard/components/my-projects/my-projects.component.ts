@@ -1,12 +1,14 @@
-import { CommonModule } from '@angular/common';
 import { Component, inject, input } from '@angular/core';
 import { Router } from '@angular/router';
 import { IProjectSummary } from '@flowdesk/shared';
 import { CreateProjectDrawerService } from '../../../projects/services/create-project-drawer.service';
+import { BadgeComponent } from '../../../../shared/atoms/badge/badge.component';
+import { ButtonComponent } from '../../../../shared/atoms/button/button.component';
+import { CardComponent } from '../../../../shared/atoms/card/card.component';
 
 @Component({
   selector: 'app-my-projects',
-  imports: [CommonModule],
+  imports: [CardComponent, BadgeComponent, ButtonComponent],
   templateUrl: './my-projects.component.html',
   styleUrl: './my-projects.component.scss',
 })

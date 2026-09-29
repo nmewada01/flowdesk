@@ -4,10 +4,11 @@ import { Router } from '@angular/router';
 import { INotificationItem } from '@flowdesk/shared';
 import { NotificationsApiService } from '../../../notifications/services/notification-api.service';
 import { NotificationsStateService } from '../../../../core/notifications/notifications-state.service';
+import { CardComponent } from '../../../../shared/atoms/card/card.component';
 
 @Component({
   selector: 'app-notifications-panel',
-  imports: [CommonModule],
+  imports: [CommonModule, CardComponent],
   templateUrl: './notifications-panel.component.html',
   styleUrl: './notifications-panel.component.scss',
 })

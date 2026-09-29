@@ -1,11 +1,12 @@
-import { CommonModule } from '@angular/common';
 import { Component, inject, input } from '@angular/core';
 import { Router } from '@angular/router';
 import { IIssueSummary } from '@flowdesk/shared';
+import { BadgeComponent } from '../../../../shared/atoms/badge/badge.component';
+import { CardComponent } from '../../../../shared/atoms/card/card.component';
 
 @Component({
   selector: 'app-my-work',
-  imports: [CommonModule],
+  imports: [CardComponent, BadgeComponent],
   templateUrl: './my-work.component.html',
   styleUrl: './my-work.component.scss',
 })

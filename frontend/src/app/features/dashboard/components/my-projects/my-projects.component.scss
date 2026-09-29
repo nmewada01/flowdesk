@@ -4,20 +4,6 @@
   justify-content: space-between;
 }
 
-.create-btn {
-  padding: var(--spacing-6) var(--spacing-14);
-  background: var(--fd-primary);
-  border: none;
-  border-radius: var(--radius-md);
-  color: var(--fd-primary-contrast);
-  font-size: var(--font-size-13);
-  cursor: pointer;
-
-  &:hover {
-    opacity: 0.9;
-  }
-}
-
 .project-list {
   display: flex;
   flex-direction: column;

@@ -1,0 +1,51 @@
+:host {
+  display: inline-block;
+  padding: var(--spacing-2) var(--spacing-10);
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-12);
+  font-weight: 500;
+  text-transform: capitalize;
+}
+
+:host([data-variant='todo']) {
+  background: var(--fd-primary-soft);
+  color: var(--fd-primary-strong);
+}
+
+:host([data-variant='in-progress']),
+:host([data-variant='medium']),
+:host([data-variant='status-on-hold']) {
+  background: var(--fd-warning-soft);
+  color: var(--fd-warning);
+}
+
+:host([data-variant='qa']) {
+  background: var(--fd-info-soft);
+  color: var(--fd-info);
+}
+
+:host([data-variant='done']),
+:host([data-variant='status-active']) {
+  background: var(--fd-success-soft);
+  color: var(--fd-success);
+}
+
+:host([data-variant='low']) {
+  background: var(--fd-surface-muted);
+  color: var(--fd-text-muted);
+}
+
+:host([data-variant='status-completed']) {
+  background: var(--fd-surface-muted);
+  color: var(--fd-text-soft);
+}
+
+:host([data-variant='high']) {
+  background: var(--fd-priority-high-bg);
+  color: var(--fd-priority-high-text);
+}
+
+:host([data-variant='urgent']) {
+  background: var(--fd-priority-urgent-bg);
+  color: var(--fd-priority-urgent-text);
+}

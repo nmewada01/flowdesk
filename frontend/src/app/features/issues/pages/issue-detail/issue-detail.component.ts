@@ -6,10 +6,12 @@ import { IComment, IIssueDetail, IssueStatus } from '@flowdesk/shared';
 import { CommentsApiService } from '../../comments-api.service';
 import { IssuesApiService } from '../../services/issues-api.service';
 import { AuthService } from '../../../../core/auth/auth.service';
+import { BadgeComponent } from '../../../../shared/atoms/badge/badge.component';
+import { ButtonComponent } from '../../../../shared/atoms/button/button.component';
 
 @Component({
   selector: 'app-issue-detail',
-  imports: [CommonModule, RouterModule, ReactiveFormsModule],
+  imports: [CommonModule, RouterModule, ReactiveFormsModule, BadgeComponent, ButtonComponent],
   templateUrl: './issue-detail.component.html',
   styleUrl: './issue-detail.component.scss',
 })
