@@ -1,122 +1,131 @@
-/* You can add global styles to this file, and also import other style files */
-:root {
-  --fd-bg: #f7f8fa;
-  --fd-card-bg: #ffffff;
-  --fd-border: #e2e5ea;
-  --fd-text: #1a1d23;
-  --fd-text-muted: #6b7280;
-  --fd-primary: #4f46e5;
-  --fd-danger: #dc2626;
-  --fd-radius: 10px;
-}
+@use './styles/color';
+@use './styles/variable';
 
 .fd-card {
   background: var(--fd-card-bg);
   border: 1px solid var(--fd-border);
-  border-radius: var(--fd-radius);
-  padding: 20px;
+  border-radius: var(--radius-xl);
+  padding: var(--spacing-20);
 }
 
 .fd-section-title {
-  font-size: 16px;
-  font-weight: 600;
+  margin: 0 0 var(--spacing-12);
   color: var(--fd-text);
-  margin: 0 0 12px;
+  font-size: var(--font-size-16);
+  font-weight: 600;
 }
 
 .fd-badge {
   display: inline-block;
-  padding: 2px 10px;
-  border-radius: 999px;
-  font-size: 12px;
+  padding: 2px var(--spacing-10);
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-12);
   font-weight: 500;
   text-transform: capitalize;
 }
+
 .fd-badge-todo {
-  background: #eef2ff;
-  color: #4338ca;
+  background: var(--fd-primary-soft);
+  color: var(--fd-primary-strong);
 }
+
 .fd-badge-in-progress {
-  background: #fef3c7;
-  color: #b45309;
+  background: var(--fd-warning-soft);
+  color: var(--fd-warning);
 }
+
 .fd-badge-qa {
-  background: #e0f2fe;
-  color: #0369a1;
+  background: var(--fd-info-soft);
+  color: var(--fd-info);
 }
+
 .fd-badge-done {
-  background: #dcfce7;
-  color: #15803d;
+  background: var(--fd-success-soft);
+  color: var(--fd-success);
 }
+
 .fd-badge-low {
-  background: #f3f4f6;
-  color: #4b5563;
+  background: var(--fd-surface-muted);
+  color: var(--fd-text-muted);
 }
+
 .fd-badge-medium {
-  background: #fef3c7;
-  color: #b45309;
+  background: var(--fd-warning-soft);
+  color: var(--fd-warning);
 }
+
 .fd-badge-high {
   background: #ffedd5;
   color: #c2410c;
 }
+
 .fd-badge-urgent {
   background: #fee2e2;
   color: #b91c1c;
 }
+
 .fd-status-active {
-  background: #dcfce7;
-  color: #15803d;
+  background: var(--fd-success-soft);
+  color: var(--fd-success);
 }
+
 .fd-status-on-hold {
-  background: #fef3c7;
-  color: #b45309;
+  background: var(--fd-warning-soft);
+  color: var(--fd-warning);
 }
+
 .fd-status-completed {
-  background: #e5e7eb;
-  color: #374151;
+  background: var(--fd-surface-muted);
+  color: var(--fd-text-soft);
 }
+
 .fd-field {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  margin-bottom: 16px;
+  gap: var(--spacing-6);
+  margin-bottom: var(--spacing-16);
 }
+
 .fd-label {
-  font-size: 13px;
+  font-size: var(--font-size-13);
   font-weight: 500;
   color: var(--fd-text);
 }
+
 .fd-input,
 .fd-select,
 .fd-textarea {
-  padding: 10px 12px;
+  padding: var(--spacing-10) var(--spacing-12);
   border: 1px solid var(--fd-border);
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   font: inherit;
   color: var(--fd-text);
   background: var(--fd-card-bg);
   transition: border-color 0.15s ease;
 }
+
 .fd-input:focus,
 .fd-select:focus,
 .fd-textarea:focus {
   outline: none;
   border-color: var(--fd-primary);
-  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+  box-shadow: 0 0 0 3px var(--fd-focus-ring);
 }
+
 .fd-input.has-error,
 .fd-select.has-error {
   border-color: var(--fd-danger);
 }
+
 .fd-select {
   appearance: none;
   background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%236b7280'%3E%3Cpath d='M6 8l4 4 4-4' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
-  background-position: right 10px center;
-  background-size: 16px;
-  padding-right: 32px;
+  background-position: right var(--spacing-10) center;
+  background-size: var(--font-size-16);
+  padding-right: var(--spacing-32);
 }
+
 .fd-textarea {
   resize: vertical;
 }

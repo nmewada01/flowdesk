@@ -1,57 +1,67 @@
 .issue-meta {
   display: flex;
-  gap: 20px;
   align-items: center;
-  margin-top: 16px;
-  font-size: 14px;
+  gap: var(--spacing-20);
+  margin-top: var(--spacing-16);
   color: var(--fd-text-muted);
+  font-size: var(--font-size-14);
+
+  select {
+    margin-left: var(--spacing-6);
+    padding: var(--spacing-4) var(--spacing-8);
+    border: 1px solid var(--fd-border);
+    border-radius: var(--radius-sm);
+  }
 }
-.issue-meta select {
-  padding: 4px 8px;
-  border-radius: 4px;
-  border: 1px solid var(--fd-border);
-  margin-left: 6px;
-}
+
 .overdue {
   color: var(--fd-danger);
   font-weight: 600;
 }
+
 .comments-section {
-  margin-top: 28px;
+  margin-top: var(--spacing-28);
 }
+
 .comment-row {
+  padding: var(--spacing-12) 0;
   border-bottom: 1px solid var(--fd-border);
-  padding: 12px 0;
 }
+
 .comment-header {
   display: flex;
   justify-content: space-between;
-  font-size: 13px;
+  font-size: var(--font-size-13);
 }
+
 .comment-time {
   color: var(--fd-text-muted);
-  font-size: 12px;
+  font-size: var(--font-size-12);
 }
+
 .comment-body {
-  margin: 6px 0 0;
-  font-size: 14px;
+  margin: var(--spacing-6) 0 0;
   color: var(--fd-text);
+  font-size: var(--font-size-14);
   white-space: pre-wrap;
 }
+
 .comment-form {
-  margin-top: 16px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--spacing-10);
+  margin-top: var(--spacing-16);
+
+  textarea {
+    padding: var(--spacing-10) var(--spacing-12);
+    border: 1px solid var(--fd-border-strong);
+    border-radius: var(--radius-sm);
+    font: inherit;
+    resize: vertical;
+  }
 }
-.comment-form textarea {
-  padding: 10px 12px;
-  border: 1px solid #cbd5e0;
-  border-radius: 4px;
-  font: inherit;
-  resize: vertical;
-}
+
 .empty {
   color: var(--fd-text-muted);
-  font-size: 14px;
+  font-size: var(--font-size-14);
 }

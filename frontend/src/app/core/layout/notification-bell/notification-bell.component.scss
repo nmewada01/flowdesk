@@ -1,19 +1,20 @@
 .bell-btn {
   position: relative;
   display: inline-flex;
+  padding: var(--spacing-6);
+  font-size: var(--font-size-18);
   text-decoration: none;
-  font-size: 18px;
-  padding: 6px;
 }
+
 .bell-badge {
   position: absolute;
   top: 0;
   right: 0;
+  padding: 1px var(--spacing-6);
   background: var(--fd-danger);
-  color: #fff;
-  font-size: 10px;
+  border-radius: var(--radius-pill);
+  color: var(--fd-primary-contrast);
+  font-size: var(--font-size-10);
   font-weight: 700;
-  border-radius: 999px;
-  padding: 1px 5px;
-  line-height: 1.2;
+  line-height: var(--line-height-normal);
 }

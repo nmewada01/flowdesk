@@ -1,0 +1,32 @@
+:root {
+  --fd-bg: #f7f8fa;
+  --fd-surface: #ffffff;
+  --fd-surface-alt: #f5f6ff;
+  --fd-surface-muted: #f3f4f6;
+  --fd-border: #e2e5ea;
+  --fd-border-strong: #cbd5e0;
+  --fd-text: #1a1d23;
+  --fd-text-muted: #6b7280;
+  --fd-text-soft: #4a5568;
+  --fd-primary: #4f46e5;
+  --fd-primary-soft: #eef2ff;
+  --fd-primary-strong: #4338ca;
+  --fd-primary-contrast: #ffffff;
+  --fd-danger: #dc2626;
+  --fd-danger-soft: #fff5f5;
+  --fd-danger-border: #feb2b2;
+  --fd-warning: #b45309;
+  --fd-warning-soft: #fef3c7;
+  --fd-success: #15803d;
+  --fd-success-soft: #dcfce7;
+  --fd-info: #0369a1;
+  --fd-info-soft: #e0f2fe;
+  --fd-card-bg: var(--fd-surface);
+  --fd-overlay: rgba(15, 23, 42, 0.4);
+  --fd-shadow-soft: rgba(0, 0, 0, 0.08);
+  --fd-shadow-md: rgba(15, 23, 42, 0.12);
+  --fd-focus-ring: rgba(79, 70, 229, 0.12);
+  --fd-blue-strong: #3182ce;
+  --fd-blue-soft: rgba(49, 130, 206, 0.15);
+  --fd-panel-bg: var(--fd-surface);
+}

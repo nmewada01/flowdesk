@@ -1,130 +1,142 @@
 .board-page {
-  padding: 24px 32px;
   max-width: 1400px;
   margin: 0 auto;
+  padding: var(--spacing-24) var(--spacing-32);
 }
+
 .board-header {
   display: flex;
   align-items: center;
-  gap: 16px;
-  margin-bottom: 16px;
-}
-.board-header a {
-  color: var(--fd-primary);
-  text-decoration: none;
-  font-size: 14px;
-}
-.board-header h2 {
-  margin: 0;
-  font-size: 20px;
+  gap: var(--spacing-16);
+  margin-bottom: var(--spacing-16);
+
+  a {
+    color: var(--fd-primary);
+    font-size: var(--font-size-14);
+    text-decoration: none;
+  }
+
+  h2 {
+    margin: 0;
+    font-size: var(--font-size-20);
+  }
 }
 
 .board-columns {
   display: grid;
   grid-template-columns: repeat(4, minmax(240px, 1fr));
-  gap: 16px;
+  gap: var(--spacing-16);
   overflow-x: auto;
 }
 
 .board-column {
-  background: var(--fd-bg);
-  border-radius: var(--fd-radius);
-  padding: 12px;
   display: flex;
   flex-direction: column;
   min-height: 400px;
+  padding: var(--spacing-12);
+  background: var(--fd-bg);
+  border-radius: var(--radius-xl);
 }
 
 .column-header {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  font-weight: 600;
-  font-size: 14px;
+  justify-content: space-between;
+  padding: var(--spacing-4) var(--spacing-4) var(--spacing-12);
   color: var(--fd-text);
-  padding: 4px 4px 12px;
+  font-size: var(--font-size-14);
+  font-weight: 600;
 }
 
 .column-count {
+  padding: 1px var(--spacing-8);
   background: var(--fd-border);
+  border-radius: var(--radius-pill);
   color: var(--fd-text-muted);
-  border-radius: 999px;
-  padding: 1px 8px;
-  font-size: 12px;
+  font-size: var(--font-size-12);
 }
 
 .column-body {
-  flex: 1;
   display: flex;
+  flex: 1;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--spacing-10);
   min-height: 100px;
 }
 
 .issue-card {
+  padding: var(--spacing-10) var(--spacing-12);
   background: var(--fd-card-bg);
   border: 1px solid var(--fd-border);
-  border-radius: 8px;
-  padding: 10px 12px;
-  cursor: grab;
   border-left: 3px solid transparent;
-}
-.issue-card.cdk-drag-preview {
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-}
-.issue-card.cdk-drag-placeholder {
-  opacity: 0.3;
+  border-radius: var(--radius-lg);
+  cursor: grab;
+
+  &.cdk-drag-preview {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  }
+
+  &.cdk-drag-placeholder {
+    opacity: 0.3;
+  }
+
+  &.is-readonly {
+    cursor: default;
+  }
+
+  &.priority-high {
+    border-left-color: #f97316;
+  }
+
+  &.priority-urgent {
+    border-left-color: var(--fd-danger);
+  }
 }
 
 .issue-key {
-  font-size: 11px;
-  font-weight: 600;
   color: var(--fd-text-muted);
+  font-size: var(--font-size-11);
+  font-weight: 600;
 }
+
 .issue-title {
-  font-size: 14px;
-  margin: 4px 0 8px;
+  margin: var(--spacing-4) 0 var(--spacing-8);
   color: var(--fd-text);
+  font-size: var(--font-size-14);
 }
+
 .card-footer {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  font-size: 12px;
+  justify-content: space-between;
   color: var(--fd-text-muted);
+  font-size: var(--font-size-12);
 }
+
 .empty-column {
-  font-size: 13px;
+  padding: var(--spacing-20) 0;
   color: var(--fd-text-muted);
+  font-size: var(--font-size-13);
   text-align: center;
-  padding: 20px 0;
 }
+
 .api-error {
-  margin-bottom: 12px;
+  margin-bottom: var(--spacing-12);
 }
 
-.issue-card.is-readonly {
-  cursor: default;
-}
-
-.issue-card.priority-high {
-  border-left-color: #f97316;
-}
-.issue-card.priority-urgent {
-  border-left-color: var(--fd-danger);
-}
 .assignee-chip {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: #eef2ff;
-  color: var(--fd-primary);
-  font-size: 10px;
-  font-weight: 700;
   display: flex;
   align-items: center;
   justify-content: center;
+  width: var(--spacing-22);
+  height: var(--spacing-22);
+  background: var(--fd-primary-soft);
+  border-radius: 50%;
+  color: var(--fd-primary);
+  font-size: var(--font-size-10);
+  font-weight: 700;
 }
+
 .assignee-chip-empty {
   background: var(--fd-border);
   color: var(--fd-text-muted);
