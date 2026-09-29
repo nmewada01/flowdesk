@@ -36,9 +36,7 @@
                 <span class="issue-key">{{ issue.key }}</span>
                 <div class="issue-title">{{ issue.title }}</div>
                 <div class="card-footer">
-                  <app-badge [variant]="issue.priority">{{
-                    issue.priority
-                  }}</app-badge>
+                  <app-badge [variant]="issue.priority">{{ issue.priority }}</app-badge>
                   <span
                     class="assignee-chip"
                     [class.assignee-chip-empty]="!issue.assigneeName"

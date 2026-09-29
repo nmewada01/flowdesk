@@ -11,9 +11,7 @@
       >
         <span class="issue-key">{{ issue.key }}</span>
         <span class="issue-title">{{ issue.title }}</span>
-        <app-badge [variant]="issue.status">{{
-          issue.status.replace('-', ' ')
-        }}</app-badge>
+        <app-badge [variant]="issue.status">{{ issue.status.replace('-', ' ') }}</app-badge>
         <app-badge [variant]="issue.priority">{{ issue.priority }}</app-badge>
 
         @if (issue.dueDate) {

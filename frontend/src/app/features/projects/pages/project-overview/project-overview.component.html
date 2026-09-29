@@ -28,11 +28,7 @@
         <div class="header-actions">
           <a [routerLink]="['/projects', projectId(), 'board']" class="board-link">View Board</a>
           @if (canManageIssues()) {
-            <app-button
-              size="compact"
-              variant="primary"
-              (clicked)="onCreateIssue()"
-            >
+            <app-button size="compact" variant="primary" (clicked)="onCreateIssue()">
               + New Issue
             </app-button>
           }
@@ -44,9 +40,7 @@
           <span class="issue-key">{{ issue.key }}</span>
           <span class="issue-title">{{ issue.title }}</span>
           <app-badge [variant]="issue.status">{{ issue.status }}</app-badge>
-          <app-badge [variant]="issue.priority">{{
-            issue.priority
-          }}</app-badge>
+          <app-badge [variant]="issue.priority">{{ issue.priority }}</app-badge>
           <span class="assignee">{{ issue.assigneeName || 'Unassigned' }}</span>
         </div>
       } @empty {
