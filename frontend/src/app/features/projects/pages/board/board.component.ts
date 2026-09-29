@@ -32,16 +32,16 @@ const COLUMN_DEFINITIONS: { status: IssueStatus; title: string }[] = [
   styleUrl: './board.component.scss',
 })
 export class BoardComponent implements OnInit {
-  private readonly route = inject(ActivatedRoute);
-  private readonly issuesApi = inject(IssuesApiService);
-  private readonly authService = inject(AuthService);
-
   canManageIssues = computed(() => this.authService.hasPermission('issues:manage'));
   projectId = 0;
   isLoading = signal(true);
   errorMessage = signal<string | null>(null);
   readonly getInitials = getInitials;
   columns = signal<BoardColumn[]>(COLUMN_DEFINITIONS.map((c) => ({ ...c, issues: [] })));
+
+  private readonly route = inject(ActivatedRoute);
+  private readonly issuesApi = inject(IssuesApiService);
+  private readonly authService = inject(AuthService);
 
   async ngOnInit(): Promise<void> {
     this.projectId = Number(this.route.snapshot.paramMap.get('projectId'));

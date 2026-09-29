@@ -24,14 +24,14 @@ import { DrawerContainerComponent } from '../../../shared/atoms/drawer-container
   styleUrl: './app-shell.component.scss',
 })
 export class AppShellComponent implements OnInit {
+  projects = signal<IProjectSummary[]>([]);
+  isMenuOpen = signal(false);
+  isUserMenuOpen = signal(false);
+
   private readonly projectsApi = inject(ProjectsApiService);
   private readonly router = inject(Router);
   readonly authService = inject(AuthService);
   readonly createProjectDrawer = inject(CreateProjectDrawerService);
-
-  projects = signal<IProjectSummary[]>([]);
-  isMenuOpen = signal(false);
-  isUserMenuOpen = signal(false);
 
   async ngOnInit(): Promise<void> {
     await this.loadProjects();

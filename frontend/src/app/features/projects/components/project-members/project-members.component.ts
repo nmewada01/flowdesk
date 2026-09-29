@@ -12,10 +12,6 @@ import { getInitials } from '../../../../shared/utils/get-initials';
   styleUrl: './project-members.component.scss',
 })
 export class ProjectMembersComponent {
-  private readonly fb = inject(FormBuilder);
-  private readonly projectsApi = inject(ProjectsApiService);
-  private readonly authService = inject(AuthService);
-
   projectId = input.required<number>();
   memberCountChanged = output<number>();
 
@@ -26,6 +22,10 @@ export class ProjectMembersComponent {
   errorMessage = signal<string | null>(null);
   currentUserId = computed(() => this.authService.currentUser()?.userId ?? null);
   canManage = input(false);
+
+  private readonly fb = inject(FormBuilder);
+  private readonly projectsApi = inject(ProjectsApiService);
+  private readonly authService = inject(AuthService);
 
   form = this.fb.group({
     email: ['', [Validators.required, Validators.email]],

@@ -14,12 +14,6 @@ import { AuthService } from '../../../../core/auth/auth.service';
   styleUrl: './issue-detail.component.scss',
 })
 export class IssueDetailComponent implements OnInit {
-  private readonly route = inject(ActivatedRoute);
-  private readonly issuesApi = inject(IssuesApiService);
-  private readonly commentsApi = inject(CommentsApiService);
-  private readonly fb = inject(FormBuilder);
-  private readonly authService = inject(AuthService);
-
   canManageIssues = computed(() => this.authService.hasPermission('issues:manage'));
   issue = signal<IIssueDetail | null>(null);
   comments = signal<IComment[]>([]);
@@ -28,6 +22,12 @@ export class IssueDetailComponent implements OnInit {
   isPostingComment = signal(false);
   projectId = 0;
   statuses: IssueStatus[] = ['todo', 'in-progress', 'qa', 'done'];
+
+  private readonly route = inject(ActivatedRoute);
+  private readonly issuesApi = inject(IssuesApiService);
+  private readonly commentsApi = inject(CommentsApiService);
+  private readonly fb = inject(FormBuilder);
+  private readonly authService = inject(AuthService);
 
   commentForm = this.fb.group({
     body: ['', [Validators.required, Validators.maxLength(2000)]],

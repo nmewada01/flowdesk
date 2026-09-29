@@ -12,16 +12,16 @@ import { IssuesApiService } from '../../services/issues-api.service';
   styleUrl: './create-issue.component.scss',
 })
 export class CreateIssueComponent {
-  private readonly fb = inject(FormBuilder);
-  private readonly issuesApi = inject(IssuesApiService);
-  private readonly projectsApi = inject(ProjectsApiService);
-
   projectId = input.required<number>();
   created = output<IIssueDetail>();
 
   isSubmitting = signal(false);
   errorMessage = signal<string | null>(null);
   members = signal<{ userId: number; name: string }[]>([]);
+
+  private readonly fb = inject(FormBuilder);
+  private readonly issuesApi = inject(IssuesApiService);
+  private readonly projectsApi = inject(ProjectsApiService);
 
   form = this.fb.group({
     title: ['', [Validators.required, Validators.maxLength(255)]],

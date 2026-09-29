@@ -24,12 +24,6 @@ import { AuthService } from '../../../../core/auth/auth.service';
   styleUrl: './project-overview.component.scss',
 })
 export class ProjectOverviewComponent {
-  private readonly route = inject(ActivatedRoute);
-  private readonly router = inject(Router);
-  private readonly projectsApi = inject(ProjectsApiService);
-  private readonly issuesApi = inject(IssuesApiService);
-  private readonly authService = inject(AuthService);
-
   canManageIssues = computed(() => this.authService.hasPermission('issues:manage'));
   canManageMembers = computed(() => this.authService.hasPermission('projects:manage'));
   projectId = signal(0);
@@ -39,6 +33,12 @@ export class ProjectOverviewComponent {
   errorMessage = signal<string | null>(null);
   isCreateIssueDrawerOpen = signal(false);
   isMembersDrawerOpen = signal(false);
+
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly projectsApi = inject(ProjectsApiService);
+  private readonly issuesApi = inject(IssuesApiService);
+  private readonly authService = inject(AuthService);
 
   constructor() {
     // The router reuses this component when only :projectId changes, so

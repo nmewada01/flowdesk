@@ -11,12 +11,12 @@ import { ProjectsApiService } from '../../services/projects-api.service';
   styleUrl: './create-project.component.scss',
 })
 export class CreateProjectComponent {
-  private readonly fb = inject(FormBuilder);
-  private readonly projectsApi = inject(ProjectsApiService);
-
   created = output<IProjectDetail>();
   isSubmitting = signal(false);
   errorMessage = signal<string | null>(null);
+
+  private readonly fb = inject(FormBuilder);
+  private readonly projectsApi = inject(ProjectsApiService);
 
   form = this.fb.group({
     name: ['', [Validators.required, Validators.maxLength(150)]],

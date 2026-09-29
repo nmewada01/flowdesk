@@ -14,7 +14,7 @@ export class MyProjectsComponent {
   projects = input.required<IProjectSummary[]>();
   canCreate = input<boolean>(false);
 
-  private router = inject(Router);
+  private readonly router = inject(Router);
   private readonly createProjectDrawer = inject(CreateProjectDrawerService);
 
   openProject(projectId: number): void {

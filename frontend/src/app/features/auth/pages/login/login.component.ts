@@ -16,9 +16,11 @@ export class LoginComponent implements AfterViewInit {
   loginForm!: FormGroup;
   isSubmitting = signal(false);
   errorMessage = signal<string | null>(null);
+
   get formControls() {
     return this.loginForm.controls;
   }
+
   private readonly fb = inject(FormBuilder);
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);

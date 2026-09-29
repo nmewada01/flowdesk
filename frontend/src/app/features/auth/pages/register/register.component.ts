@@ -29,6 +29,7 @@ export class RegisterComponent {
   registerForm: FormGroup;
   isSubmitting = signal(false);
   errorMessage = signal<string | null>(null);
+
   private readonly fb = inject(FormBuilder);
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
