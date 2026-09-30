@@ -11,6 +11,7 @@ import {
 import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { ButtonComponent } from '../../../../shared/atoms/button/button.component';
+import { ThemeToggleComponent } from '../../../../shared/atoms/theme-toggle/theme-toggle.component';
 import { getError } from '@flowdesk/shared';
 
 function passwordsMatchValidator(group: AbstractControl): ValidationErrors | null {
@@ -22,7 +23,7 @@ function passwordsMatchValidator(group: AbstractControl): ValidationErrors | nul
 
 @Component({
   selector: 'app-register',
-  imports: [CommonModule, ReactiveFormsModule, RouterModule, ButtonComponent],
+  imports: [CommonModule, ReactiveFormsModule, RouterModule, ButtonComponent, ThemeToggleComponent],
   templateUrl: './register.component.html',
   styleUrl: './register.component.scss',
 })

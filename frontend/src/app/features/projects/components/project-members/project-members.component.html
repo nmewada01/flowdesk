@@ -38,7 +38,13 @@
   <ul class="member-list">
     @for (member of members(); track member.userId) {
       <li class="member-row">
-        <span class="member-avatar">{{ getInitials(member.name) }}</span>
+        <span
+          class="member-avatar"
+          [style.background-color]="'var(--fd-avatar-bg-' + getAvatarColorIndex(member.name) + ')'"
+          [style.color]="'var(--fd-avatar-fg-' + getAvatarColorIndex(member.name) + ')'"
+        >
+          {{ getInitials(member.name) }}
+        </span>
         <div class="member-info">
           <div class="member-name">
             {{ member.name }}

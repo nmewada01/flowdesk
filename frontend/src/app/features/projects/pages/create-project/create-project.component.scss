@@ -14,7 +14,7 @@ textarea {
   justify-content: center;
   min-height: 100vh;
   background-color: var(--fd-bg);
-  font-family: Arial, sans-serif;
+  font-family: inherit;
 }
 
 .auth-panel {
@@ -76,7 +76,7 @@ textarea {
 
 .auth-links {
   margin-top: var(--spacing-24);
-  color: #718096;
+  color: var(--fd-text-muted);
   font-size: var(--font-size-14);
   text-align: center;
 
@@ -96,6 +96,6 @@ textarea {
   background: var(--fd-danger-soft);
   border: 1px solid var(--fd-danger-border);
   border-radius: var(--radius-sm);
-  color: #c53030;
+  color: var(--fd-danger);
   font-size: var(--font-size-14);
 }

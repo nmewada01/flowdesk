@@ -28,7 +28,7 @@
   border-bottom: none;
 }
 .notif-row.unread {
-  background: #f5f6ff;
+  background: var(--fd-primary-soft);
   border-radius: 6px;
   padding-left: 8px;
 }

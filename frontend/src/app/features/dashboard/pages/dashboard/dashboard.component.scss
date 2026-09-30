@@ -3,6 +3,54 @@
   max-width: var(--fd-container-max-width);
   margin-inline: auto;
 }
+
+.dashboard-page > app-welcome-banner,
+.dashboard-page > app-stats-overview,
+.dashboard-grid,
+.dashboard-main > app-my-projects,
+.dashboard-main > app-my-work,
+.dashboard-main > app-recent-activity,
+.dashboard-side > app-notifications-panel {
+  display: block;
+  animation: fade-in-up 0.3s ease-out both;
+}
+
+.dashboard-page > app-welcome-banner {
+  animation-delay: 0ms;
+}
+
+.dashboard-page > app-stats-overview {
+  animation-delay: 50ms;
+}
+
+.dashboard-main > app-my-projects {
+  animation-delay: 100ms;
+}
+
+.dashboard-main > app-my-work {
+  animation-delay: 150ms;
+}
+
+.dashboard-main > app-recent-activity {
+  animation-delay: 200ms;
+}
+
+.dashboard-side > app-notifications-panel {
+  animation-delay: 250ms;
+}
+
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .dashboard-grid {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
@@ -51,4 +99,12 @@
 
 .dashboard-filter select {
   min-width: min(200px, 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-page > *,
+  .dashboard-main > *,
+  .dashboard-side > * {
+    animation: none;
+  }
 }

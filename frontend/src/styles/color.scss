@@ -1,37 +1,297 @@
+/* The supplied palette is the only source of color values used by product tokens. */
 :root {
-  --fd-bg: #f7f8fa;
-  --fd-surface: #ffffff;
-  --fd-surface-alt: #f5f6ff;
-  --fd-surface-muted: #f3f4f6;
-  --fd-border: #e2e5ea;
-  --fd-border-strong: #cbd5e0;
-  --fd-text: #1a1d23;
-  --fd-text-muted: #6b7280;
-  --fd-text-soft: #4a5568;
-  --fd-primary: #4f46e5;
-  --fd-primary-soft: #eef2ff;
-  --fd-primary-strong: #4338ca;
-  --fd-primary-contrast: #ffffff;
-  --fd-danger: #dc2626;
-  --fd-danger-soft: #fff5f5;
-  --fd-danger-border: #feb2b2;
-  --fd-disabled: #a0aec0;
-  --fd-warning: #b45309;
-  --fd-warning-soft: #fef3c7;
-  --fd-success: #15803d;
-  --fd-success-soft: #dcfce7;
-  --fd-info: #0369a1;
-  --fd-info-soft: #e0f2fe;
-  --fd-priority-high-bg: #ffedd5;
-  --fd-priority-high-text: #c2410c;
-  --fd-priority-urgent-bg: #fee2e2;
-  --fd-priority-urgent-text: #b91c1c;
+  /* Primary A: brand/action green; Primary B: white surface; Primary C: navy structure. */
+  --primary-a: #4cba87;
+  --primary-b: #ffffff;
+  --primary-c: #213f80;
+
+  /* Primary A variants */
+  --primary-a-v1: var(--primary-a);
+  --primary-a-v2: #dbf1e7;
+  --primary-a-v3: #e9f4ef;
+
+  /* Primary B variants */
+  --primary-b-v1: var(--primary-b);
+
+  /* Primary C variants */
+  --primary-c-v1: var(--primary-c);
+  --primary-c-v2: #0f2b67;
+  --primary-c-v3: #a6b2cc;
+  --primary-c-v4: #c7cfdf;
+  --primary-c-v5: #d9dfec;
+  --primary-c-v6: #e9ecf3;
+  --primary-c-v7: #eff1f4;
+
+  /* Secondary A variants: neutral text, borders, and surfaces */
+  --secondary-a-v1: #272b3e;
+  --secondary-a-v2: #525761;
+  --secondary-a-v3: #94969e;
+  --secondary-a-v4: #d6d9de;
+  --secondary-a-v5: #ebecef;
+  --secondary-a-v6: #f7f7f9;
+
+  /* Secondary B: coral/destructive action states */
+  --secondary-b-v1: #ff5e4d;
+  --secondary-b-v2: #ff7667;
+  --secondary-b-v3: #e60000;
+
+  /* Secondary C: informational/cyan states */
+  --secondary-c-v1: #52d4dd;
+  --secondary-c-v2: #d9eff1;
+  --secondary-c-v3: #86e1e7;
+  --secondary-c-v4: #a8e9ee;
+  --secondary-c-v5: #eef9f3;
+
+  /* Secondary D: danger/error states */
+  --secondary-d-v1: #d82323;
+  --secondary-d-v2: #fbdddd;
+
+  /* Tertiary variants: supporting status, chart, and product accents */
+  --tertiary-v1: #623a8d;
+  --tertiary-v2: #f1ecf6;
+  --tertiary-v3: #f2c94c;
+  --tertiary-v4: #e4e1d5;
+  --tertiary-v5: #f6f5ef;
+  --tertiary-v6: #f4f5f3;
+  --tertiary-v7: #eee9f2;
+  --tertiary-v8: #f4f5f9;
+  --tertiary-v9: #edf8f3;
+  --tertiary-v10: #f9f9fb;
+  --tertiary-v11: #89783b;
+  --tertiary-v12: #fcf4db;
+  --tertiary-v13: #82522b;
+  --tertiary-v14: #faff19;
+  --tertiary-v15: #623a8d;
+  --tertiary-v16: #f8fcf7;
+  --tertiary-v17: #e1f0df;
+  --tertiary-v18: #21413c;
+  --tertiary-v19: #2a5249;
+  --tertiary-v20: #142420;
+  --tertiary-v21: #20212c;
+  --tertiary-v22: #141414;
+  --tertiary-v23: #333333;
+  --tertiary-v24: #333748;
+
+  /* Light theme: page/surface hierarchy, text, and borders */
+  --fd-bg: var(--secondary-a-v6);
+  --fd-surface: var(--primary-b-v1);
+  --fd-surface-alt: var(--primary-a-v3);
+  --fd-surface-muted: var(--secondary-a-v5);
+  --fd-border: var(--secondary-a-v4);
+  --fd-border-strong: var(--primary-c-v4);
+  --fd-text: var(--secondary-a-v1);
+  --fd-text-muted: var(--secondary-a-v2);
+  --fd-text-soft: var(--secondary-a-v2);
   --fd-card-bg: var(--fd-surface);
-  --fd-overlay: rgba(15, 23, 42, 0.4);
-  --fd-shadow-soft: rgba(0, 0, 0, 0.08);
-  --fd-shadow-md: rgba(15, 23, 42, 0.12);
-  --fd-focus-ring: rgba(79, 70, 229, 0.12);
-  --fd-blue-strong: #3182ce;
-  --fd-blue-soft: rgba(49, 130, 206, 0.15);
   --fd-panel-bg: var(--fd-surface);
+
+  /* Semantic roles: primary = main actions/active states; success = positive/completed; */
+  /* warning = attention/deadlines; danger = destructive/errors; info = guidance; */
+  /* neutral = surfaces, secondary actions, borders, and disabled states. */
+  --fd-primary: var(--primary-a-v1);
+  --fd-primary-soft: var(--primary-a-v2);
+  --fd-primary-strong: var(--primary-a-v1);
+  --fd-primary-hover: var(--primary-a-v2);
+  --fd-primary-contrast: var(--secondary-a-v1);
+  --fd-success: var(--tertiary-v19);
+  --fd-success-soft: var(--primary-a-v2);
+  --fd-warning: var(--tertiary-v11);
+  --fd-warning-soft: var(--tertiary-v12);
+  --fd-danger: var(--secondary-d-v1);
+  --fd-danger-strong: var(--secondary-b-v3);
+  --fd-danger-soft: var(--secondary-d-v2);
+  --fd-danger-border: var(--secondary-b-v2);
+  --fd-info: var(--primary-c-v2);
+  --fd-info-soft: var(--secondary-c-v2);
+  --fd-disabled: var(--secondary-a-v3);
+
+  /* Priority meanings: Low = info, Medium = warning, High = coral danger, Urgent = red danger. */
+  --fd-priority-low: var(--fd-info);
+  --fd-priority-low-soft: var(--fd-info-soft);
+  --fd-priority-medium: var(--tertiary-v11);
+  --fd-priority-medium-soft: var(--tertiary-v12);
+  --fd-priority-high: var(--secondary-d-v1);
+  --fd-priority-high-soft: var(--secondary-d-v2);
+  --fd-priority-urgent: var(--secondary-b-v3);
+  --fd-priority-urgent-soft: var(--secondary-d-v2);
+  --fd-priority-high-bg: var(--fd-priority-high-soft);
+  --fd-priority-high-text: var(--fd-priority-high);
+  --fd-priority-urgent-bg: var(--fd-priority-urgent-soft);
+  --fd-priority-urgent-text: var(--fd-priority-urgent);
+
+  /* Status meanings: To Do = neutral, In Progress = info, Review = warning, Done = success. */
+  --fd-status-todo: var(--secondary-a-v3);
+  --fd-status-progress: var(--primary-c-v2);
+  --fd-status-review: var(--tertiary-v11);
+  --fd-status-done: var(--tertiary-v19);
+
+  /* Stable avatar tones reuse the same semantic palette in every feature. */
+  --fd-avatar-bg-0: var(--primary-a-v2);
+  --fd-avatar-fg-0: var(--tertiary-v18);
+  --fd-avatar-bg-1: var(--secondary-c-v2);
+  --fd-avatar-fg-1: var(--primary-c-v2);
+  --fd-avatar-bg-2: var(--primary-c-v5);
+  --fd-avatar-fg-2: var(--primary-c-v2);
+  --fd-avatar-bg-3: var(--tertiary-v12);
+  --fd-avatar-fg-3: var(--secondary-a-v1);
+  --fd-avatar-bg-4: var(--secondary-d-v2);
+  --fd-avatar-fg-4: var(--secondary-d-v1);
+  --fd-avatar-bg-5: var(--tertiary-v2);
+  --fd-avatar-fg-5: var(--tertiary-v1);
+  --fd-avatar-bg-6: var(--primary-a-v3);
+  --fd-avatar-fg-6: var(--tertiary-v18);
+  --fd-avatar-bg-7: var(--secondary-a-v5);
+  --fd-avatar-fg-7: var(--secondary-a-v1);
+
+  /* Focus, overlay, and legacy aliases are derived from supplied palette colors. */
+  --fd-overlay: color-mix(in srgb, var(--secondary-a-v1) 40%, transparent);
+  --fd-shadow-soft: color-mix(in srgb, var(--secondary-a-v1) 8%, transparent);
+  --fd-shadow-md: color-mix(in srgb, var(--secondary-a-v1) 12%, transparent);
+  --fd-focus-ring: color-mix(in srgb, var(--primary-a-v1) 16%, transparent);
+  --fd-focus-ring-strong: color-mix(in srgb, var(--primary-a-v1) 24%, transparent);
+  --fd-blue-strong: var(--primary-c-v1);
+  --fd-blue-soft: var(--primary-c-v6);
+}
+
+/* Dark theme uses the same semantic roles with palette-native dark surfaces and text. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --fd-bg: var(--primary-c-v2);
+  --fd-surface: var(--primary-c-v1);
+  --fd-surface-alt: var(--tertiary-v20);
+  --fd-surface-muted: var(--secondary-a-v1);
+  --fd-border: var(--primary-c-v1);
+  --fd-border-strong: var(--primary-c-v3);
+  --fd-text: var(--secondary-a-v6);
+  --fd-text-muted: var(--primary-c-v3);
+  --fd-text-soft: var(--primary-c-v4);
+  --fd-card-bg: var(--fd-surface);
+  --fd-panel-bg: var(--fd-surface);
+  --fd-primary: var(--primary-a-v1);
+  --fd-primary-soft: color-mix(in srgb, var(--primary-a-v1) 18%, var(--fd-surface));
+  --fd-primary-strong: var(--primary-a-v2);
+  --fd-primary-hover: var(--primary-a-v2);
+  --fd-primary-contrast: var(--secondary-a-v1);
+  --fd-success: var(--primary-a-v1);
+  --fd-success-soft: color-mix(in srgb, var(--primary-a-v1) 18%, var(--fd-surface));
+  --fd-warning: var(--tertiary-v3);
+  --fd-warning-soft: color-mix(in srgb, var(--tertiary-v3) 16%, var(--fd-surface));
+  --fd-danger: var(--secondary-b-v1);
+  --fd-danger-strong: var(--secondary-b-v2);
+  --fd-danger-soft: color-mix(in srgb, var(--secondary-b-v1) 18%, var(--fd-surface));
+  --fd-danger-border: var(--secondary-b-v1);
+  --fd-info: var(--secondary-c-v1);
+  --fd-info-soft: color-mix(in srgb, var(--secondary-c-v1) 18%, var(--fd-surface));
+  --fd-disabled: var(--secondary-a-v3);
+  --fd-priority-low: var(--fd-info);
+  --fd-priority-low-soft: var(--fd-info-soft);
+  --fd-priority-medium: var(--fd-warning);
+  --fd-priority-medium-soft: var(--fd-warning-soft);
+  --fd-priority-high: var(--secondary-b-v1);
+  --fd-priority-high-soft: var(--fd-danger-soft);
+  --fd-priority-urgent: var(--secondary-b-v2);
+  --fd-priority-urgent-soft: var(--fd-danger-soft);
+  --fd-priority-high-bg: var(--fd-priority-high-soft);
+  --fd-priority-high-text: var(--fd-priority-high);
+  --fd-priority-urgent-bg: var(--fd-priority-urgent-soft);
+  --fd-priority-urgent-text: var(--fd-priority-urgent);
+  --fd-status-todo: var(--primary-c-v3);
+  --fd-status-progress: var(--secondary-c-v1);
+  --fd-status-review: var(--tertiary-v3);
+  --fd-status-done: var(--primary-a-v1);
+  --fd-avatar-bg-0: var(--tertiary-v18);
+  --fd-avatar-fg-0: var(--primary-a-v1);
+  --fd-avatar-bg-1: var(--primary-c-v2);
+  --fd-avatar-fg-1: var(--secondary-c-v1);
+  --fd-avatar-bg-2: var(--secondary-a-v1);
+  --fd-avatar-fg-2: var(--primary-c-v3);
+  --fd-avatar-bg-3: var(--tertiary-v11);
+  --fd-avatar-fg-3: var(--tertiary-v3);
+  --fd-avatar-bg-4: var(--secondary-d-v1);
+  --fd-avatar-fg-4: var(--secondary-d-v2);
+  --fd-avatar-bg-5: var(--tertiary-v1);
+  --fd-avatar-fg-5: var(--tertiary-v2);
+  --fd-avatar-bg-6: var(--tertiary-v19);
+  --fd-avatar-fg-6: var(--primary-a-v2);
+  --fd-avatar-bg-7: var(--secondary-a-v2);
+  --fd-avatar-fg-7: var(--secondary-a-v6);
+  --fd-overlay: color-mix(in srgb, var(--secondary-a-v1) 72%, transparent);
+  --fd-shadow-soft: color-mix(in srgb, var(--tertiary-v22) 28%, transparent);
+  --fd-shadow-md: color-mix(in srgb, var(--tertiary-v22) 40%, transparent);
+  --fd-focus-ring: color-mix(in srgb, var(--primary-a-v1) 24%, transparent);
+  --fd-focus-ring-strong: color-mix(in srgb, var(--primary-a-v1) 34%, transparent);
+  --fd-blue-strong: var(--secondary-c-v1);
+  --fd-blue-soft: color-mix(in srgb, var(--secondary-c-v1) 18%, var(--fd-surface));
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --fd-bg: var(--primary-c-v2);
+    --fd-surface: var(--primary-c-v1);
+    --fd-surface-alt: var(--tertiary-v20);
+    --fd-surface-muted: var(--secondary-a-v1);
+    --fd-border: var(--primary-c-v1);
+    --fd-border-strong: var(--primary-c-v3);
+    --fd-text: var(--secondary-a-v6);
+    --fd-text-muted: var(--primary-c-v3);
+    --fd-text-soft: var(--primary-c-v4);
+    --fd-card-bg: var(--fd-surface);
+    --fd-panel-bg: var(--fd-surface);
+    --fd-primary: var(--primary-a-v1);
+    --fd-primary-soft: color-mix(in srgb, var(--primary-a-v1) 18%, var(--fd-surface));
+    --fd-primary-strong: var(--primary-a-v2);
+    --fd-primary-hover: var(--primary-a-v2);
+    --fd-primary-contrast: var(--secondary-a-v1);
+    --fd-success: var(--primary-a-v1);
+    --fd-success-soft: color-mix(in srgb, var(--primary-a-v1) 18%, var(--fd-surface));
+    --fd-warning: var(--tertiary-v3);
+    --fd-warning-soft: color-mix(in srgb, var(--tertiary-v3) 16%, var(--fd-surface));
+    --fd-danger: var(--secondary-b-v1);
+    --fd-danger-strong: var(--secondary-b-v2);
+    --fd-danger-soft: color-mix(in srgb, var(--secondary-b-v1) 18%, var(--fd-surface));
+    --fd-danger-border: var(--secondary-b-v1);
+    --fd-info: var(--secondary-c-v1);
+    --fd-info-soft: color-mix(in srgb, var(--secondary-c-v1) 18%, var(--fd-surface));
+    --fd-disabled: var(--secondary-a-v3);
+    --fd-priority-low: var(--fd-info);
+    --fd-priority-low-soft: var(--fd-info-soft);
+    --fd-priority-medium: var(--fd-warning);
+    --fd-priority-medium-soft: var(--fd-warning-soft);
+    --fd-priority-high: var(--secondary-b-v1);
+    --fd-priority-high-soft: var(--fd-danger-soft);
+    --fd-priority-urgent: var(--secondary-b-v2);
+    --fd-priority-urgent-soft: var(--fd-danger-soft);
+    --fd-priority-high-bg: var(--fd-priority-high-soft);
+    --fd-priority-high-text: var(--fd-priority-high);
+    --fd-priority-urgent-bg: var(--fd-priority-urgent-soft);
+    --fd-priority-urgent-text: var(--fd-priority-urgent);
+    --fd-status-todo: var(--primary-c-v3);
+    --fd-status-progress: var(--secondary-c-v1);
+    --fd-status-review: var(--tertiary-v3);
+    --fd-status-done: var(--primary-a-v1);
+    --fd-avatar-bg-0: var(--tertiary-v18);
+    --fd-avatar-fg-0: var(--primary-a-v1);
+    --fd-avatar-bg-1: var(--primary-c-v2);
+    --fd-avatar-fg-1: var(--secondary-c-v1);
+    --fd-avatar-bg-2: var(--secondary-a-v1);
+    --fd-avatar-fg-2: var(--primary-c-v3);
+    --fd-avatar-bg-3: var(--tertiary-v11);
+    --fd-avatar-fg-3: var(--tertiary-v3);
+    --fd-avatar-bg-4: var(--secondary-d-v1);
+    --fd-avatar-fg-4: var(--secondary-d-v2);
+    --fd-avatar-bg-5: var(--tertiary-v1);
+    --fd-avatar-fg-5: var(--tertiary-v2);
+    --fd-avatar-bg-6: var(--tertiary-v19);
+    --fd-avatar-fg-6: var(--primary-a-v2);
+    --fd-avatar-bg-7: var(--secondary-a-v2);
+    --fd-avatar-fg-7: var(--secondary-a-v6);
+    --fd-overlay: color-mix(in srgb, var(--secondary-a-v1) 72%, transparent);
+    --fd-shadow-soft: color-mix(in srgb, var(--tertiary-v22) 28%, transparent);
+    --fd-shadow-md: color-mix(in srgb, var(--tertiary-v22) 40%, transparent);
+    --fd-focus-ring: color-mix(in srgb, var(--primary-a-v1) 24%, transparent);
+    --fd-focus-ring-strong: color-mix(in srgb, var(--primary-a-v1) 34%, transparent);
+    --fd-blue-strong: var(--secondary-c-v1);
+    --fd-blue-soft: color-mix(in srgb, var(--secondary-c-v1) 18%, var(--fd-surface));
+  }
 }

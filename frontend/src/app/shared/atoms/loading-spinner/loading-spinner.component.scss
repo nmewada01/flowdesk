@@ -18,9 +18,9 @@
   box-sizing: border-box;
   border: 3px solid transparent;
   border-top-color: var(--fd-primary);
-  border-right-color: #0f9d8a;
-  border-bottom-color: #e7a33e;
-  border-left-color: #df5c62;
+  border-right-color: var(--fd-success);
+  border-bottom-color: var(--fd-warning);
+  border-left-color: var(--fd-danger);
   border-radius: 50%;
   animation: spinner-rotate 0.85s linear infinite;
 }

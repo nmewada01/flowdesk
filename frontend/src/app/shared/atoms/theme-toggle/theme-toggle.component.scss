@@ -1,0 +1,28 @@
+:host {
+  display: inline-block;
+}
+
+.theme-toggle {
+  display: grid;
+  place-items: center;
+  width: var(--control-height-md);
+  height: var(--control-height-md);
+  padding: 0;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  color: var(--fd-text-soft);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--font-size-18);
+
+  &:hover {
+    background: var(--fd-surface-muted);
+    color: var(--fd-primary);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--fd-primary);
+    outline-offset: 2px;
+  }
+}

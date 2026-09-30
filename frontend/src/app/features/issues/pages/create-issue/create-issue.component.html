@@ -3,56 +3,78 @@
 }
 
 <form [formGroup]="form" (ngSubmit)="onSubmit()">
-  <div class="fd-field">
-    <label class="fd-label" for="issueTitle">Title</label>
-    <input
-      id="issueTitle"
-      type="text"
-      class="fd-input"
-      formControlName="title"
-      placeholder="Fix login redirect bug"
-      [class.has-error]="formControls['title'].touched && formControls['title'].invalid"
-    />
-    @if (formControls['title'].touched && formControls['title'].invalid) {
-      <div class="validation-message">Title is required</div>
-    }
-  </div>
-
-  <div class="fd-field">
-    <label class="fd-label" for="issueDescription">Description</label>
-    <textarea
-      id="issueDescription"
-      class="fd-textarea"
-      formControlName="description"
-      rows="3"
-      placeholder="Add more detail (optional)"
-    ></textarea>
-  </div>
-
-  <div class="fd-field">
-    <label class="fd-label" for="issuePriority">Priority</label>
-    <select id="issuePriority" class="fd-select" formControlName="priority">
-      <option value="low">Low</option>
-      <option value="medium">Medium</option>
-      <option value="high">High</option>
-      <option value="urgent">Urgent</option>
-    </select>
-  </div>
-
-  <div class="fd-field">
-    <label class="fd-label" for="issueAssignee">Assignee</label>
-    <select id="issueAssignee" class="fd-select" formControlName="assigneeId">
-      <option [ngValue]="null">Unassigned</option>
-      @for (member of members(); track member.userId) {
-        <option [ngValue]="member.userId">{{ member.name }}</option>
+  <fieldset class="form-section main-issue-section">
+    <legend>Main Issue</legend>
+    <div class="fd-field">
+      <label class="fd-label" for="issueTitle">Title</label>
+      <input
+        id="issueTitle"
+        type="text"
+        class="fd-input"
+        formControlName="title"
+        placeholder="Fix login redirect bug"
+        [class.has-error]="formControls['title'].touched && formControls['title'].invalid"
+      />
+      @if (formControls['title'].touched && formControls['title'].invalid) {
+        <div class="validation-message">Title is required</div>
       }
-    </select>
-  </div>
+    </div>
 
-  <div class="fd-field">
-    <label class="fd-label" for="issueDueDate">Due Date</label>
-    <input id="issueDueDate" type="date" class="fd-input" formControlName="dueDate" />
-  </div>
+    <div class="fd-field">
+      <label class="fd-label" for="issueDescription">Description</label>
+      <textarea
+        id="issueDescription"
+        class="fd-textarea"
+        formControlName="description"
+        rows="3"
+        placeholder="Add more detail (optional)"
+      ></textarea>
+    </div>
+  </fieldset>
+
+  <fieldset class="form-section details-section">
+    <legend>Details</legend>
+    <div class="details-grid">
+      <fieldset class="priority-field fd-field">
+        <legend class="fd-label">Priority</legend>
+        <div class="priority-options">
+          @for (priority of priorities; track priority.value) {
+            <label
+              class="priority-option"
+              [class.priority-low]="priority.value === 'low'"
+              [class.priority-medium]="priority.value === 'medium'"
+              [class.priority-high]="priority.value === 'high'"
+              [class.priority-urgent]="priority.value === 'urgent'"
+            >
+              <input
+                type="radio"
+                formControlName="priority"
+                [value]="priority.value"
+                [attr.aria-label]="priority.label + ' priority'"
+              />
+              <span class="priority-dot" aria-hidden="true"></span>
+              <span>{{ priority.label }}</span>
+            </label>
+          }
+        </div>
+      </fieldset>
+
+      <div class="fd-field">
+        <label class="fd-label" for="issueAssignee">Assignee</label>
+        <select id="issueAssignee" class="fd-select" formControlName="assigneeId">
+          <option [ngValue]="null">Unassigned</option>
+          @for (member of members(); track member.userId) {
+            <option [ngValue]="member.userId">{{ member.name }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="fd-field">
+        <label class="fd-label" for="issueDueDate">Due Date</label>
+        <input id="issueDueDate" type="date" class="fd-input" formControlName="dueDate" />
+      </div>
+    </div>
+  </fieldset>
 
   <button type="submit" hidden></button>
 </form>

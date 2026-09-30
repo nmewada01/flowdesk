@@ -14,13 +14,13 @@ export class StatsOverviewComponent {
   statList = computed(() => {
     const s = this.stats();
     return [
-      { label: 'My Projects', value: s.totalProjects },
-      { label: 'Open Issues', value: s.openIssues },
-      { label: 'In Progress', value: s.inProgressIssues },
-      { label: 'In QA', value: s.inQaIssues },
-      { label: 'Completed', value: s.completedIssues },
-      { label: 'Assigned to Me', value: s.assignedToMe },
-      { label: 'Overdue', value: s.overdueIssues },
+      { label: 'My Projects', value: s.totalProjects, icon: '▰', tone: 'primary' },
+      { label: 'Open Issues', value: s.openIssues, icon: '◉', tone: 'info' },
+      { label: 'In Progress', value: s.inProgressIssues, icon: '↗', tone: 'info' },
+      { label: 'In QA', value: s.inQaIssues, icon: '⌕', tone: 'warning' },
+      { label: 'Completed', value: s.completedIssues, icon: '✓', tone: 'success' },
+      { label: 'Assigned to Me', value: s.assignedToMe, icon: '●', tone: 'primary' },
+      { label: 'Overdue', value: s.overdueIssues, icon: '!', tone: 'danger' },
     ];
   });
 }

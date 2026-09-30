@@ -3,7 +3,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { getError, IProjectMember } from '@flowdesk/shared';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { ProjectsApiService } from '../../services/projects-api.service';
-import { getInitials } from '../../../../shared/utils/get-initials';
+import { getAvatarColorIndex, getInitials } from '../../../../shared/utils/get-initials';
 import { EmptyStateComponent } from '../../../../shared/atoms/empty-state/empty-state.component';
 import { SkeletonComponent } from '../../../../shared/atoms/skeleton/skeleton.component';
 import { ButtonComponent } from '../../../../shared/atoms/button/button.component';
@@ -35,6 +35,7 @@ export class ProjectMembersComponent {
   });
 
   readonly getInitials = getInitials;
+  readonly getAvatarColorIndex = getAvatarColorIndex;
 
   constructor() {
     effect(() => {

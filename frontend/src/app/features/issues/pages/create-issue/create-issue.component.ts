@@ -12,6 +12,13 @@ import { IssuesApiService } from '../../services/issues-api.service';
   styleUrl: './create-issue.component.scss',
 })
 export class CreateIssueComponent {
+  readonly priorities: { value: IssuePriority; label: string }[] = [
+    { value: 'low', label: 'Low' },
+    { value: 'medium', label: 'Medium' },
+    { value: 'high', label: 'High' },
+    { value: 'urgent', label: 'Urgent' },
+  ];
+
   projectId = input.required<number>();
   created = output<IIssueDetail>();
 

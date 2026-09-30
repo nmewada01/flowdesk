@@ -1,6 +1,14 @@
 <div class="stats-grid">
   @for (stat of statList(); track stat.label) {
-    <app-card class="stat-card">
+    <app-card
+      class="stat-card"
+      [class.tone-primary]="stat.tone === 'primary'"
+      [class.tone-info]="stat.tone === 'info'"
+      [class.tone-warning]="stat.tone === 'warning'"
+      [class.tone-success]="stat.tone === 'success'"
+      [class.tone-danger]="stat.tone === 'danger'"
+    >
+      <span class="stat-icon" aria-hidden="true">{{ stat.icon }}</span>
       <span class="stat-value">{{ stat.value }}</span>
       <span class="stat-label">{{ stat.label }}</span>
     </app-card>

@@ -1,7 +1,8 @@
 :host {
   display: block;
-  padding: var(--spacing-20);
+  padding: var(--spacing-24);
   background: var(--fd-card-bg);
   border: 1px solid var(--fd-border);
   border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-card);
 }

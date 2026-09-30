@@ -10,7 +10,7 @@ import {
 import { getError, IIssueDetail, IssueStatus } from '@flowdesk/shared';
 import { IssuesApiService } from '../../../issues/services/issues-api.service';
 import { AuthService } from '../../../../core/auth/auth.service';
-import { getInitials } from '../../../../shared/utils/get-initials';
+import { getAvatarColorIndex, getInitials } from '../../../../shared/utils/get-initials';
 import { BadgeComponent } from '../../../../shared/atoms/badge/badge.component';
 import { SkeletonComponent } from '../../../../shared/atoms/skeleton/skeleton.component';
 
@@ -39,6 +39,7 @@ export class BoardComponent implements OnInit {
   isLoading = signal(true);
   errorMessage = signal<string | null>(null);
   readonly getInitials = getInitials;
+  readonly getAvatarColorIndex = getAvatarColorIndex;
   columns = signal<BoardColumn[]>(COLUMN_DEFINITIONS.map((c) => ({ ...c, issues: [] })));
 
   private readonly route = inject(ActivatedRoute);

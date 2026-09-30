@@ -1,0 +1,10 @@
+<button
+  type="button"
+  class="theme-toggle"
+  [attr.aria-label]="theme.isDarkMode() ? 'Switch to light theme' : 'Switch to dark theme'"
+  [attr.title]="theme.isDarkMode() ? 'Switch to light theme' : 'Switch to dark theme'"
+  [attr.aria-pressed]="theme.isDarkMode()"
+  (click)="theme.toggle()"
+>
+  <span aria-hidden="true">{{ theme.isDarkMode() ? '☀' : '☾' }}</span>
+</button>

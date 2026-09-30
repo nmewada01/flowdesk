@@ -33,7 +33,7 @@
   background: var(--fd-danger-soft);
   border: 1px solid var(--fd-danger-border);
   border-radius: var(--radius-sm);
-  color: #c53030;
+  color: var(--fd-danger);
   font-size: var(--font-size-13);
 }
 
@@ -75,9 +75,7 @@
   justify-content: center;
   width: 34px;
   height: 34px;
-  background: var(--fd-primary-soft);
   border-radius: 50%;
-  color: var(--fd-primary);
   font-size: var(--font-size-12);
   font-weight: 700;
 }

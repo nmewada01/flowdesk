@@ -8,11 +8,15 @@
 }
 
 :host([data-variant='todo']) {
-  background: var(--fd-primary-soft);
-  color: var(--fd-primary-strong);
+  background: var(--fd-surface-muted);
+  color: var(--fd-status-todo);
 }
 
-:host([data-variant='in-progress']),
+:host([data-variant='in-progress']) {
+  background: var(--fd-info-soft);
+  color: var(--fd-status-progress);
+}
+
 :host([data-variant='medium']),
 :host([data-variant='status-on-hold']) {
   background: var(--fd-warning-soft);
@@ -20,8 +24,8 @@
 }
 
 :host([data-variant='qa']) {
-  background: var(--fd-info-soft);
-  color: var(--fd-info);
+  background: var(--fd-warning-soft);
+  color: var(--fd-status-review);
 }
 
 :host([data-variant='done']),
@@ -31,8 +35,8 @@
 }
 
 :host([data-variant='low']) {
-  background: var(--fd-surface-muted);
-  color: var(--fd-text-muted);
+  background: var(--fd-priority-low-soft);
+  color: var(--fd-priority-low);
 }
 
 :host([data-variant='status-completed']) {

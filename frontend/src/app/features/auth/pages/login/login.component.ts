@@ -5,11 +5,12 @@ import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { GoogleIdentityService } from '../../../../core/auth/google-identity.service';
 import { ButtonComponent } from '../../../../shared/atoms/button/button.component';
+import { ThemeToggleComponent } from '../../../../shared/atoms/theme-toggle/theme-toggle.component';
 import { getError } from '@flowdesk/shared';
 
 @Component({
   selector: 'app-login',
-  imports: [CommonModule, ReactiveFormsModule, RouterModule, ButtonComponent],
+  imports: [CommonModule, ReactiveFormsModule, RouterModule, ButtonComponent, ThemeToggleComponent],
   templateUrl: './login.component.html',
   styleUrl: './login.component.scss',
 })
