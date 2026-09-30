@@ -10,6 +10,7 @@ import { RecentActivityComponent } from '../../components/recent-activity/recent
 import { NotificationsPanelComponent } from '../../components/notifications-panel/notifications-panel.component';
 import { ProjectContextService } from '../../../../core/services/project-context.service';
 import { SkeletonComponent } from '../../../../shared/atoms/skeleton/skeleton.component';
+import { DashboardChartsComponent } from '../../components/dashboard-charts/dashboard-charts.component';
 
 @Component({
   selector: 'app-dashboard',
@@ -21,6 +22,7 @@ import { SkeletonComponent } from '../../../../shared/atoms/skeleton/skeleton.co
     RecentActivityComponent,
     NotificationsPanelComponent,
     SkeletonComponent,
+    DashboardChartsComponent,
   ],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss',
@@ -78,7 +80,11 @@ export class DashboardComponent implements OnInit {
     };
   });
 
-  async ngOnInit(): Promise<void> {
+  ngOnInit(): void {
+    void this.loadOverview();
+  }
+
+  private async loadOverview(): Promise<void> {
     this.overview.set(await this.dashboardService.getOverview());
     this.isLoading.set(false);
   }

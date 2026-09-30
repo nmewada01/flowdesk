@@ -33,6 +33,8 @@
     "@angular/router": "^21.0.0",
     "@flowdesk/shared": "*",
     "angular-eslint": "^21.4.0",
+    "echarts": "^6.1.0",
+    "ngx-echarts": "^21.0.0",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
   },

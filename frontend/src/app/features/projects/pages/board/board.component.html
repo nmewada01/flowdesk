@@ -1,7 +1,8 @@
 <div class="board-page">
   <div class="board-header">
     <a [routerLink]="['/projects', projectId]">&larr; Back to project</a>
-    <h2>Board</h2>
+    <h2>Issues</h2>
+    <app-issue-view-toggle [value]="view()" (valueChange)="view.set($event)" />
   </div>
 
   @if (errorMessage()) {
@@ -9,71 +10,75 @@
   }
 
   @if (!isLoading()) {
-    <div class="board-columns" cdkDropListGroup>
-      @for (column of columns(); track column.status) {
-        <div
-          class="board-column"
-          [class.status-todo]="column.status === 'todo'"
-          [class.status-in-progress]="column.status === 'in-progress'"
-          [class.status-qa]="column.status === 'qa'"
-          [class.status-done]="column.status === 'done'"
-        >
-          <div class="column-header">
-            <span>{{ column.title }}</span>
-            <span class="column-count">{{ column.issues.length }}</span>
-          </div>
-
+    @if (view() === 'board') {
+      <div class="board-columns" cdkDropListGroup>
+        @for (column of columns(); track column.status) {
           <div
-            class="column-body"
-            [id]="column.status"
-            cdkDropList
-            [cdkDropListData]="column.issues"
-            (cdkDropListDropped)="onIssueDropped($event)"
+            class="board-column"
+            [class.status-todo]="column.status === 'todo'"
+            [class.status-in-progress]="column.status === 'in-progress'"
+            [class.status-qa]="column.status === 'qa'"
+            [class.status-done]="column.status === 'done'"
           >
-            @for (issue of column.issues; track issue.issueId) {
-              <div
-                class="issue-card"
-                [class.priority-low]="issue.priority === 'low'"
-                [class.priority-medium]="issue.priority === 'medium'"
-                [class.priority-high]="issue.priority === 'high'"
-                [class.priority-urgent]="issue.priority === 'urgent'"
-                cdkDrag
-                [cdkDragDisabled]="!canManageIssues()"
-                [class.is-readonly]="!canManageIssues()"
-              >
-                <span class="issue-key">{{ issue.key }}</span>
-                <div class="issue-title" [title]="issue.title">{{ issue.title }}</div>
-                <div class="card-footer">
-                  <app-badge [variant]="issue.priority">{{ issue.priority }}</app-badge>
-                  <span
-                    class="assignee-chip"
-                    [class.assignee-chip-empty]="!issue.assigneeName"
-                    [style.background-color]="
-                      issue.assigneeName
-                        ? 'var(--fd-avatar-bg-' + getAvatarColorIndex(issue.assigneeName) + ')'
-                        : null
-                    "
-                    [style.color]="
-                      issue.assigneeName
-                        ? 'var(--fd-avatar-fg-' + getAvatarColorIndex(issue.assigneeName) + ')'
-                        : null
-                    "
-                    [title]="issue.assigneeName || 'Unassigned'"
-                    [attr.aria-label]="
-                      issue.assigneeName ? 'Assigned to ' + issue.assigneeName : 'Unassigned'
-                    "
-                  >
-                    {{ issue.assigneeName ? getInitials(issue.assigneeName) : '?' }}
-                  </span>
+            <div class="column-header">
+              <span>{{ column.title }}</span>
+              <span class="column-count">{{ column.issues.length }}</span>
+            </div>
+
+            <div
+              class="column-body"
+              [id]="column.status"
+              cdkDropList
+              [cdkDropListData]="column.issues"
+              (cdkDropListDropped)="onIssueDropped($event)"
+            >
+              @for (issue of column.issues; track issue.issueId) {
+                <div
+                  class="issue-card"
+                  [class.priority-low]="issue.priority === 'low'"
+                  [class.priority-medium]="issue.priority === 'medium'"
+                  [class.priority-high]="issue.priority === 'high'"
+                  [class.priority-urgent]="issue.priority === 'urgent'"
+                  cdkDrag
+                  [cdkDragDisabled]="!canManageIssues()"
+                  [class.is-readonly]="!canManageIssues()"
+                >
+                  <span class="issue-key">{{ issue.key }}</span>
+                  <div class="issue-title" [title]="issue.title">{{ issue.title }}</div>
+                  <div class="card-footer">
+                    <app-badge [variant]="issue.priority">{{ issue.priority }}</app-badge>
+                    <span
+                      class="assignee-chip"
+                      [class.assignee-chip-empty]="!issue.assigneeName"
+                      [style.background-color]="
+                        issue.assigneeName
+                          ? 'var(--fd-avatar-bg-' + getAvatarColorIndex(issue.assigneeName) + ')'
+                          : null
+                      "
+                      [style.color]="
+                        issue.assigneeName
+                          ? 'var(--fd-avatar-fg-' + getAvatarColorIndex(issue.assigneeName) + ')'
+                          : null
+                      "
+                      [title]="issue.assigneeName || 'Unassigned'"
+                      [attr.aria-label]="
+                        issue.assigneeName ? 'Assigned to ' + issue.assigneeName : 'Unassigned'
+                      "
+                    >
+                      {{ issue.assigneeName ? getInitials(issue.assigneeName) : '?' }}
+                    </span>
+                  </div>
                 </div>
-              </div>
-            } @empty {
-              <div class="empty-column">No issues</div>
-            }
+              } @empty {
+                <div class="empty-column">No issues</div>
+              }
+            </div>
           </div>
-        </div>
-      }
-    </div>
+        }
+      </div>
+    } @else {
+      <app-issues-table [issues]="issues()" />
+    }
   } @else {
     <output class="board-columns board-skeleton" aria-label="Loading board">
       @for (column of [1, 2, 3, 4]; track column) {

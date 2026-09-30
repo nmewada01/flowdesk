@@ -26,6 +26,15 @@
       <span>{{ p.completedIssues }} completed</span>
     </div>
 
+    <section class="workload-section">
+      <h3 class="fd-section-title">Team Workload</h3>
+      @if (issues().length) {
+        <app-workload-chart [issues]="issues()" />
+      } @else {
+        <p class="workload-empty">No open assigned issues.</p>
+      }
+    </section>
+
     <div class="issues-section">
       <div class="section-header">
         <h3 class="fd-section-title">Issues</h3>

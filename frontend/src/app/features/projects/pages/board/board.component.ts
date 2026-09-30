@@ -13,12 +13,16 @@ import { AuthService } from '../../../../core/auth/auth.service';
 import { getAvatarColorIndex, getInitials } from '../../../../shared/utils/get-initials';
 import { BadgeComponent } from '../../../../shared/atoms/badge/badge.component';
 import { SkeletonComponent } from '../../../../shared/atoms/skeleton/skeleton.component';
+import { IssuesTableComponent } from '../../../issues/components/issues-table/issues-table.component';
+import { IssueViewToggleComponent } from '../../components/issue-view-toggle/issue-view-toggle.component';
 
 interface BoardColumn {
   status: IssueStatus;
   title: string;
   issues: IIssueDetail[];
 }
+
+type IssueView = 'board' | 'table';
 
 const COLUMN_DEFINITIONS: { status: IssueStatus; title: string }[] = [
   { status: 'todo', title: 'To Do' },
@@ -29,7 +33,15 @@ const COLUMN_DEFINITIONS: { status: IssueStatus; title: string }[] = [
 
 @Component({
   selector: 'app-board',
-  imports: [CommonModule, RouterModule, DragDropModule, BadgeComponent, SkeletonComponent],
+  imports: [
+    CommonModule,
+    RouterModule,
+    DragDropModule,
+    BadgeComponent,
+    SkeletonComponent,
+    IssuesTableComponent,
+    IssueViewToggleComponent,
+  ],
   templateUrl: './board.component.html',
   styleUrl: './board.component.scss',
 })
@@ -38,6 +50,8 @@ export class BoardComponent implements OnInit {
   projectId = 0;
   isLoading = signal(true);
   errorMessage = signal<string | null>(null);
+  view = signal<IssueView>('board');
+  issues = signal<IIssueDetail[]>([]);
   readonly getInitials = getInitials;
   readonly getAvatarColorIndex = getAvatarColorIndex;
   columns = signal<BoardColumn[]>(COLUMN_DEFINITIONS.map((c) => ({ ...c, issues: [] })));
@@ -46,10 +60,15 @@ export class BoardComponent implements OnInit {
   private readonly issuesApi = inject(IssuesApiService);
   private readonly authService = inject(AuthService);
 
-  async ngOnInit(): Promise<void> {
+  ngOnInit(): void {
+    void this.loadProjectIssues();
+  }
+
+  private async loadProjectIssues(): Promise<void> {
     this.projectId = Number(this.route.snapshot.paramMap.get('projectId'));
     try {
       const issues = await this.issuesApi.findAllForProject(this.projectId);
+      this.issues.set(issues);
       this.columns.set(this.groupIssuesByStatus(issues));
     } catch {
       this.errorMessage.set('Could not load the board — you may not have access to this project.');
@@ -78,6 +97,7 @@ export class BoardComponent implements OnInit {
       event.currentIndex,
     );
     movedIssue.status = newStatus;
+    this.issues.update((issues) => [...issues]);
 
     try {
       await this.issuesApi.update(this.projectId, movedIssue.issueId, { status: newStatus });
@@ -89,6 +109,7 @@ export class BoardComponent implements OnInit {
         event.previousIndex,
       );
       movedIssue.status = previousStatus;
+      this.issues.update((issues) => [...issues]);
       this.errorMessage.set(getError(error).message);
     }
   }

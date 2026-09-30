@@ -1,0 +1,18 @@
+<div class="view-toggle" aria-label="Issue view">
+  <button
+    type="button"
+    [class.active]="value() === 'board'"
+    [attr.aria-pressed]="value() === 'board'"
+    (click)="valueChange.emit('board')"
+  >
+    Board
+  </button>
+  <button
+    type="button"
+    [class.active]="value() === 'table'"
+    [attr.aria-pressed]="value() === 'table'"
+    (click)="valueChange.emit('table')"
+  >
+    Table
+  </button>
+</div>

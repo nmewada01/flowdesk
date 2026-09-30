@@ -6,6 +6,7 @@
 
 .dashboard-page > app-welcome-banner,
 .dashboard-page > app-stats-overview,
+.dashboard-page > app-dashboard-charts,
 .dashboard-grid,
 .dashboard-main > app-my-projects,
 .dashboard-main > app-my-work,
@@ -21,6 +22,11 @@
 
 .dashboard-page > app-stats-overview {
   animation-delay: 50ms;
+}
+
+.dashboard-page > app-dashboard-charts {
+  display: block;
+  animation-delay: 75ms;
 }
 
 .dashboard-main > app-my-projects {

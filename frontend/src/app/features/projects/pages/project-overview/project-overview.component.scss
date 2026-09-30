@@ -61,6 +61,20 @@
   margin-top: var(--spacing-28);
 }
 
+.workload-section {
+  margin-top: var(--spacing-24);
+  padding: var(--spacing-16);
+  background: var(--fd-card-bg);
+  border: 1px solid var(--fd-border);
+  border-radius: var(--radius-lg);
+}
+
+.workload-empty {
+  margin-bottom: 0;
+  color: var(--fd-text-muted);
+  font-size: var(--font-size-13);
+}
+
 .section-header {
   display: flex;
   align-items: center;

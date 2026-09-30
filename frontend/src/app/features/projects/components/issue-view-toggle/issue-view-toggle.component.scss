@@ -1,0 +1,45 @@
+:host {
+  display: inline-block;
+  margin-left: auto;
+}
+
+.view-toggle {
+  display: inline-flex;
+  padding: 3px;
+  background: var(--fd-bg);
+  border: 1px solid var(--fd-border);
+  border-radius: var(--radius-md);
+}
+
+button {
+  min-height: 32px;
+  padding: 0 var(--spacing-12);
+  color: var(--fd-text-muted);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-size: var(--font-size-13);
+  cursor: pointer;
+}
+
+button.active {
+  color: var(--fd-text);
+  background: var(--fd-card-bg);
+  box-shadow: 0 1px 4px var(--fd-shadow-soft);
+}
+
+@media (max-width: 640px) {
+  :host {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .view-toggle {
+    display: flex;
+  }
+
+  button {
+    flex: 1;
+  }
+}

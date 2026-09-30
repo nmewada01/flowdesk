@@ -1,7 +1,26 @@
-<app-card>
-  <h3 class="fd-section-title">Recent Activity</h3>
+<app-card class="activity-card">
+  <div class="activity-heading">
+    <h3 class="fd-section-title">Recent Activity</h3>
+    <div class="activity-filters">
+      <label class="activity-search">
+        <span class="visually-hidden">Search activity</span>
+        <input type="search" placeholder="Search activity" (input)="onSearch($event)" />
+      </label>
+      <label>
+        <span class="visually-hidden">Filter activity type</span>
+        <select aria-label="Filter activity type" (change)="onTypeChange($event)">
+          <option value="all">All activity</option>
+          <option value="issue_created">Issue Created</option>
+          <option value="issue_updated">Issue Updated</option>
+          <option value="comment_added">Comment Added</option>
+          <option value="status_changed">Status Changed</option>
+          <option value="assignment_changed">Assignment Changed</option>
+        </select>
+      </label>
+    </div>
+  </div>
   <div class="activity-list">
-    @for (activity of activities(); track $index) {
+    @for (activity of filteredActivities(); track activity.activityId) {
       <div class="activity-row">
         <span class="dot"></span>
         <div>
@@ -15,8 +34,12 @@
     } @empty {
       <app-empty-state
         icon="◷"
-        title="No recent activity"
-        description="Project updates will appear here as work progresses."
+        [title]="activities().length ? 'No matching activity' : 'No recent activity'"
+        [description]="
+          activities().length
+            ? 'Try changing the search or filter.'
+            : 'Project updates will appear here as work progresses.'
+        "
         [compact]="true"
       />
     }

@@ -9,6 +9,11 @@ import { ActivityLogService } from './activity-log.service';
 export class MyActivityController {
   constructor(private readonly activityLogService: ActivityLogService) {}
 
+  @Get('my/trend')
+  findMyIssueTrend(@CurrentUser() user: JwtPayload) {
+    return this.activityLogService.findIssueTrendForUser(user.sub);
+  }
+
   @Get('my')
   findMine(@CurrentUser() user: JwtPayload) {
     return this.activityLogService.findRecentActivityForUser(user.sub);

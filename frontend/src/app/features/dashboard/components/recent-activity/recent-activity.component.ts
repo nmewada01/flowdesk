@@ -1,5 +1,5 @@
-import { Component, input } from '@angular/core';
-import { IActivityItem } from '@flowdesk/shared';
+import { Component, computed, input, signal } from '@angular/core';
+import { ActivityType, IActivityItem } from '@flowdesk/shared';
 import { CardComponent } from '../../../../shared/atoms/card/card.component';
 import { EmptyStateComponent } from '../../../../shared/atoms/empty-state/empty-state.component';
 
@@ -11,6 +11,50 @@ import { EmptyStateComponent } from '../../../../shared/atoms/empty-state/empty-
 })
 export class RecentActivityComponent {
   activities = input.required<IActivityItem[]>();
+  searchText = signal('');
+  typeFilter = signal('all');
+
+  filteredActivities = computed(() => {
+    const query = this.searchText().trim().toLocaleLowerCase();
+    const type = this.typeFilter();
+    return this.activities().filter((activity) => {
+      const matchesSearch =
+        !query ||
+        activity.actorName.toLocaleLowerCase().includes(query) ||
+        activity.message.toLocaleLowerCase().includes(query);
+      return matchesSearch && this.matchesType(activity.type, type);
+    });
+  });
+
+  onSearch(event: Event): void {
+    this.searchText.set((event.target as HTMLInputElement).value);
+  }
+
+  onTypeChange(event: Event): void {
+    this.typeFilter.set((event.target as HTMLSelectElement).value);
+  }
+
+  private matchesType(activityType: ActivityType, filter: string): boolean {
+    switch (filter) {
+      case 'issue_created':
+        return activityType === 'issue_created';
+      case 'issue_updated':
+        return [
+          'issue_status_changed',
+          'issue_moved_qa',
+          'issue_completed',
+          'issue_assigned',
+        ].includes(activityType);
+      case 'comment_added':
+        return activityType === 'comment_added';
+      case 'status_changed':
+        return ['issue_status_changed', 'issue_moved_qa', 'issue_completed'].includes(activityType);
+      case 'assignment_changed':
+        return activityType === 'issue_assigned';
+      default:
+        return true;
+    }
+  }
 
   timeAgo(iso: string): string {
     const minutes = Math.round((Date.now() - new Date(iso).getTime()) / 60000);

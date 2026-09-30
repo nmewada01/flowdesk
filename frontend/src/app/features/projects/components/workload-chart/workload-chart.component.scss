@@ -1,0 +1,11 @@
+.workload-chart {
+  width: 100%;
+  min-width: 0;
+  height: 220px;
+}
+
+.workload-empty {
+  margin: var(--spacing-16) 0 0;
+  color: var(--fd-text-muted);
+  font-size: var(--font-size-13);
+}

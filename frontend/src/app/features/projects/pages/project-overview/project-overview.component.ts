@@ -14,6 +14,7 @@ import { BadgeComponent } from '../../../../shared/atoms/badge/badge.component';
 import { ButtonComponent } from '../../../../shared/atoms/button/button.component';
 import { EmptyStateComponent } from '../../../../shared/atoms/empty-state/empty-state.component';
 import { SkeletonComponent } from '../../../../shared/atoms/skeleton/skeleton.component';
+import { WorkloadChartComponent } from '../../components/workload-chart/workload-chart.component';
 @Component({
   selector: 'app-project-overview',
   imports: [
@@ -27,6 +28,7 @@ import { SkeletonComponent } from '../../../../shared/atoms/skeleton/skeleton.co
     ButtonComponent,
     EmptyStateComponent,
     SkeletonComponent,
+    WorkloadChartComponent,
   ],
   templateUrl: './project-overview.component.html',
   styleUrl: './project-overview.component.scss',

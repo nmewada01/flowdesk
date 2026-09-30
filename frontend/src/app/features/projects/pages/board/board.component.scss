@@ -1,24 +1,10 @@
-.board-page {
-  max-width: 1400px;
-  margin-inline: auto;
-  padding: var(--spacing-24) var(--fd-page-gutter);
-}
+@media (max-width: 640px) {
+  .board-header {
+    gap: var(--spacing-10);
 
-.board-header {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-16);
-  margin-bottom: var(--spacing-16);
-
-  a {
-    color: var(--fd-primary);
-    font-size: var(--font-size-14);
-    text-decoration: none;
-  }
-
-  h2 {
-    margin: 0;
-    font-size: var(--font-size-20);
+    h2 {
+      flex: 1;
+    }
   }
 }
 

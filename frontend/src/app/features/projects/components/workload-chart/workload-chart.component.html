@@ -1,0 +1,10 @@
+@if (workloadMembers().length) {
+  <div
+    class="workload-chart"
+    echarts
+    [options]="workloadOptions()"
+    [style.height.px]="chartHeight()"
+  ></div>
+} @else {
+  <p class="workload-empty">No open assigned issues.</p>
+}
