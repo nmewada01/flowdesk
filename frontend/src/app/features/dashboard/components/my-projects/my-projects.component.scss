@@ -2,6 +2,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: var(--spacing-12);
+  min-width: 0;
 }
 
 .project-list {
@@ -29,8 +31,10 @@
 
 .project-main {
   display: flex;
+  flex: 1 1 auto;
   align-items: center;
   gap: var(--spacing-12);
+  min-width: 0;
 }
 
 .project-key {
@@ -45,17 +49,31 @@
 .project-name {
   color: var(--fd-text);
   font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
 .project-desc {
   color: var(--fd-text-muted);
   font-size: var(--font-size-13);
+  overflow-wrap: anywhere;
 }
 
 .project-meta {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--spacing-14);
   color: var(--fd-text-muted);
   font-size: var(--font-size-13);
+}
+
+@media (max-width: 640px) {
+  .project-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .project-meta {
+    justify-content: flex-start;
+  }
 }

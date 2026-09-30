@@ -1,4 +1,8 @@
 :root {
+  --fd-page-gutter: clamp(16px, 4vw, 32px);
+  --fd-shell-gutter: clamp(12px, 2vw, 20px);
+  --fd-container-max-width: 1280px;
+
   --spacing-0: 0;
   --spacing-2: 2px;
   --spacing-4: 4px;
@@ -40,6 +44,11 @@
   --font-size-20: 20px;
   --font-size-22: 22px;
   --font-size-24: 24px;
+
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
 
   --line-height-tight: 1;
   --line-height-normal: 1.4;

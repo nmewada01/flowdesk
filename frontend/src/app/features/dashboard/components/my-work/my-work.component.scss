@@ -5,7 +5,7 @@
 }
 .issue-row {
   display: grid;
-  grid-template-columns: 70px 1fr auto auto auto;
+  grid-template-columns: 70px minmax(0, 1fr) auto auto auto;
   align-items: center;
   gap: 12px;
   padding: 10px 0;
@@ -24,8 +24,10 @@
   color: var(--fd-text-muted);
 }
 .issue-title {
+  min-width: 0;
   color: var(--fd-text);
   font-size: 14px;
+  overflow-wrap: anywhere;
 }
 .due {
   font-size: 12px;
@@ -39,4 +41,11 @@
   padding: 16px 0;
   color: var(--fd-text-muted);
   font-size: 14px;
+}
+
+@media (max-width: 640px) {
+  .issue-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    justify-items: start;
+  }
 }

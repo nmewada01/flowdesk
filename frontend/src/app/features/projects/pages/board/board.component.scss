@@ -1,7 +1,7 @@
 .board-page {
   max-width: 1400px;
-  margin: 0 auto;
-  padding: var(--spacing-24) var(--spacing-32);
+  margin-inline: auto;
+  padding: var(--spacing-24) var(--fd-page-gutter);
 }
 
 .board-header {
@@ -147,13 +147,17 @@
   font-weight: 700;
 }
 
+@media (max-width: 900px) {
+  .board-columns {
+    scroll-snap-type: inline proximity;
+  }
+
+  .board-column {
+    scroll-snap-align: start;
+  }
+}
+
 .assignee-chip-empty {
   background: var(--fd-border);
   color: var(--fd-text-muted);
-}
-
-@media (max-width: 900px) {
-  .board-columns {
-    grid-template-columns: 1fr;
-  }
 }

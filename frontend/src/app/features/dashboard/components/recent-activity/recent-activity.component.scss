@@ -18,8 +18,10 @@
   flex-shrink: 0;
 }
 .activity-text {
+  min-width: 0;
   font-size: 14px;
   color: var(--fd-text);
+  overflow-wrap: anywhere;
 }
 .project-tag {
   font-size: 11px;

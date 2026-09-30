@@ -1,6 +1,9 @@
 .section-header {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
+  gap: var(--spacing-8) var(--spacing-12);
   align-items: center;
 }
 .notif-list {
@@ -10,10 +13,16 @@
 }
 .notif-row {
   display: flex;
+  align-items: flex-start;
   gap: 10px;
   padding: 10px 0;
+  min-width: 0;
   border-bottom: 1px solid var(--fd-border);
   cursor: pointer;
+}
+.notif-row > div {
+  flex: 1;
+  min-width: 0;
 }
 .notif-row:last-child {
   border-bottom: none;
@@ -34,6 +43,7 @@
 .notif-text {
   font-size: 13px;
   color: var(--fd-text);
+  overflow-wrap: anywhere;
 }
 .notif-time {
   font-size: 11px;

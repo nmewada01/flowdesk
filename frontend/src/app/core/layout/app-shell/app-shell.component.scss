@@ -1,6 +1,7 @@
 :host {
   display: block;
   min-height: 100vh;
+  min-height: 100svh;
   background: var(--fd-bg);
 }
 
@@ -12,7 +13,7 @@
   align-items: center;
   justify-content: space-between;
   height: var(--control-height-xl);
-  padding: 0 var(--spacing-20);
+  padding-inline: var(--fd-shell-gutter);
   background: var(--fd-card-bg);
   border-bottom: 1px solid var(--fd-border);
 
@@ -74,4 +75,5 @@
 
 .content {
   min-height: calc(100vh - var(--control-height-xl));
+  min-height: calc(100svh - var(--control-height-xl));
 }

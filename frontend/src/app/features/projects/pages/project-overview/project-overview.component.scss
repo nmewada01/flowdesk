@@ -1,7 +1,7 @@
 .project-page {
   max-width: 800px;
-  margin: 0 auto;
-  padding: var(--spacing-32);
+  margin-inline: auto;
+  padding: var(--spacing-32) var(--fd-page-gutter);
 
   > a {
     color: var(--fd-primary);
@@ -12,13 +12,16 @@
 
 .project-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--spacing-12);
   margin: var(--spacing-16) 0 var(--spacing-8);
 
   h2 {
     margin: 0;
+    min-width: 0;
     font-size: var(--font-size-22);
+    overflow-wrap: anywhere;
   }
 }
 
@@ -37,7 +40,8 @@
 
 .project-stats {
   display: flex;
-  gap: var(--spacing-18);
+  flex-wrap: wrap;
+  gap: var(--spacing-8) var(--spacing-18);
   margin: var(--spacing-16) 0;
   color: var(--fd-text-muted);
   font-size: var(--font-size-14);
@@ -61,6 +65,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: var(--spacing-12);
   margin-bottom: var(--spacing-8);
 }
 
@@ -80,6 +85,11 @@
   font: inherit;
   text-align: left;
   cursor: pointer;
+
+  .issue-title {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
 
   &:hover {
     background: var(--fd-bg);
@@ -110,6 +120,7 @@
 
 .header-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--spacing-14);
 }
@@ -127,4 +138,16 @@
   gap: var(--spacing-16);
   max-width: 900px;
   padding-top: var(--spacing-20);
+}
+
+@media (max-width: 640px) {
+  .issue-row {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: var(--spacing-8);
+
+    .assignee {
+      grid-column: 2 / -1;
+      justify-self: start;
+    }
+  }
 }

@@ -1,5 +1,6 @@
 .issue-meta {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--spacing-20);
   margin-top: var(--spacing-16);
@@ -30,7 +31,9 @@
 
 .comment-header {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
+  gap: var(--spacing-6) var(--spacing-12);
   font-size: var(--font-size-13);
 }
 
@@ -44,6 +47,7 @@
   color: var(--fd-text);
   font-size: var(--font-size-14);
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .comment-form {
@@ -53,6 +57,7 @@
   margin-top: var(--spacing-16);
 
   textarea {
+    width: 100%;
     padding: var(--spacing-10) var(--spacing-12);
     border: 1px solid var(--fd-border-strong);
     border-radius: var(--radius-sm);

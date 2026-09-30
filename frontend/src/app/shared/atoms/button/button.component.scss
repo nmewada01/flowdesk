@@ -21,7 +21,7 @@ button {
   color: var(--fd-primary-contrast);
   font: inherit;
   font-size: var(--font-size-14);
-  font-weight: 700;
+  font-weight: var(--font-weight-bold);
   cursor: pointer;
   transition:
     background-color 0.2s,
