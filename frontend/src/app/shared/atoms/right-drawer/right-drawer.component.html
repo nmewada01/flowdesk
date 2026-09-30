@@ -1,4 +1,10 @@
-<div class="drawer-backdrop" [class.is-open]="isOpen()" (click)="closed.emit()"></div>
+<button
+  type="button"
+  class="drawer-backdrop"
+  [class.is-open]="isOpen()"
+  aria-label="Close drawer"
+  (click)="closed.emit()"
+></button>
 
 <aside
   class="drawer-panel"
@@ -10,9 +16,15 @@
 >
   <header class="drawer-header">
     <h3 class="drawer-title">{{ headerTitle() }}</h3>
-    <button type="button" class="drawer-close-btn" (click)="closed.emit()" aria-label="Close">
-      ✕
-    </button>
+    <app-button
+      icon="✕"
+      title="Close"
+      ariaLabel="Close"
+      size="compact"
+      variant="ghost"
+      [iconOnly]="true"
+      (clicked)="closed.emit()"
+    />
   </header>
 
   <div class="drawer-body">
@@ -21,17 +33,14 @@
 
   <footer class="drawer-footer">
     @if (showAction()) {
-      <button
-        type="button"
-        class="drawer-action-btn"
-        [disabled]="isActionLoading() || isActionDisabled()"
-        (click)="actionClicked.emit()"
-      >
-        {{ isActionLoading() ? actionLoadingLabel() : actionLabel() }}
-      </button>
+      <app-button
+        [label]="isActionLoading() ? actionLoadingLabel() : actionLabel()"
+        [loading]="isActionLoading()"
+        [disabled]="isActionDisabled()"
+        variant="primary"
+        (clicked)="actionClicked.emit()"
+      />
     }
-    <button type="button" class="drawer-cancel-btn" (click)="closed.emit()">
-      {{ cancelLabel() }}
-    </button>
+    <app-button [label]="cancelLabel()" variant="secondary" (clicked)="closed.emit()" />
   </footer>
 </aside>

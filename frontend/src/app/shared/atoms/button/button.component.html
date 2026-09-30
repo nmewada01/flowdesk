@@ -1,9 +1,30 @@
 <button
   [type]="type()"
-  [disabled]="disabled()"
-  [class.is-compact]="size() === 'compact'"
+  [disabled]="disabled() || loading()"
+  [attr.title]="title()"
+  [attr.aria-label]="ariaLabel()"
+  [attr.aria-busy]="loading()"
+  [class.is-full-width]="fullWidth() || size() === 'block'"
+  [class.is-compact]="size() === 'compact' || size() === 'sm'"
+  [class.is-large]="size() === 'lg'"
+  [class.is-icon-only]="iconOnly()"
   [class.is-primary]="variant() === 'primary'"
+  [class.is-secondary]="variant() === 'secondary'"
+  [class.is-ghost]="variant() === 'ghost'"
+  [class.is-danger]="variant() === 'danger'"
   (click)="onClick()"
 >
-  <ng-content />
+  @if (loading()) {
+    <app-loading-spinner [size]="14" />
+  } @else if (icon() && iconPosition() === 'start') {
+    <span class="button-icon" aria-hidden="true">{{ icon() }}</span>
+  }
+  @if (label(); as buttonLabel) {
+    <span>{{ buttonLabel }}</span>
+  } @else if (!iconOnly()) {
+    <ng-content />
+  }
+  @if (!loading() && icon() && iconPosition() === 'end') {
+    <span class="button-icon" aria-hidden="true">{{ icon() }}</span>
+  }
 </button>

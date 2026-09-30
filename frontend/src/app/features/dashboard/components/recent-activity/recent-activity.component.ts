@@ -1,10 +1,11 @@
 import { Component, input } from '@angular/core';
 import { IActivityItem } from '@flowdesk/shared';
 import { CardComponent } from '../../../../shared/atoms/card/card.component';
+import { EmptyStateComponent } from '../../../../shared/atoms/empty-state/empty-state.component';
 
 @Component({
   selector: 'app-recent-activity',
-  imports: [CardComponent],
+  imports: [CardComponent, EmptyStateComponent],
   templateUrl: './recent-activity.component.html',
   styleUrl: './recent-activity.component.scss',
 })

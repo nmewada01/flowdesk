@@ -1,6 +1,14 @@
 <header class="topbar">
   <div class="topbar-left">
-    <button type="button" class="menu-btn" (click)="openMenu()" aria-label="Open menu">☰</button>
+    <app-button
+      icon="☰"
+      title="Open menu"
+      ariaLabel="Open menu"
+      size="compact"
+      variant="ghost"
+      [iconOnly]="true"
+      (clicked)="openMenu()"
+    />
     <a routerLink="/dashboard" class="topbar-brand">FlowDesk</a>
   </div>
 
@@ -15,7 +23,13 @@
         <div class="user-dropdown">
           <div class="user-dropdown-name">{{ authService.currentUser()?.name }}</div>
           <div class="user-dropdown-email">{{ authService.currentUser()?.email }}</div>
-          <button type="button" class="logout-btn" (click)="onLogout()">Log out</button>
+          <app-button
+            label="Log out"
+            size="compact"
+            variant="secondary"
+            [fullWidth]="true"
+            (clicked)="onLogout()"
+          />
         </div>
       }
     </div>

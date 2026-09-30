@@ -3,10 +3,11 @@ import { Router } from '@angular/router';
 import { IIssueSummary } from '@flowdesk/shared';
 import { BadgeComponent } from '../../../../shared/atoms/badge/badge.component';
 import { CardComponent } from '../../../../shared/atoms/card/card.component';
+import { EmptyStateComponent } from '../../../../shared/atoms/empty-state/empty-state.component';
 
 @Component({
   selector: 'app-my-work',
-  imports: [CardComponent, BadgeComponent],
+  imports: [CardComponent, BadgeComponent, EmptyStateComponent],
   templateUrl: './my-work.component.html',
   styleUrl: './my-work.component.scss',
 })

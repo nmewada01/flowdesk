@@ -1,4 +1,10 @@
-<div class="menu-backdrop" [class.is-open]="isOpen()" (click)="closed.emit()"></div>
+<button
+  type="button"
+  class="menu-backdrop"
+  [class.is-open]="isOpen()"
+  aria-label="Close main menu"
+  (click)="closed.emit()"
+></button>
 
 <aside
   class="menu-panel"
@@ -10,9 +16,15 @@
 >
   <header class="menu-header">
     <span class="menu-brand">FlowDesk</span>
-    <button type="button" class="menu-close-btn" (click)="closed.emit()" aria-label="Close menu">
-      ✕
-    </button>
+    <app-button
+      icon="✕"
+      title="Close menu"
+      ariaLabel="Close menu"
+      size="compact"
+      variant="ghost"
+      [iconOnly]="true"
+      (clicked)="closed.emit()"
+    />
   </header>
 
   <nav class="menu-body">
@@ -25,14 +37,15 @@
     <div class="menu-section">
       <div class="menu-section-header">
         <span>Projects</span>
-        <button
-          type="button"
-          class="menu-add-btn"
-          (click)="createProjectClicked.emit()"
-          aria-label="Create project"
-        >
-          +
-        </button>
+        <app-button
+          icon="+"
+          title="Create project"
+          ariaLabel="Create project"
+          size="compact"
+          variant="ghost"
+          [iconOnly]="true"
+          (clicked)="createProjectClicked.emit()"
+        />
       </div>
 
       <button

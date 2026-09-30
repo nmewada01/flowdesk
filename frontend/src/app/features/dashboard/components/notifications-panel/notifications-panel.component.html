@@ -1,7 +1,7 @@
 <app-card>
   <div class="section-header">
     <h3 class="fd-section-title">Notifications</h3>
-    <button class="mark-all-btn" (click)="onMarkAllRead()">Mark all read</button>
+    <app-button label="Mark all read" size="compact" variant="ghost" (clicked)="onMarkAllRead()" />
   </div>
   <div class="notif-list">
     @for (notification of notifications(); track notification.notificationId) {
@@ -19,7 +19,12 @@
         </div>
       </button>
     } @empty {
-      <div class="empty">You're all caught up</div>
+      <app-empty-state
+        icon="✓"
+        title="You're all caught up"
+        description="New notifications will appear here."
+        [compact]="true"
+      />
     }
   </div>
 </app-card>

@@ -12,6 +12,8 @@ import { ProjectMembersComponent } from '../../components/project-members/projec
 import { AuthService } from '../../../../core/auth/auth.service';
 import { BadgeComponent } from '../../../../shared/atoms/badge/badge.component';
 import { ButtonComponent } from '../../../../shared/atoms/button/button.component';
+import { EmptyStateComponent } from '../../../../shared/atoms/empty-state/empty-state.component';
+import { SkeletonComponent } from '../../../../shared/atoms/skeleton/skeleton.component';
 @Component({
   selector: 'app-project-overview',
   imports: [
@@ -23,6 +25,8 @@ import { ButtonComponent } from '../../../../shared/atoms/button/button.componen
     ProjectMembersComponent,
     BadgeComponent,
     ButtonComponent,
+    EmptyStateComponent,
+    SkeletonComponent,
   ],
   templateUrl: './project-overview.component.html',
   styleUrl: './project-overview.component.scss',

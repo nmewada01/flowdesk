@@ -5,10 +5,11 @@ import { CreateProjectDrawerService } from '../../../projects/services/create-pr
 import { BadgeComponent } from '../../../../shared/atoms/badge/badge.component';
 import { ButtonComponent } from '../../../../shared/atoms/button/button.component';
 import { CardComponent } from '../../../../shared/atoms/card/card.component';
+import { EmptyStateComponent } from '../../../../shared/atoms/empty-state/empty-state.component';
 
 @Component({
   selector: 'app-my-projects',
-  imports: [CardComponent, BadgeComponent, ButtonComponent],
+  imports: [CardComponent, BadgeComponent, ButtonComponent, EmptyStateComponent],
   templateUrl: './my-projects.component.html',
   styleUrl: './my-projects.component.scss',
 })

@@ -1,0 +1,11 @@
+<output class="spinner-status" [attr.aria-label]="label() || 'Loading'">
+  <span
+    class="spinner"
+    aria-hidden="true"
+    [style.width.px]="size()"
+    [style.height.px]="size()"
+  ></span>
+  @if (label()) {
+    <span class="spinner-label">{{ label() }}</span>
+  }
+</output>

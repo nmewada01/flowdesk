@@ -9,6 +9,7 @@ import { NotificationBellComponent } from '../notification-bell/notification-bel
 import { MainMenuDrawerComponent } from '../main-menu-drawer/main-menu-drawer.component';
 import { RightDrawerComponent } from '../../../shared/atoms/right-drawer/right-drawer.component';
 import { DrawerContainerComponent } from '../../../shared/atoms/drawer-container/drawer-container.component';
+import { ButtonComponent } from '../../../shared/atoms/button/button.component';
 
 @Component({
   selector: 'app-shell',
@@ -19,6 +20,7 @@ import { DrawerContainerComponent } from '../../../shared/atoms/drawer-container
     RightDrawerComponent,
     DrawerContainerComponent,
     CreateProjectComponent,
+    ButtonComponent,
   ],
   templateUrl: './app-shell.component.html',
   styleUrl: './app-shell.component.scss',

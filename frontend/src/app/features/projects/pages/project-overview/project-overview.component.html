@@ -2,7 +2,12 @@
   <a routerLink="/dashboard">&larr; Back to dashboard</a>
 
   @if (isLoading()) {
-    <p>Loading project…</p>
+    <output class="project-loading" aria-label="Loading project">
+      <app-skeleton width="36%" height="16px" />
+      <app-skeleton width="42%" height="30px" />
+      <app-skeleton height="56px" />
+      <app-skeleton height="180px" radius="var(--radius-lg)" />
+    </output>
   } @else if (project(); as p) {
     <div class="project-header">
       <span class="project-key">{{ p.key }}</span>
@@ -11,13 +16,12 @@
     </div>
     <p class="project-desc">{{ p.description || 'No description yet.' }}</p>
     <div class="project-stats">
-      <button
-        type="button"
-        class="stat-link"
-        (click)="openMembersDrawer(); membersPanel.reloadMembers()"
-      >
-        {{ p.memberCount }} members
-      </button>
+      <app-button
+        [label]="p.memberCount + ' members'"
+        size="compact"
+        variant="ghost"
+        (clicked)="openMembersDrawer(); membersPanel.reloadMembers()"
+      />
       <span>{{ p.openIssues }} open issues</span>
       <span>{{ p.completedIssues }} completed</span>
     </div>
@@ -36,15 +40,21 @@
       </div>
 
       @for (issue of issues(); track issue.issueId) {
-        <div class="issue-row" (click)="openIssue(issue.issueId)">
+        <button type="button" class="issue-row" (click)="openIssue(issue.issueId)">
           <span class="issue-key">{{ issue.key }}</span>
           <span class="issue-title">{{ issue.title }}</span>
           <app-badge [variant]="issue.status">{{ issue.status }}</app-badge>
           <app-badge [variant]="issue.priority">{{ issue.priority }}</app-badge>
           <span class="assignee">{{ issue.assigneeName || 'Unassigned' }}</span>
-        </div>
+        </button>
       } @empty {
-        <div class="empty">No issues yet — create the first one.</div>
+        <app-empty-state
+          icon="▤"
+          title="No issues yet"
+          description="Create the first issue to start tracking work in this project."
+          [actionLabel]="canManageIssues() ? 'Create issue' : null"
+          (actionClicked)="onCreateIssue()"
+        />
       }
     </div>
   } @else {

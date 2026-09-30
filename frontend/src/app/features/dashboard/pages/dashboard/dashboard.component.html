@@ -19,5 +19,19 @@
     </div>
   </div>
 } @else {
-  <div class="dashboard-loading">Loading your dashboard…</div>
+  <output class="dashboard-loading" aria-label="Loading dashboard">
+    <app-skeleton class="welcome-skeleton" height="96px" />
+    <div class="stats-skeleton">
+      @for (item of [1, 2, 3, 4]; track item) {
+        <app-skeleton height="88px" radius="var(--radius-lg)" />
+      }
+    </div>
+    <div class="dashboard-skeleton-grid">
+      <div class="dashboard-skeleton-main">
+        <app-skeleton height="210px" radius="var(--radius-lg)" />
+        <app-skeleton height="180px" radius="var(--radius-lg)" />
+      </div>
+      <app-skeleton height="320px" radius="var(--radius-lg)" />
+    </div>
+  </output>
 }

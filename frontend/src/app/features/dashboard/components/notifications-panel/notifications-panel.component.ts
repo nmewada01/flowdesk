@@ -5,10 +5,12 @@ import { INotificationItem } from '@flowdesk/shared';
 import { NotificationsApiService } from '../../../notifications/services/notification-api.service';
 import { NotificationsStateService } from '../../../../core/notifications/notifications-state.service';
 import { CardComponent } from '../../../../shared/atoms/card/card.component';
+import { EmptyStateComponent } from '../../../../shared/atoms/empty-state/empty-state.component';
+import { ButtonComponent } from '../../../../shared/atoms/button/button.component';
 
 @Component({
   selector: 'app-notifications-panel',
-  imports: [CommonModule, CardComponent],
+  imports: [CommonModule, CardComponent, EmptyStateComponent, ButtonComponent],
   templateUrl: './notifications-panel.component.html',
   styleUrl: './notifications-panel.component.scss',
 })

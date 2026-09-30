@@ -6,7 +6,11 @@
   position: fixed;
   inset: 0;
   z-index: var(--z-index-overlay);
+  margin: 0;
+  padding: 0;
   background: var(--fd-overlay);
+  border: 0;
+  cursor: pointer;
   opacity: 0;
   visibility: hidden;
   transition:
@@ -61,22 +65,6 @@
   font-weight: 600;
 }
 
-.drawer-close-btn {
-  width: var(--spacing-32);
-  height: var(--spacing-32);
-  background: none;
-  border: none;
-  border-radius: var(--radius-md);
-  color: var(--fd-text-muted);
-  font-size: var(--font-size-16);
-  cursor: pointer;
-
-  &:hover {
-    background: var(--fd-bg);
-    color: var(--fd-text);
-  }
-}
-
 .drawer-body {
   flex: 1 1 auto;
   min-height: 0;
@@ -91,39 +79,9 @@
   padding: 14px var(--spacing-20);
   background: var(--fd-card-bg);
   border-top: 1px solid var(--fd-border);
-}
+  gap: var(--spacing-12);
 
-.drawer-action-btn {
-  padding: 9px var(--spacing-20);
-  background: var(--fd-primary);
-  border: none;
-  border-radius: var(--radius-md);
-  color: var(--fd-primary-contrast);
-  font-size: var(--font-size-14);
-  font-weight: 500;
-  cursor: pointer;
-
-  &:hover:not(:disabled) {
-    opacity: 0.9;
-  }
-
-  &:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-  }
-}
-
-.drawer-cancel-btn {
-  margin-left: auto;
-  padding: 9px var(--spacing-20);
-  background: none;
-  border: 1px solid var(--fd-border);
-  border-radius: var(--radius-md);
-  color: var(--fd-text);
-  font-size: var(--font-size-14);
-  cursor: pointer;
-
-  &:hover {
-    background: var(--fd-bg);
+  app-button:last-child {
+    margin-left: auto;
   }
 }

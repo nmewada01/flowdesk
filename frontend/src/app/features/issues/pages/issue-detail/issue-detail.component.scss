@@ -65,3 +65,9 @@
   color: var(--fd-text-muted);
   font-size: var(--font-size-14);
 }
+
+.issue-loading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-16);
+}

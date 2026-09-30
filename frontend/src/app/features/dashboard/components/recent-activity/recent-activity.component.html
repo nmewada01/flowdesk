@@ -12,6 +12,13 @@
           <div class="activity-time">{{ timeAgo(activity.timestamp) }}</div>
         </div>
       </div>
+    } @empty {
+      <app-empty-state
+        icon="◷"
+        title="No recent activity"
+        description="Project updates will appear here as work progresses."
+        [compact]="true"
+      />
     }
   </div>
 </app-card>

@@ -23,7 +23,12 @@
     }
 
     @if (issues().length === 0) {
-      <div class="empty">Nothing assigned to you right now 🎉</div>
+      <app-empty-state
+        icon="✓"
+        title="Nothing assigned right now"
+        description="New work assigned to you will show up here."
+        [compact]="true"
+      />
     }
   </div>
 </app-card>

@@ -2,10 +2,11 @@ import { Component, inject, input, output } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 import { IProjectSummary } from '@flowdesk/shared';
 import { ProjectContextService } from '../../services/project-context.service';
+import { ButtonComponent } from '../../../shared/atoms/button/button.component';
 
 @Component({
   selector: 'app-main-menu-drawer',
-  imports: [RouterModule],
+  imports: [RouterModule, ButtonComponent],
   templateUrl: './main-menu-drawer.component.html',
   styleUrl: './main-menu-drawer.component.scss',
   host: { '(document:keydown.escape)': 'onEscapePressed()' },

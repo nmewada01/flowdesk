@@ -9,6 +9,7 @@ import { MyWorkComponent } from '../../components/my-work/my-work.component';
 import { RecentActivityComponent } from '../../components/recent-activity/recent-activity.component';
 import { NotificationsPanelComponent } from '../../components/notifications-panel/notifications-panel.component';
 import { ProjectContextService } from '../../../../core/services/project-context.service';
+import { SkeletonComponent } from '../../../../shared/atoms/skeleton/skeleton.component';
 
 @Component({
   selector: 'app-dashboard',
@@ -19,6 +20,7 @@ import { ProjectContextService } from '../../../../core/services/project-context
     MyWorkComponent,
     RecentActivityComponent,
     NotificationsPanelComponent,
+    SkeletonComponent,
   ],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss',

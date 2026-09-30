@@ -1,7 +1,9 @@
 import { Component, input, output } from '@angular/core';
+import { ButtonComponent } from '../button/button.component';
 
 @Component({
   selector: 'app-right-drawer',
+  imports: [ButtonComponent],
   templateUrl: './right-drawer.component.html',
   styleUrl: './right-drawer.component.scss',
   host: { '(document:keydown.escape)': 'onEscapePressed()' },

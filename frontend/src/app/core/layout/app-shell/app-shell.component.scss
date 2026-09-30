@@ -24,22 +24,6 @@
   }
 }
 
-.menu-btn {
-  width: var(--spacing-36);
-  height: var(--spacing-36);
-  color: var(--fd-text);
-  background: none;
-  border: 1px solid var(--fd-border);
-  border-radius: var(--radius-md);
-  font-size: var(--font-size-18);
-  line-height: var(--line-height-tight);
-  cursor: pointer;
-
-  &:hover {
-    background: var(--fd-bg);
-  }
-}
-
 .topbar-brand {
   color: var(--fd-primary);
   font-size: var(--font-size-18);
@@ -85,20 +69,6 @@
     margin-bottom: var(--spacing-10);
     color: var(--fd-text-muted);
     font-size: var(--font-size-12);
-  }
-}
-
-.logout-btn {
-  width: 100%;
-  padding: var(--spacing-6);
-  background: none;
-  border: 1px solid var(--fd-border);
-  border-radius: var(--radius-md);
-  font-size: var(--font-size-13);
-  cursor: pointer;
-
-  &:hover {
-    background: var(--fd-bg);
   }
 }
 

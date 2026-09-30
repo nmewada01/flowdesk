@@ -54,6 +54,24 @@
       }
     </div>
   } @else {
-    <p>Loading board…</p>
+    <output class="board-columns board-skeleton" aria-label="Loading board">
+      @for (column of [1, 2, 3, 4]; track column) {
+        <div class="board-column">
+          <div class="column-header">
+            <app-skeleton width="42%" height="16px" />
+            <app-skeleton width="24px" height="18px" radius="var(--radius-pill)" />
+          </div>
+          <div class="column-body">
+            @for (card of [1, 2, 3]; track card) {
+              <div class="board-skeleton-card">
+                <app-skeleton width="28%" height="12px" />
+                <app-skeleton height="16px" />
+                <app-skeleton width="34%" height="20px" radius="var(--radius-pill)" />
+              </div>
+            }
+          </div>
+        </div>
+      }
+    </output>
   }
 </div>

@@ -23,7 +23,17 @@
 <h4 class="members-heading">Members ({{ members().length }})</h4>
 
 @if (isLoading()) {
-  <p class="muted">Loading members…</p>
+  <output class="member-skeleton-list" aria-label="Loading members">
+    @for (item of [1, 2, 3]; track item) {
+      <div class="member-skeleton-row">
+        <app-skeleton width="36px" height="36px" radius="50%" />
+        <div class="member-skeleton-info">
+          <app-skeleton width="45%" height="14px" />
+          <app-skeleton width="70%" height="12px" />
+        </div>
+      </div>
+    }
+  </output>
 } @else {
   <ul class="member-list">
     @for (member of members(); track member.userId) {
@@ -42,16 +52,23 @@
           <div class="member-email">{{ member.email }}</div>
         </div>
         @if (canManage() && !member.isOwner && member.userId !== currentUserId()) {
-          <button
-            type="button"
-            class="member-remove-btn"
-            [disabled]="removingUserId() === member.userId"
-            (click)="onRemoveMember(member)"
+          <app-button
+            [label]="removingUserId() === member.userId ? 'Removing…' : 'Remove'"
+            size="compact"
+            variant="danger"
+            [loading]="removingUserId() === member.userId"
+            (clicked)="onRemoveMember(member)"
           >
-            {{ removingUserId() === member.userId ? 'Removing…' : 'Remove' }}
-          </button>
+          </app-button>
         }
       </li>
+    } @empty {
+      <app-empty-state
+        icon="♙"
+        title="No members yet"
+        description="Add a teammate by email to collaborate on this project."
+        [compact]="true"
+      />
     }
   </ul>
 }

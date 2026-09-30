@@ -36,6 +36,14 @@
           <span>{{ project.memberCount }} members</span>
         </div>
       </div>
+    } @empty {
+      <app-empty-state
+        icon="▦"
+        title="No projects yet"
+        description="Projects you can access will appear here."
+        [actionLabel]="canCreate() ? 'Create project' : null"
+        (actionClicked)="onCreateProject()"
+      />
     }
   </div>
 </app-card>

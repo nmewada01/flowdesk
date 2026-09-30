@@ -43,13 +43,22 @@
             <p class="comment-body">{{ comment.body }}</p>
           </div>
         } @empty {
-          <p class="empty">No comments yet.</p>
+          <app-empty-state
+            icon="▤"
+            title="No comments yet"
+            description="Start the conversation with a question or update."
+            [compact]="true"
+          />
         }
 
         @if (canManageIssues()) {
           <form [formGroup]="commentForm" (ngSubmit)="onPostComment()" class="comment-form">
             <textarea formControlName="body" rows="3" placeholder="Add a comment…"></textarea>
-            <app-button type="submit" [disabled]="isPostingComment() || commentForm.invalid">
+            <app-button
+              type="submit"
+              [loading]="isPostingComment()"
+              [disabled]="commentForm.invalid"
+            >
               {{ isPostingComment() ? 'Posting…' : 'Comment' }}
             </app-button>
           </form>
@@ -58,5 +67,10 @@
     }
   </div>
 } @else {
-  <p style="padding: 32px">Loading issue…</p>
+  <output class="project-page issue-loading" aria-label="Loading issue">
+    <app-skeleton width="35%" height="16px" />
+    <app-skeleton width="55%" height="30px" />
+    <app-skeleton height="68px" />
+    <app-skeleton height="160px" radius="var(--radius-lg)" />
+  </output>
 }
