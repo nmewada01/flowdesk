@@ -46,6 +46,7 @@ export class AuthService {
         dto.email,
         passwordHash,
         dto.name,
+        dto.username,
         defaultRole,
       );
 
@@ -255,6 +256,7 @@ export class AuthService {
       userId: user.userId,
       email: user.email,
       name: user.name,
+      username: user.username,
       provider: user.provider,
       roles,
       permissions: await this.rolesService.getPermissionNamesForRoles(roles),

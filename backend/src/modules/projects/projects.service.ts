@@ -220,6 +220,7 @@ export class ProjectsService {
       .map((member) => ({
         userId: member.userId,
         name: member.name,
+        username: member.username,
         email: member.email,
         isOwner: member.userId === project.createdBy,
       }))
@@ -267,6 +268,7 @@ export class ProjectsService {
     return {
       userId: user.userId,
       name: user.name,
+      username: user.username,
       email: user.email,
       isOwner: false,
     };

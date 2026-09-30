@@ -40,6 +40,7 @@ export class RegisterComponent {
     this.registerForm = this.fb.group(
       {
         name: ['', Validators.required],
+        username: ['', [Validators.required, Validators.pattern(/^[a-z0-9_]{3,30}$/i)]],
         email: ['', [Validators.required, Validators.email]],
         password: ['', [Validators.required, Validators.minLength(8)]],
         confirmPassword: ['', Validators.required],
@@ -63,11 +64,12 @@ export class RegisterComponent {
     this.isSubmitting.set(true);
     this.errorMessage.set(null);
 
-    const { name, email, password } = this.registerForm.getRawValue();
+    const { name, username, email, password } = this.registerForm.getRawValue();
 
     try {
       await this.authService.register({
         name,
+        username,
         email,
         password,
       });

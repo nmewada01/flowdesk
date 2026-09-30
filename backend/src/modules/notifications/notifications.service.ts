@@ -1,6 +1,16 @@
 import { ForbiddenException, Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
 import { INotificationItem } from '@flowdesk/shared';
+import { Transaction } from 'sequelize';
+import {
+  CommentRecipient,
+  CommentNotificationType,
+} from '../comments/comment-recipient-resolver';
+import { CommentModel } from '../comment.model';
+import { IssueModel } from '../issues/model/issue.model';
+import { UserModel } from '../users/models/user.model';
+import { CommentEmailPayload } from './email-notification.service';
+import { EmailOutboxModel } from './models/email-outbox.model';
 import { NotificationModel } from './models/notification.model';
 
 const RECENT_NOTIFICATIONS_LIMIT = 20;
@@ -10,6 +20,8 @@ export class NotificationsService {
   constructor(
     @InjectModel(NotificationModel)
     private readonly notificationModel: typeof NotificationModel,
+    @InjectModel(EmailOutboxModel)
+    private readonly emailOutboxModel: typeof EmailOutboxModel,
   ) {}
 
   // Called from IssuesService/ProjectsService whenever something happens
@@ -22,24 +34,86 @@ export class NotificationsService {
     message: string,
     context?: { projectId?: number; issueId?: number },
   ): Promise<void> {
-    console.log('recipientId: ', recipientId);
-    console.log('actorId: ', actorId);
-    console.log('message: ', message);
-    console.log('context: ', context);
     if (recipientId === actorId) return;
-    console.log(recipientId, '==', actorId);
     await this.notificationModel.create({
       recipientId,
       actorId: actorId ?? null,
+      type: 'activity',
       message,
       projectId: context?.projectId ?? null,
       issueId: context?.issueId ?? null,
+      commentId: null,
     } as NotificationModel);
+  }
+
+  async createCommentNotifications(
+    event: {
+      actorId: number;
+      actorName: string;
+      projectId: number;
+      issue: IssueModel;
+      comment: CommentModel;
+      parentComment: CommentModel | null;
+      mentionedUsers: UserModel[];
+      recipients: Array<CommentRecipient & { name: string; email: string }>;
+    },
+    transaction: Transaction,
+  ): Promise<void> {
+    for (const recipient of event.recipients) {
+      const isIssueReporter = recipient.userId === event.issue.reporterId;
+      const message = this.commentMessage(
+        recipient.type,
+        event.actorName,
+        event.issue,
+        isIssueReporter,
+      );
+      const notification = await this.notificationModel.create(
+        {
+          recipientId: recipient.userId,
+          actorId: event.actorId,
+          type: recipient.type,
+          message,
+          projectId: event.projectId,
+          issueId: event.issue.issueId,
+          commentId: event.comment.commentId,
+        } as NotificationModel,
+        { transaction },
+      );
+      const payload: CommentEmailPayload = {
+        recipientName: recipient.name,
+        actorName: event.actorName,
+        actorAvatar: null,
+        projectId: event.projectId,
+        issueId: event.issue.issueId,
+        issueKey: event.issue.issueKey,
+        issueTitle: event.issue.title,
+        commentId: event.comment.commentId,
+        commentContent: event.comment.body,
+        parentCommentContent: event.parentComment?.body ?? null,
+        mentionedUsers: event.mentionedUsers.map((user) => user.name),
+        notificationType: recipient.type,
+        isIssueReporter,
+        timestamp: event.comment.createdAt.toISOString(),
+      };
+      await this.emailOutboxModel.create(
+        {
+          notificationId: notification.notificationId,
+          recipientEmail: recipient.email,
+          payload: payload as unknown as Record<string, unknown>,
+          attempts: 0,
+          availableAt: new Date(),
+        } as EmailOutboxModel,
+        { transaction },
+      );
+    }
   }
 
   async findRecentForUser(userId: number): Promise<INotificationItem[]> {
     const rows = await this.notificationModel.findAll({
       where: { recipientId: userId },
+      include: [
+        { model: UserModel, as: 'actor', attributes: ['userId', 'name'] },
+      ],
       order: [['createdAt', 'DESC']],
       limit: RECENT_NOTIFICATIONS_LIMIT,
     });
@@ -47,11 +121,31 @@ export class NotificationsService {
     return rows.map((row) => ({
       notificationId: row.notificationId,
       message: row.message,
+      type: row.type as INotificationItem['type'],
+      actorName: row.actor?.name,
       isRead: row.isRead,
       timestamp: row.createdAt.toISOString(),
       projectId: row.projectId ?? undefined,
       issueId: row.issueId ?? undefined,
+      commentId: row.commentId ?? undefined,
     }));
+  }
+
+  private commentMessage(
+    type: CommentNotificationType,
+    actorName: string,
+    issue: IssueModel,
+    isIssueReporter: boolean,
+  ): string {
+    if (type === 'comment_replied') {
+      return `${actorName} replied to your comment on ${issue.issueKey}`;
+    }
+    if (type === 'user_mentioned') {
+      return `${actorName} mentioned you in a comment on ${issue.issueKey}`;
+    }
+    return isIssueReporter
+      ? `${actorName} commented on your issue ${issue.issueKey}`
+      : `${actorName} commented on issue ${issue.issueKey}`;
   }
 
   async getUnreadCount(userId: number): Promise<number> {

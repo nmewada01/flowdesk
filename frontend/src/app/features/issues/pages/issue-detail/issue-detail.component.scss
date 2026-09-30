@@ -37,6 +37,14 @@
 .comment-row {
   padding: var(--spacing-12) 0;
   border-bottom: 1px solid var(--fd-border);
+  scroll-margin-top: 24px;
+  transition: background-color 180ms ease;
+}
+
+.comment-highlight {
+  background: color-mix(in srgb, var(--fd-accent) 12%, transparent);
+  outline: 1px solid color-mix(in srgb, var(--fd-accent) 45%, transparent);
+  outline-offset: 5px;
 }
 
 .comment-header {
@@ -45,6 +53,18 @@
   justify-content: space-between;
   gap: var(--spacing-6) var(--spacing-12);
   font-size: var(--font-size-13);
+}
+
+.comment-author {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--spacing-8);
+}
+
+.comment-handle {
+  color: var(--fd-text-muted);
+  font-size: var(--font-size-12);
 }
 
 .comment-time {
@@ -60,7 +80,66 @@
   overflow-wrap: anywhere;
 }
 
+.reply-context {
+  margin-top: var(--spacing-10);
+  color: var(--fd-text-muted);
+  font-size: var(--font-size-12);
+
+  blockquote {
+    margin: var(--spacing-4) 0 0;
+    padding-inline-start: var(--spacing-10);
+    border-inline-start: 2px solid var(--fd-border-strong);
+    color: var(--fd-text);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}
+
+.reply-button {
+  margin-top: var(--spacing-8);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--fd-accent);
+  font: inherit;
+  font-size: var(--font-size-12);
+  cursor: pointer;
+}
+
+.comment-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-12);
+}
+
+.delete-comment-button {
+  margin-top: var(--spacing-8);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--fd-danger);
+  font: inherit;
+  font-size: var(--font-size-12);
+  cursor: pointer;
+
+  &:disabled {
+    cursor: wait;
+    opacity: 0.65;
+  }
+}
+
+.comment-replies {
+  margin-top: var(--spacing-4);
+}
+
+.reply-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-12);
+}
+
 .comment-form {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--spacing-10);
@@ -74,6 +153,60 @@
     font: inherit;
     resize: vertical;
   }
+}
+
+.comment-input-label {
+  color: var(--fd-text-muted);
+  font-size: var(--font-size-13);
+}
+
+.reply-form {
+  margin-top: var(--spacing-10);
+}
+
+.mention-suggestions {
+  position: absolute;
+  z-index: 10;
+  display: grid;
+  width: min(100%, 360px);
+  max-height: 220px;
+  overflow-y: auto;
+  border: 1px solid var(--fd-border);
+  border-radius: var(--radius-sm);
+  background: var(--fd-surface);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 12%);
+
+  button {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--spacing-12);
+    padding: var(--spacing-8) var(--spacing-10);
+    border: 0;
+    border-bottom: 1px solid var(--fd-border);
+    background: transparent;
+    color: var(--fd-text);
+    text-align: start;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      background: var(--fd-surface-raised);
+    }
+
+    span {
+      color: var(--fd-text-muted);
+    }
+  }
+}
+
+.mention-anchor {
+  position: relative;
+}
+
+.comment-error {
+  margin: var(--spacing-10) 0;
+  color: var(--fd-danger);
+  font-size: var(--font-size-13);
 }
 
 .empty {

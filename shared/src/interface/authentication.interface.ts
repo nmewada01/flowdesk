@@ -4,6 +4,7 @@ export interface IUserProfile {
   userId: number;
   email: string;
   name: string;
+  username: string;
   provider: AuthProvider;
   roles: string[];
   permissions: string[];
@@ -32,6 +33,7 @@ export interface IRegisterRequest {
   email: string;
   password: string;
   name: string;
+  username: string;
 }
 
 export interface IGoogleLoginRequest {

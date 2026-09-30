@@ -30,6 +30,30 @@
       </div>
 
       <div class="input-wrapper">
+        <label for="username">Username</label>
+        <input
+          type="text"
+          id="username"
+          formControlName="username"
+          placeholder="jane_doe"
+          autocomplete="username"
+          [ngClass]="{
+            'has-error': formControls['username'].touched && formControls['username'].invalid,
+          }"
+        />
+        @if (formControls['username'].touched && formControls['username'].invalid) {
+          <div class="validation-message">
+            @if (formControls['username'].errors?.['required']) {
+              <span>Username is required</span>
+            }
+            @if (formControls['username'].errors?.['pattern']) {
+              <span>Use 3 to 30 letters, numbers, or underscores</span>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="input-wrapper">
         <label for="email">Email Address</label>
         <input
           type="email"

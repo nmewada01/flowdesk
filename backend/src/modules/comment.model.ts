@@ -5,6 +5,7 @@ import {
   CreatedAt,
   DataType,
   ForeignKey,
+  HasMany,
   Model,
   Table,
   UpdatedAt,
@@ -31,6 +32,20 @@ export class CommentModel extends Model<CommentModel> {
   @ForeignKey(() => IssueModel)
   @Column({ field: 'issue_id', type: DataType.INTEGER, allowNull: false })
   declare issueId: number;
+
+  @ForeignKey(() => CommentModel)
+  @Column({
+    field: 'parent_comment_id',
+    type: DataType.INTEGER,
+    allowNull: true,
+  })
+  declare parentCommentId: number | null;
+
+  @BelongsTo(() => CommentModel, 'parentCommentId')
+  declare parentComment: CommentModel | null;
+
+  @HasMany(() => CommentModel, 'parentCommentId')
+  declare replies: CommentModel[];
 
   @ForeignKey(() => UserModel)
   @Column({ field: 'author_id', type: DataType.INTEGER, allowNull: false })

@@ -44,6 +44,10 @@ export class UserModel extends Model<UserModel> {
   @Column({ field: 'name', type: DataType.STRING(150), allowNull: false })
   declare name: string;
 
+  @ApiProperty({ example: 'jane_doe' })
+  @Column({ field: 'username', type: DataType.STRING(30), allowNull: false })
+  declare username: string;
+
   @ApiProperty({ example: 'local', enum: AuthProvider })
   @Column({
     field: 'provider',

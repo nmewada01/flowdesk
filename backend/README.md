@@ -30,6 +30,28 @@ $ npm run test:e2e
 $ npm run test:cov
 ```
 
+## Comment email delivery
+
+Comment notifications are written to the database outbox in the same transaction
+as the comment. The worker sends queued messages over SMTP when configured; if
+SMTP is not configured, messages remain queued and comment creation still works.
+
+Configure these backend environment variables to enable delivery:
+
+```env
+SMTP_HOST=smtp.example.com
+SMTP_PORT=587
+SMTP_USER=your-smtp-user
+SMTP_PASSWORD=your-smtp-password
+EMAIL_FROM=FlowDesk <notifications@example.com>
+APP_BASE_URL=https://flowdesk.example.com
+APPLICATION_NAME=FlowDesk
+```
+
+`SMTP_USER` and `SMTP_PASSWORD` are optional for relays that do not require
+authentication. Port 465 uses implicit TLS. Failed deliveries retry with
+exponential backoff up to ten attempts.
+
 ## Deployment
 
 When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.

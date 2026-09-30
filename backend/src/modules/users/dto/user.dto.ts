@@ -11,6 +11,8 @@ export class UserResponseDto implements IUserProfile {
   @ApiProperty({ example: 'Jane Doe' })
   declare name: string;
 
+  declare username: string;
+
   @ApiProperty({
     example: 'local',
     enum: AuthProvider,

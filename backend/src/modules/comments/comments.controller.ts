@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
   ParseIntPipe,
@@ -33,7 +34,11 @@ export class CommentsController {
     @CurrentUser() user: JwtPayload,
   ) {
     await this.projectsService.assertMembership(projectId, user.sub);
-    return this.commentsService.findCommentsForIssue(projectId, issueId);
+    return this.commentsService.findCommentsForIssue(
+      projectId,
+      issueId,
+      user.sub,
+    );
   }
 
   // issues:manage (not issues:read) on purpose — viewers can read
@@ -52,6 +57,42 @@ export class CommentsController {
       projectId,
       issueId,
       dto,
+      user.sub,
+    );
+  }
+
+  @RequirePermissions('issues:read')
+  @Post(':commentId/replies')
+  async reply(
+    @Param('projectId', ParseIntPipe) projectId: number,
+    @Param('issueId', ParseIntPipe) issueId: number,
+    @Param('commentId', ParseIntPipe) commentId: number,
+    @Body() dto: CreateCommentDto,
+    @CurrentUser() user: JwtPayload,
+  ): Promise<IComment> {
+    await this.projectsService.assertMembership(projectId, user.sub);
+    return this.commentsService.replyToMentionedComment(
+      projectId,
+      issueId,
+      commentId,
+      dto,
+      user.sub,
+    );
+  }
+
+  @RequirePermissions('issues:read')
+  @Delete(':commentId')
+  async delete(
+    @Param('projectId', ParseIntPipe) projectId: number,
+    @Param('issueId', ParseIntPipe) issueId: number,
+    @Param('commentId', ParseIntPipe) commentId: number,
+    @CurrentUser() user: JwtPayload,
+  ): Promise<void> {
+    await this.projectsService.assertMembership(projectId, user.sub);
+    await this.commentsService.deleteOwnComment(
+      projectId,
+      issueId,
+      commentId,
       user.sub,
     );
   }

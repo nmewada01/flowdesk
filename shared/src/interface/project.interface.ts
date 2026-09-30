@@ -25,6 +25,7 @@ export interface IAddProjectMemberRequest {
 export interface IProjectMember {
   userId: number;
   name: string;
+  username: string;
   email: string;
   isOwner: boolean;
 }

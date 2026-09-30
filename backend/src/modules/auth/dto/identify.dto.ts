@@ -4,7 +4,13 @@ import {
   IRegisterRequest,
 } from '@flowdesk/shared';
 import { ApiProperty } from '@nestjs/swagger';
-import { IsEmail, IsNotEmpty, IsString, MinLength } from 'class-validator';
+import {
+  IsEmail,
+  IsNotEmpty,
+  IsString,
+  Matches,
+  MinLength,
+} from 'class-validator';
 
 export class LoginDto implements ILoginRequest {
   @ApiProperty({ example: 'jane@flowdesk.com' })
@@ -28,6 +34,11 @@ export class RegisterDto implements IRegisterRequest {
   @ApiProperty({ example: 'Jane Doe' })
   @IsNotEmpty()
   declare name: string;
+
+  @ApiProperty({ example: 'jane_doe' })
+  @IsString()
+  @Matches(/^[a-z0-9_]{3,30}$/i)
+  declare username: string;
 }
 
 export class GoogleLoginDto implements IGoogleLoginRequest {

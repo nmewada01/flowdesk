@@ -1,5 +1,6 @@
 import {
   Column,
+  BelongsTo,
   CreatedAt,
   DataType,
   ForeignKey,
@@ -9,6 +10,7 @@ import {
 import { UserModel } from '../../users/models/user.model';
 import { ProjectModel } from '../../projects/models/project.model';
 import { IssueModel } from '../../issues/model/issue.model';
+import { CommentModel } from '../../comment.model';
 
 @Table({
   tableName: 'notifications',
@@ -33,6 +35,12 @@ export class NotificationModel extends Model<NotificationModel> {
   @Column({ field: 'actor_id', type: DataType.INTEGER, allowNull: true })
   declare actorId: number | null;
 
+  @BelongsTo(() => UserModel, 'actorId')
+  declare actor: UserModel | null;
+
+  @Column({ field: 'type', type: DataType.STRING(30), allowNull: false })
+  declare type: string;
+
   @Column({ field: 'message', type: DataType.STRING(255), allowNull: false })
   declare message: string;
 
@@ -43,6 +51,10 @@ export class NotificationModel extends Model<NotificationModel> {
   @ForeignKey(() => IssueModel)
   @Column({ field: 'issue_id', type: DataType.INTEGER, allowNull: true })
   declare issueId: number | null;
+
+  @ForeignKey(() => CommentModel)
+  @Column({ field: 'comment_id', type: DataType.INTEGER, allowNull: true })
+  declare commentId: number | null;
 
   @Column({
     field: 'is_read',

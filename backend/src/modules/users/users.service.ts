@@ -57,6 +57,7 @@ export class UsersService {
     email: string,
     passwordHash: string,
     name: string,
+    username: string,
     defaultRole: Role,
   ): Promise<UserModel> {
     this.logger.log(`UsersService::createLocalUser::Initiated :: ${email}`);
@@ -76,10 +77,19 @@ export class UsersService {
         );
       }
 
+      const normalizedUsername = username.toLowerCase();
+      const existingUsername = await this.userModel.findOne({
+        where: { username: normalizedUsername },
+      });
+      if (existingUsername) {
+        throw new ConflictException('This username is already taken');
+      }
+
       const user = await this.userModel.create({
         email: normalizedEmail,
         passwordHash,
         name,
+        username: normalizedUsername,
         provider: AuthProvider.LOCAL,
       } as UserModel);
 
@@ -133,6 +143,7 @@ export class UsersService {
         email: email.toLowerCase(),
         googleId,
         name,
+        username: await this.generateUsername(email),
         provider: AuthProvider.GOOGLE,
       } as UserModel);
 
@@ -149,6 +160,28 @@ export class UsersService {
         error,
       );
       throw error;
+    }
+  }
+
+  private async generateUsername(email: string): Promise<string> {
+    let base = email
+      .split('@')[0]
+      .toLowerCase()
+      .replace(/[^a-z0-9_]/g, '_');
+    while (base.startsWith('_')) base = base.slice(1);
+    while (base.endsWith('_')) base = base.slice(0, -1);
+    if (!base) base = 'user';
+    const normalizedBase = base.length < 3 ? `${base}_user` : base;
+
+    for (let suffix = 0; ; suffix += 1) {
+      const candidate =
+        suffix === 0
+          ? normalizedBase.slice(0, 30)
+          : `${normalizedBase.slice(0, 29 - String(suffix).length)}_${suffix}`;
+      const existing = await this.userModel.findOne({
+        where: { username: candidate },
+      });
+      if (!existing) return candidate;
     }
   }
 

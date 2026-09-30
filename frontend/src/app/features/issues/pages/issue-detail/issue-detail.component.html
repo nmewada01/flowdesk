@@ -33,7 +33,6 @@
               (change)="onAssigneeChange($event)"
               [disabled]="isUpdating()"
               class="fd-select"
-              aria-label="Assign issue"
             >
               <option value="" [selected]="i.assigneeId === null">Unassigned</option>
               @for (member of members(); track member.userId) {
@@ -57,14 +56,10 @@
       <div class="comments-section">
         <h3 class="fd-section-title">Comments</h3>
 
-        @for (comment of comments(); track comment.commentId) {
-          <div class="comment-row">
-            <div class="comment-header">
-              <strong>{{ comment.authorName }}</strong>
-              <span class="comment-time">{{ comment.createdAt | date: 'short' }}</span>
-            </div>
-            <p class="comment-body">{{ comment.body }}</p>
-          </div>
+        @for (comment of threadedComments(); track comment.commentId) {
+          <ng-container
+            *ngTemplateOutlet="commentThread; context: { $implicit: comment, depth: 0 }"
+          />
         } @empty {
           <app-empty-state
             icon="▤"
@@ -74,9 +69,42 @@
           />
         }
 
+        @if (commentError()) {
+          <p class="comment-error" role="alert">{{ commentError() }}</p>
+        }
+
         @if (canManageIssues()) {
           <form [formGroup]="commentForm" (ngSubmit)="onPostComment()" class="comment-form">
-            <textarea formControlName="body" rows="3" placeholder="Add a comment…"></textarea>
+            <label class="comment-input-label" for="issue-comment-content">Comment</label>
+            <div class="mention-anchor">
+              <textarea
+                id="issue-comment-content"
+                formControlName="body"
+                rows="3"
+                placeholder="Add a comment…"
+                data-comment-editor="comment"
+                (input)="onMentionInput('comment', $event)"
+              ></textarea>
+              @if (mentionState()?.editor === 'comment' && mentionSuggestions().length) {
+                <div
+                  class="mention-suggestions"
+                  aria-live="polite"
+                  [style.left.px]="mentionState()?.left"
+                  [style.top.px]="mentionState()?.top"
+                >
+                  @for (member of mentionSuggestions(); track member.userId) {
+                    <button
+                      type="button"
+                      (mousedown)="$event.preventDefault()"
+                      (click)="selectMention(member)"
+                    >
+                      <strong>{{ member.name }}</strong>
+                      <span>@{{ member.username }}</span>
+                    </button>
+                  }
+                </div>
+              }
+            </div>
             <app-button
               type="submit"
               [loading]="isPostingComment()"
@@ -86,7 +114,121 @@
             </app-button>
           </form>
         }
+
+        <ng-template #commentThread let-comment let-depth="depth">
+          <article
+            class="comment-row"
+            [class.comment-highlight]="highlightedCommentId() === comment.commentId"
+            [style.margin-inline-start.px]="depth > 4 ? 80 : depth * 20"
+            [id]="'comment-' + comment.commentId"
+          >
+            <div class="comment-header">
+              <div class="comment-author">
+                <strong>{{ comment.authorName }}</strong>
+                @if (comment.authorUsername) {
+                  <span class="comment-handle">@{{ comment.authorUsername }}</span>
+                }
+              </div>
+              <span class="comment-time">{{ comment.createdAt | date: 'short' }}</span>
+            </div>
+            @if (comment.parentCommentId) {
+              <div class="reply-context">
+                Replying to {{ getParentComment(comment)?.authorName ?? 'a removed comment' }}
+                <blockquote>
+                  {{ getParentComment(comment)?.body ?? 'Original comment is unavailable.' }}
+                </blockquote>
+              </div>
+            }
+            <p class="comment-body">{{ comment.body }}</p>
+            <div class="comment-actions">
+              @if (canReplyTo(comment)) {
+                <button type="button" class="reply-button" (click)="startReply(comment.commentId)">
+                  Reply
+                </button>
+              }
+              @if (comment.canDelete) {
+                <button
+                  type="button"
+                  class="delete-comment-button"
+                  [disabled]="isDeletingCommentId() === comment.commentId"
+                  (click)="onDeleteComment(comment.commentId)"
+                >
+                  {{ isDeletingCommentId() === comment.commentId ? 'Deleting…' : 'Delete' }}
+                </button>
+              }
+            </div>
+
+            @if (replyingTo() === comment.commentId && canReplyTo(comment)) {
+              <form
+                [formGroup]="replyForm"
+                (ngSubmit)="onPostReply(comment.commentId)"
+                class="comment-form reply-form"
+              >
+                <label
+                  class="comment-input-label"
+                  [attr.for]="'reply-comment-' + comment.commentId"
+                >
+                  Reply to {{ comment.authorName }}
+                </label>
+                <div class="mention-anchor">
+                  <textarea
+                    [id]="'reply-comment-' + comment.commentId"
+                    formControlName="body"
+                    rows="3"
+                    placeholder="Write a reply…"
+                    data-comment-editor="reply"
+                    (input)="onMentionInput('reply', $event)"
+                  ></textarea>
+                  @if (mentionState()?.editor === 'reply' && mentionSuggestions().length) {
+                    <div
+                      class="mention-suggestions"
+                      aria-live="polite"
+                      [style.left.px]="mentionState()?.left"
+                      [style.top.px]="mentionState()?.top"
+                    >
+                      @for (member of mentionSuggestions(); track member.userId) {
+                        <button
+                          type="button"
+                          (mousedown)="$event.preventDefault()"
+                          (click)="selectMention(member)"
+                        >
+                          <strong>{{ member.name }}</strong>
+                          <span>@{{ member.username }}</span>
+                        </button>
+                      }
+                    </div>
+                  }
+                </div>
+                <div class="reply-actions">
+                  <app-button
+                    type="submit"
+                    [loading]="isPostingReply()"
+                    [disabled]="replyForm.invalid"
+                  >
+                    {{ isPostingReply() ? 'Posting…' : 'Reply' }}
+                  </app-button>
+                  <button type="button" class="reply-button" (click)="cancelReply()">Cancel</button>
+                </div>
+              </form>
+            }
+
+            @if (comment.replies.length) {
+              <div class="comment-replies">
+                @for (reply of comment.replies; track reply.commentId) {
+                  <ng-container
+                    *ngTemplateOutlet="
+                      commentThread;
+                      context: { $implicit: reply, depth: depth + 1 }
+                    "
+                  />
+                }
+              </div>
+            }
+          </article>
+        </ng-template>
       </div>
+    } @else if (loadError()) {
+      <p class="comment-error" role="alert">{{ loadError() }}</p>
     }
   </div>
 } @else {

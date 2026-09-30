@@ -8,4 +8,8 @@ export const ISSUES_API = {
 export const COMMENTS_API = {
   BY_ISSUE: (projectId: number, issueId: number) =>
     apiUrl(`/api/projects/${projectId}/issues/${issueId}/comments`),
+  REPLY: (projectId: number, issueId: number, commentId: number) =>
+    apiUrl(`/api/projects/${projectId}/issues/${issueId}/comments/${commentId}/replies`),
+  DELETE: (projectId: number, issueId: number, commentId: number) =>
+    apiUrl(`/api/projects/${projectId}/issues/${issueId}/comments/${commentId}`),
 };

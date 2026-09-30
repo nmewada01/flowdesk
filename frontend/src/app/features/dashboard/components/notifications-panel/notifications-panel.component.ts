@@ -28,9 +28,14 @@ export class NotificationsPanelComponent {
       this.notificationRead.emit(notification.notificationId);
     }
     if (notification.issueId && notification.projectId) {
-      this.router.navigate(['/projects', notification.projectId, 'issues', notification.issueId]);
+      await this.router.navigate(
+        ['/projects', notification.projectId, 'issues', notification.issueId],
+        {
+          fragment: notification.commentId ? `comment-${notification.commentId}` : undefined,
+        },
+      );
     } else if (notification.projectId) {
-      this.router.navigate(['/projects', notification.projectId]);
+      await this.router.navigate(['/projects', notification.projectId]);
     }
   }
 

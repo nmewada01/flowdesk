@@ -18,13 +18,30 @@ export class CommentsApiService {
     }
   }
 
-  async addComment(projectId: number, issueId: number, body: string): Promise<IComment> {
+  async addComment(
+    projectId: number,
+    issueId: number,
+    body: string,
+    parentCommentId?: number,
+    canManageIssues = true,
+  ): Promise<IComment> {
     try {
+      const canUseManagerRoute = !parentCommentId || canManageIssues;
       const response = await this.httpService.postRequest<IResponse<IComment>>(
-        COMMENTS_API.BY_ISSUE(projectId, issueId),
-        { body },
+        canUseManagerRoute
+          ? COMMENTS_API.BY_ISSUE(projectId, issueId)
+          : COMMENTS_API.REPLY(projectId, issueId, parentCommentId),
+        canUseManagerRoute ? { body, ...(parentCommentId ? { parentCommentId } : {}) } : { body },
       );
       return response.data;
+    } catch (error) {
+      throw getError(error);
+    }
+  }
+
+  async deleteComment(projectId: number, issueId: number, commentId: number): Promise<void> {
+    try {
+      await this.httpService.deleteRequest(COMMENTS_API.DELETE(projectId, issueId, commentId));
     } catch (error) {
       throw getError(error);
     }

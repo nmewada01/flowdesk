@@ -11,6 +11,7 @@ export class AuthApiService {
     email: string;
     password: string;
     name: string;
+    username: string;
   }): Promise<IUserProfile> {
     try {
       const response = await this.httpService.postRequest<IResponse<IUserProfile>>(

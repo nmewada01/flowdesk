@@ -66,10 +66,13 @@ export interface IIssueActivityTrendPoint {
 export interface INotificationItem {
   notificationId: number;
   message: string;
+  type: "activity" | "comment_created" | "comment_replied" | "user_mentioned";
+  actorName?: string;
   isRead: boolean;
   timestamp: string;
   projectId?: number;
   issueId?: number;
+  commentId?: number;
 }
 
 export interface IDashboardOverview {
