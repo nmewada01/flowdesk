@@ -1,4 +1,6 @@
-const BASE_URL = '/api/auth';
+import { apiUrl } from '../../core/api-url';
+
+const BASE_URL = apiUrl('/api/auth');
 
 export const AUTH_API = {
   REGISTER_URL: BASE_URL + '/register',

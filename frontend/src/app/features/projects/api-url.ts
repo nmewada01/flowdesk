@@ -1,4 +1,6 @@
-const BASE_URL = '/api/projects';
+import { apiUrl } from '../../core/api-url';
+
+const BASE_URL = apiUrl('/api/projects');
 
 export const PROJECTS_API = {
   BASE: BASE_URL,

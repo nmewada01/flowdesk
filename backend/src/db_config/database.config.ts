@@ -9,4 +9,5 @@ export const databaseConfig = {
   password: process.env.DB_PASSWORD,
   database: process.env.DB_NAME,
   databaseUrl: process.env.DATABASE_URL,
+  dialectOptions: process.env.DB_SSL === 'true' ? { ssl: true } : undefined,
 };
