@@ -21,16 +21,39 @@
             class="fd-select"
           >
             @for (s of statuses; track $index) {
-              <option [value]="s">{{ s }}</option>
+              <option [value]="s" [selected]="s === i.status">{{ s }}</option>
             }
           </select>
         </label>
-        <span>Assignee: {{ i.assigneeName || 'Unassigned' }}</span>
+        @if (canManageIssues()) {
+          <label>
+            Assignee
+            <select
+              [value]="i.assigneeId ?? ''"
+              (change)="onAssigneeChange($event)"
+              [disabled]="isUpdating()"
+              class="fd-select"
+              aria-label="Assign issue"
+            >
+              <option value="" [selected]="i.assigneeId === null">Unassigned</option>
+              @for (member of members(); track member.userId) {
+                <option [value]="member.userId" [selected]="member.userId === i.assigneeId">
+                  {{ member.name }}
+                </option>
+              }
+            </select>
+          </label>
+        } @else {
+          <span>Assignee: {{ i.assigneeName || 'Unassigned' }}</span>
+        }
         <span>Reporter: {{ i.reporterName }}</span>
         @if (i.dueDate) {
           <span [class.overdue]="i.isOverdue">Due: {{ i.dueDate | date: 'mediumDate' }}</span>
         }
       </div>
+      @if (updateError()) {
+        <p class="update-error" role="alert">{{ updateError() }}</p>
+      }
       <div class="comments-section">
         <h3 class="fd-section-title">Comments</h3>
 

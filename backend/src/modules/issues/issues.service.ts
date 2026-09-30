@@ -4,7 +4,12 @@ import {
   IIssueStats,
   IssueStatus,
 } from '@flowdesk/shared';
-import { Injectable, Logger, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
 import { Op } from 'sequelize';
 import { ActivityLogService } from '../activity/activity-log.service';
@@ -148,6 +153,14 @@ export class IssuesService {
     const issue = await this.issueModel.findByPk(issueId);
     if (!issue || issue.projectId !== projectId)
       throw new NotFoundException('Issue not found');
+
+    if (dto.assigneeId !== undefined && dto.assigneeId !== null) {
+      const membership = await this.projectMemberModel.findOne({
+        where: { projectId, userId: dto.assigneeId },
+      });
+      if (!membership)
+        throw new BadRequestException('Assignee must be a project member');
+    }
 
     const previousStatus = issue.status;
     const previousAssigneeId = issue.assigneeId;
