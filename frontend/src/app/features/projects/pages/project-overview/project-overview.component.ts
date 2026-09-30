@@ -15,6 +15,7 @@ import { ButtonComponent } from '../../../../shared/atoms/button/button.componen
 import { EmptyStateComponent } from '../../../../shared/atoms/empty-state/empty-state.component';
 import { SkeletonComponent } from '../../../../shared/atoms/skeleton/skeleton.component';
 import { WorkloadChartComponent } from '../../components/workload-chart/workload-chart.component';
+import { getAvatarColorIndex, getInitials } from '../../../../shared/utils/get-initials';
 @Component({
   selector: 'app-project-overview',
   imports: [
@@ -34,6 +35,8 @@ import { WorkloadChartComponent } from '../../components/workload-chart/workload
   styleUrl: './project-overview.component.scss',
 })
 export class ProjectOverviewComponent {
+  readonly getInitials = getInitials;
+  readonly getAvatarColorIndex = getAvatarColorIndex;
   private readonly createIssueForm = viewChild.required(CreateIssueComponent);
 
   canManageIssues = computed(() => this.authService.hasPermission('issues:manage'));

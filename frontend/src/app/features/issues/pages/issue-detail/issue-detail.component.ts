@@ -11,6 +11,7 @@ import { BadgeComponent } from '../../../../shared/atoms/badge/badge.component';
 import { ButtonComponent } from '../../../../shared/atoms/button/button.component';
 import { EmptyStateComponent } from '../../../../shared/atoms/empty-state/empty-state.component';
 import { SkeletonComponent } from '../../../../shared/atoms/skeleton/skeleton.component';
+import { getAvatarColorIndex, getInitials } from '../../../../shared/utils/get-initials';
 
 interface CommentThread extends IComment {
   replies: CommentThread[];
@@ -40,6 +41,8 @@ interface MentionState {
   styleUrl: './issue-detail.component.scss',
 })
 export class IssueDetailComponent implements OnInit {
+  readonly getInitials = getInitials;
+  readonly getAvatarColorIndex = getAvatarColorIndex;
   canManageIssues = computed(() => this.authService.hasPermission('issues:manage'));
   issue = signal<IIssueDetail | null>(null);
   comments = signal<IComment[]>([]);

@@ -1,60 +1,76 @@
 @if (!isLoading()) {
-  <div class="project-page">
-    <a [routerLink]="['/projects', projectId]">&larr; Back to project</a>
+  <main class="project-page issue-page">
+    <a class="back-link" [routerLink]="['/projects', projectId]">&larr; Back to project</a>
 
     @if (issue(); as i) {
-      <div class="project-header">
-        <span class="project-key">{{ i.key }}</span>
-        <h2>{{ i.title }}</h2>
-        <app-badge [variant]="i.priority">{{ i.priority }}</app-badge>
-      </div>
+      <section class="issue-summary" aria-labelledby="issue-title">
+        <div class="issue-heading">
+          <div class="issue-title-group">
+            <span class="issue-key">{{ i.key }}</span>
+            <h1 id="issue-title">{{ i.title }}</h1>
+          </div>
+          <app-badge [variant]="i.priority">{{ i.priority }}</app-badge>
+        </div>
 
-      <p class="project-desc">{{ i.description || 'No description.' }}</p>
+        <p class="issue-description">{{ i.description || 'No description.' }}</p>
 
-      <div class="issue-meta">
-        <label>
-          Status
-          <select
-            [value]="i.status"
-            (change)="onStatusChange($any($event.target).value)"
-            [disabled]="isUpdating() || !canManageIssues()"
-            class="fd-select"
-          >
-            @for (s of statuses; track $index) {
-              <option [value]="s" [selected]="s === i.status">{{ s }}</option>
-            }
-          </select>
-        </label>
-        @if (canManageIssues()) {
-          <label>
-            Assignee
+        <div class="issue-meta">
+          <label class="meta-field">
+            <span>Status</span>
             <select
-              [value]="i.assigneeId ?? ''"
-              (change)="onAssigneeChange($event)"
-              [disabled]="isUpdating()"
+              [value]="i.status"
+              (change)="onStatusChange($any($event.target).value)"
+              [disabled]="isUpdating() || !canManageIssues()"
               class="fd-select"
             >
-              <option value="" [selected]="i.assigneeId === null">Unassigned</option>
-              @for (member of members(); track member.userId) {
-                <option [value]="member.userId" [selected]="member.userId === i.assigneeId">
-                  {{ member.name }}
-                </option>
+              @for (s of statuses; track $index) {
+                <option [value]="s" [selected]="s === i.status">{{ s }}</option>
               }
             </select>
           </label>
-        } @else {
-          <span>Assignee: {{ i.assigneeName || 'Unassigned' }}</span>
-        }
-        <span>Reporter: {{ i.reporterName }}</span>
-        @if (i.dueDate) {
-          <span [class.overdue]="i.isOverdue">Due: {{ i.dueDate | date: 'mediumDate' }}</span>
-        }
-      </div>
+          @if (canManageIssues()) {
+            <label class="meta-field">
+              <span>Assignee</span>
+              <select
+                [value]="i.assigneeId ?? ''"
+                (change)="onAssigneeChange($event)"
+                [disabled]="isUpdating()"
+                class="fd-select"
+              >
+                <option value="" [selected]="i.assigneeId === null">Unassigned</option>
+                @for (member of members(); track member.userId) {
+                  <option [value]="member.userId" [selected]="member.userId === i.assigneeId">
+                    {{ member.name }}
+                  </option>
+                }
+              </select>
+            </label>
+          } @else {
+            <div class="meta-person">
+              <span class="meta-label">Assignee</span>
+              <span>{{ i.assigneeName || 'Unassigned' }}</span>
+            </div>
+          }
+          <div class="meta-person">
+            <span class="meta-label">Reporter</span>
+            <span>{{ i.reporterName }}</span>
+          </div>
+          @if (i.dueDate) {
+            <div class="meta-person due-date" [class.overdue]="i.isOverdue">
+              <span class="meta-label">Due date</span>
+              <span>{{ i.dueDate | date: 'mediumDate' }}</span>
+            </div>
+          }
+        </div>
+      </section>
       @if (updateError()) {
         <p class="update-error" role="alert">{{ updateError() }}</p>
       }
-      <div class="comments-section">
-        <h3 class="fd-section-title">Comments</h3>
+      <section class="comments-section" aria-labelledby="comments-title">
+        <div class="comments-heading">
+          <h2 id="comments-title">Comments</h2>
+          <span class="comment-count">{{ comments().length }}</span>
+        </div>
 
         @for (comment of threadedComments(); track comment.commentId) {
           <ng-container
@@ -118,18 +134,35 @@
         <ng-template #commentThread let-comment let-depth="depth">
           <article
             class="comment-row"
+            [class.comment-nested]="depth > 0"
             [class.comment-highlight]="highlightedCommentId() === comment.commentId"
             [style.margin-inline-start.px]="depth > 4 ? 80 : depth * 20"
             [id]="'comment-' + comment.commentId"
           >
             <div class="comment-header">
-              <div class="comment-author">
-                <strong>{{ comment.authorName }}</strong>
-                @if (comment.authorUsername) {
-                  <span class="comment-handle">@{{ comment.authorUsername }}</span>
-                }
+              <span
+                class="comment-avatar"
+                [style.background-color]="
+                  'var(--fd-avatar-bg-' + getAvatarColorIndex(comment.authorName) + ')'
+                "
+                [style.color]="
+                  'var(--fd-avatar-fg-' + getAvatarColorIndex(comment.authorName) + ')'
+                "
+                aria-hidden="true"
+              >
+                {{ getInitials(comment.authorName) }}
+              </span>
+              <div class="comment-byline">
+                <div class="comment-author">
+                  <strong>{{ comment.authorName }}</strong>
+                  @if (comment.authorUsername) {
+                    <span class="comment-handle">@{{ comment.authorUsername }}</span>
+                  }
+                </div>
+                <time class="comment-time" [attr.datetime]="comment.createdAt">
+                  {{ comment.createdAt | date: 'short' }}
+                </time>
               </div>
-              <span class="comment-time">{{ comment.createdAt | date: 'short' }}</span>
             </div>
             @if (comment.parentCommentId) {
               <div class="reply-context">
@@ -226,11 +259,11 @@
             }
           </article>
         </ng-template>
-      </div>
+      </section>
     } @else if (loadError()) {
       <p class="comment-error" role="alert">{{ loadError() }}</p>
     }
-  </div>
+  </main>
 } @else {
   <output class="project-page issue-loading" aria-label="Loading issue">
     <app-skeleton width="35%" height="16px" />
