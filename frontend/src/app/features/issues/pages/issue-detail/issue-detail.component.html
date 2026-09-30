@@ -1,6 +1,6 @@
 @if (!isLoading()) {
   <main class="project-page issue-page">
-    <a class="back-link" [routerLink]="['/projects', projectId]">&larr; Back to project</a>
+    <a class="fd-back-link" [routerLink]="['/projects', projectId]">&larr; Back to project</a>
 
     @if (issue(); as i) {
       <section class="issue-summary" aria-labelledby="issue-title">

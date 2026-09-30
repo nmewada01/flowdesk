@@ -1,7 +1,8 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterModule } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { IComment, IIssueDetail, IProjectMember, IssueStatus } from '@flowdesk/shared';
 import { CommentsApiService } from '../../comments-api.service';
 import { IssuesApiService } from '../../services/issues-api.service';
@@ -59,10 +60,12 @@ export class IssueDetailComponent implements OnInit {
   replyingTo = signal<number | null>(null);
   mentionState = signal<MentionState | null>(null);
   highlightedCommentId = signal<number | null>(null);
+  private pendingCommentFragment: string | null = null;
   projectId = 0;
   statuses: IssueStatus[] = ['todo', 'in-progress', 'qa', 'done'];
 
   private readonly route = inject(ActivatedRoute);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly issuesApi = inject(IssuesApiService);
   private readonly commentsApi = inject(CommentsApiService);
   private readonly projectsApi = inject(ProjectsApiService);
@@ -77,6 +80,10 @@ export class IssueDetailComponent implements OnInit {
   });
 
   ngOnInit(): void {
+    this.route.fragment.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((fragment) => {
+      this.pendingCommentFragment = fragment;
+      this.scrollToCommentFromFragment();
+    });
     this.projectId = Number(this.route.snapshot.paramMap.get('projectId'));
     const issueId = Number(this.route.snapshot.paramMap.get('issueId'));
     void this.loadIssue(issueId);
@@ -298,9 +305,18 @@ export class IssueDetailComponent implements OnInit {
   }
 
   private scrollToCommentFromFragment(): void {
-    const match = /^comment-(\d+)$/.exec(this.route.snapshot.fragment ?? '');
-    if (!match) return;
+    const match = /^comment-(\d+)$/.exec(
+      this.pendingCommentFragment ?? this.route.snapshot.fragment ?? '',
+    );
+    if (!match) {
+      this.highlightedCommentId.set(null);
+      return;
+    }
     const commentId = Number(match[1]);
+    if (!this.comments().some((comment) => comment.commentId === commentId)) {
+      this.highlightedCommentId.set(null);
+      return;
+    }
     this.highlightedCommentId.set(commentId);
     requestAnimationFrame(() =>
       requestAnimationFrame(() =>

@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import {
   CdkDragDrop,
@@ -15,6 +15,9 @@ import { BadgeComponent } from '../../../../shared/atoms/badge/badge.component';
 import { SkeletonComponent } from '../../../../shared/atoms/skeleton/skeleton.component';
 import { IssuesTableComponent } from '../../../issues/components/issues-table/issues-table.component';
 import { IssueViewToggleComponent } from '../../components/issue-view-toggle/issue-view-toggle.component';
+import { CreateIssueComponent } from '../../../issues/pages/create-issue/create-issue.component';
+import { DrawerContainerComponent } from '../../../../shared/atoms/drawer-container/drawer-container.component';
+import { RightDrawerComponent } from '../../../../shared/atoms/right-drawer/right-drawer.component';
 
 interface BoardColumn {
   status: IssueStatus;
@@ -41,17 +44,24 @@ const COLUMN_DEFINITIONS: { status: IssueStatus; title: string }[] = [
     SkeletonComponent,
     IssuesTableComponent,
     IssueViewToggleComponent,
+    CreateIssueComponent,
+    DrawerContainerComponent,
+    RightDrawerComponent,
   ],
   templateUrl: './board.component.html',
   styleUrl: './board.component.scss',
 })
 export class BoardComponent implements OnInit {
+  private readonly createIssueForm = viewChild.required(CreateIssueComponent);
+
   canManageIssues = computed(() => this.authService.hasPermission('issues:manage'));
   projectId = 0;
   isLoading = signal(true);
   errorMessage = signal<string | null>(null);
   view = signal<IssueView>('board');
   issues = signal<IIssueDetail[]>([]);
+  isCreateIssueDrawerOpen = signal(false);
+  createIssueStatus = signal<IssueStatus>('todo');
   readonly getInitials = getInitials;
   readonly getAvatarColorIndex = getAvatarColorIndex;
   columns = signal<BoardColumn[]>(COLUMN_DEFINITIONS.map((c) => ({ ...c, issues: [] })));
@@ -112,6 +122,35 @@ export class BoardComponent implements OnInit {
       this.issues.update((issues) => [...issues]);
       this.errorMessage.set(getError(error).message);
     }
+  }
+
+  async openCreateIssueDrawer(status: IssueStatus): Promise<void> {
+    this.createIssueStatus.set(status);
+    this.isCreateIssueDrawerOpen.set(true);
+    await this.createIssueForm().reloadMembers();
+  }
+
+  closeCreateIssueDrawer(): void {
+    this.isCreateIssueDrawerOpen.set(false);
+  }
+
+  async onIssueCreated(issue: IIssueDetail): Promise<void> {
+    let createdIssue = issue;
+    const targetStatus = this.createIssueStatus();
+    if (targetStatus !== issue.status) {
+      try {
+        createdIssue = await this.issuesApi.update(this.projectId, issue.issueId, {
+          status: targetStatus,
+        });
+      } catch (error) {
+        this.errorMessage.set(
+          `Issue created in To Do, but it could not be moved to ${targetStatus}: ${getError(error).message}`,
+        );
+      }
+    }
+    this.issues.update((issues) => [createdIssue, ...issues]);
+    this.columns.set(this.groupIssuesByStatus(this.issues()));
+    this.closeCreateIssueDrawer();
   }
 
   private groupIssuesByStatus(issues: IIssueDetail[]): BoardColumn[] {

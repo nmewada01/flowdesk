@@ -67,6 +67,33 @@ textarea {
   font-weight: var(--font-weight-semibold);
 }
 
+.fd-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-8);
+  min-height: var(--control-height-md);
+  padding: 0 var(--spacing-12);
+  border: 1px solid var(--fd-border);
+  border-radius: var(--radius-sm);
+  background: var(--fd-surface);
+  color: var(--fd-text);
+  font-size: var(--font-size-13);
+  font-weight: var(--font-weight-medium);
+  line-height: 1;
+  text-decoration: none;
+}
+
+.fd-back-link:hover {
+  border-color: var(--fd-primary);
+  background: var(--fd-surface-alt);
+  color: var(--fd-primary);
+}
+
+.fd-back-link:focus-visible {
+  outline: 2px solid var(--fd-primary);
+  outline-offset: 2px;
+}
+
 .fd-field {
   display: flex;
   flex-direction: column;

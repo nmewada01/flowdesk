@@ -1,9 +1,11 @@
 <div class="board-page">
-  <div class="board-header">
-    <a [routerLink]="['/projects', projectId]">&larr; Back to project</a>
-    <h2>Issues</h2>
-    <app-issue-view-toggle [value]="view()" (valueChange)="view.set($event)" />
-  </div>
+  <header class="board-page-header">
+    <a class="fd-back-link" [routerLink]="['/projects', projectId]">&larr; Back to project</a>
+    <div class="board-titlebar">
+      <h1>Issues</h1>
+      <app-issue-view-toggle [value]="view()" (valueChange)="view.set($event)" />
+    </div>
+  </header>
 
   @if (errorMessage()) {
     <div class="api-error">{{ errorMessage() }}</div>
@@ -21,7 +23,7 @@
             [class.status-done]="column.status === 'done'"
           >
             <div class="column-header">
-              <span>{{ column.title }}</span>
+              <span class="column-title">{{ column.title }}</span>
               <span class="column-count">{{ column.issues.length }}</span>
             </div>
 
@@ -35,10 +37,6 @@
               @for (issue of column.issues; track issue.issueId) {
                 <div
                   class="issue-card"
-                  [class.priority-low]="issue.priority === 'low'"
-                  [class.priority-medium]="issue.priority === 'medium'"
-                  [class.priority-high]="issue.priority === 'high'"
-                  [class.priority-urgent]="issue.priority === 'urgent'"
                   cdkDrag
                   [cdkDragDisabled]="!canManageIssues()"
                   [class.is-readonly]="!canManageIssues()"
@@ -73,6 +71,17 @@
                 <div class="empty-column">No issues</div>
               }
             </div>
+            @if (canManageIssues()) {
+              <button
+                type="button"
+                class="add-issue-button"
+                [attr.aria-label]="'Create issue in ' + column.title"
+                [title]="'Create issue in ' + column.title"
+                (click)="openCreateIssueDrawer(column.status)"
+              >
+                +
+              </button>
+            }
           </div>
         }
       </div>
@@ -101,3 +110,18 @@
     </output>
   }
 </div>
+
+<app-right-drawer
+  [isOpen]="isCreateIssueDrawerOpen()"
+  [showAction]="canManageIssues()"
+  headerTitle="New Issue"
+  actionLabel="Create Issue"
+  actionLoadingLabel="Creating…"
+  [isActionLoading]="createIssueForm.isSubmitting()"
+  (closed)="closeCreateIssueDrawer()"
+  (actionClicked)="createIssueForm.onSubmit()"
+>
+  <app-drawer-container>
+    <app-create-issue #createIssueForm [projectId]="projectId" (created)="onIssueCreated($event)" />
+  </app-drawer-container>
+</app-right-drawer>
