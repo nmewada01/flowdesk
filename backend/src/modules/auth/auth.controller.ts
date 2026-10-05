@@ -85,8 +85,8 @@ export class AuthController {
   }
 
   @UseGuards(JwtAuthGuard)
-  @Get('me')
-  me(@CurrentUser() user: JwtPayload) {
+  @Get('session')
+  session(@CurrentUser() user: JwtPayload) {
     return user;
   }
 

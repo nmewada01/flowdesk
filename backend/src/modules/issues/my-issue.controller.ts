@@ -10,8 +10,10 @@ import { IIssueDetail } from '@flowdesk/shared';
 export class MyIssuesController {
   constructor(private readonly issuesService: IssuesService) {}
 
-  @Get('my')
-  async findMine(@CurrentUser() user: JwtPayload): Promise<IIssueDetail[]> {
+  @Get('assigned-to-me')
+  async findAssignedToUser(
+    @CurrentUser() user: JwtPayload,
+  ): Promise<IIssueDetail[]> {
     return await this.issuesService.findAssignedToUser(user.sub);
   }
 

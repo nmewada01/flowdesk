@@ -17,7 +17,7 @@ import type { JwtPayload } from '../../common/interface/identity.interface';
 export class MyNotificationsController {
   constructor(private readonly notificationsService: NotificationsService) {}
 
-  @Get('my')
+  @Get()
   findMine(@CurrentUser() user: JwtPayload) {
     return this.notificationsService.findRecentForUser(user.sub);
   }
