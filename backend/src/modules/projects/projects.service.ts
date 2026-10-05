@@ -262,7 +262,14 @@ export class ProjectsService {
       user.userId,
       actorId,
       `You were added to ${project.name}`,
-      { projectId },
+      {
+        projectId,
+        email: {
+          action: 'added',
+          projectName: project.name,
+          entityName: project.name,
+        },
+      },
     );
 
     return {
@@ -300,10 +307,24 @@ export class ProjectsService {
       { assigneeId: null },
       { where: { projectId, assigneeId: memberUserId } },
     );
+    await this.activityLogService.recordProjectActivity(
+      projectId,
+      actorId,
+      'member_removed',
+      `removed a member from ${project.name}`,
+    );
     await this.notificationsService.notifyUser(
       memberUserId,
       actorId,
       `You were removed from ${project.name}`,
+      {
+        projectId,
+        email: {
+          action: 'removed',
+          projectName: project.name,
+          entityName: project.name,
+        },
+      },
     );
   }
 

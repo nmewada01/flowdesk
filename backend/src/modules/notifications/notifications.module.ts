@@ -6,9 +6,16 @@ import { MyNotificationsController } from './my-notifications.controller';
 import { NotificationsService } from './notifications.service';
 import { EmailNotificationService } from './email-notification.service';
 import { EmailOutboxService } from './email-outbox.service';
+import { UserModel } from '../users/models/user.model';
 
 @Module({
-  imports: [SequelizeModule.forFeature([NotificationModel, EmailOutboxModel])],
+  imports: [
+    SequelizeModule.forFeature([
+      NotificationModel,
+      EmailOutboxModel,
+      UserModel,
+    ]),
+  ],
   controllers: [MyNotificationsController],
   providers: [
     NotificationsService,

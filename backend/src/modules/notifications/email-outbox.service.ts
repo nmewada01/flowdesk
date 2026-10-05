@@ -7,15 +7,13 @@ import {
 import { InjectConnection, InjectModel } from '@nestjs/sequelize';
 import { Sequelize } from 'sequelize-typescript';
 import { EmailOutboxModel } from './models/email-outbox.model';
-import {
-  CommentEmailPayload,
-  EmailNotificationService,
-} from './email-notification.service';
+import { EmailPayload } from './email-notification.types';
+import { EmailNotificationService } from './email-notification.service';
 
 interface ClaimedEmail {
   email_outbox_id: number;
   recipient_email: string;
-  payload: CommentEmailPayload;
+  payload: EmailPayload;
   attempts: number;
 }
 

@@ -104,6 +104,11 @@ export class IssuesService {
         {
           projectId,
           issueId: issue.issueId,
+          email: {
+            action: 'assigned',
+            projectName: project.name,
+            entityName: issueKey,
+          },
         },
       );
     }
@@ -176,6 +181,7 @@ export class IssuesService {
 
     await this.recordIssueChangeSideEffects(
       project.projectId,
+      project.name,
       issue,
       actorId,
       previousStatus,
@@ -188,6 +194,7 @@ export class IssuesService {
   // description shouldn't produce a status-change entry on the timeline.
   private async recordIssueChangeSideEffects(
     projectId: number,
+    projectName: string,
     issue: IssueModel,
     actorId: number,
     previousStatus: IssueStatus,
@@ -215,6 +222,12 @@ export class IssuesService {
           {
             projectId,
             issueId: issue.issueId,
+            email: {
+              action: 'updated',
+              projectName,
+              entityName: issue.issueKey,
+              detail: `The issue moved to QA.`,
+            },
           },
         );
       }
@@ -234,6 +247,11 @@ export class IssuesService {
         {
           projectId,
           issueId: issue.issueId,
+          email: {
+            action: 'assigned',
+            projectName,
+            entityName: issue.issueKey,
+          },
         },
       );
     }

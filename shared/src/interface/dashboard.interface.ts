@@ -43,6 +43,7 @@ export type ActivityType =
   | "issue_status_changed"
   | "comment_added"
   | "member_added"
+  | "member_removed"
   | "issue_moved_qa"
   | "issue_completed"
   | "project_created";

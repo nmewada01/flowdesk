@@ -1,7 +1,8 @@
 import {
-  CommentEmailPayload,
+  renderActivityEmail,
   renderCommentEmail,
 } from './email-notification.service';
+import { CommentEmailPayload } from './email-notification.types';
 
 const emailPayload: CommentEmailPayload = {
   recipientName: 'John',
@@ -63,5 +64,47 @@ describe('renderCommentEmail', () => {
     });
 
     expect(email.subject).toBe('Sarah commented on issue "Login API issue"');
+  });
+
+  it('replaces resolved mention handles with display names', () => {
+    const email = renderCommentEmail({
+      ...emailPayload,
+      commentContent: 'Please review this, @john_doe.',
+      mentionNames: { john_doe: 'John Doe' },
+    });
+
+    expect(email.text).toContain('Please review this, John Doe.');
+    expect(email.html).toContain('Please review this, John Doe.');
+    expect(email.text).not.toContain('@john_doe');
+  });
+
+  it.each([
+    ['added', 'Sarah added you to Atlas'],
+    ['removed', 'Sarah removed you from Atlas'],
+    ['assigned', 'Sarah assigned you FD-123'],
+    ['mentioned', 'Sarah mentioned you in FD-123'],
+    ['updated', 'FD-123 was updated'],
+  ] as const)('renders the %s activity template', (action, subject) => {
+    const email = renderActivityEmail({
+      kind: 'activity',
+      action,
+      recipientName: 'John',
+      actorName: 'Sarah',
+      entityName:
+        action === 'added' || action === 'removed' ? 'Atlas' : 'FD-123',
+      projectName: 'Atlas',
+      projectId: 7,
+      issueId:
+        action === 'assigned' || action === 'mentioned' || action === 'updated'
+          ? 123
+          : undefined,
+      detail: '<updated> details',
+      timestamp: '2026-10-01T10:00:00.000Z',
+    });
+
+    expect(email.subject).toBe(subject);
+    expect(email.text).toContain('Hi John');
+    expect(email.html).toContain('&lt;updated&gt; details');
+    expect(email.html).not.toContain('<updated>');
   });
 });

@@ -1,7 +1,8 @@
 import { ForbiddenException, Injectable } from '@nestjs/common';
-import { InjectModel } from '@nestjs/sequelize';
+import { InjectConnection, InjectModel } from '@nestjs/sequelize';
 import { INotificationItem } from '@flowdesk/shared';
 import { Transaction } from 'sequelize';
+import { Sequelize } from 'sequelize-typescript';
 import {
   CommentRecipient,
   CommentNotificationType,
@@ -9,7 +10,11 @@ import {
 import { CommentModel } from '../comment.model';
 import { IssueModel } from '../issues/model/issue.model';
 import { UserModel } from '../users/models/user.model';
-import { CommentEmailPayload } from './email-notification.service';
+import {
+  ActivityEmailAction,
+  ActivityEmailPayload,
+  CommentEmailPayload,
+} from './email-notification.types';
 import { EmailOutboxModel } from './models/email-outbox.model';
 import { NotificationModel } from './models/notification.model';
 
@@ -18,6 +23,9 @@ const RECENT_NOTIFICATIONS_LIMIT = 20;
 @Injectable()
 export class NotificationsService {
   constructor(
+    @InjectConnection() private readonly sequelize: Sequelize,
+    @InjectModel(UserModel)
+    private readonly userModel: typeof UserModel,
     @InjectModel(NotificationModel)
     private readonly notificationModel: typeof NotificationModel,
     @InjectModel(EmailOutboxModel)
@@ -32,18 +40,67 @@ export class NotificationsService {
     recipientId: number,
     actorId: number | null,
     message: string,
-    context?: { projectId?: number; issueId?: number },
+    context?: {
+      projectId?: number;
+      issueId?: number;
+      email?: {
+        action: ActivityEmailAction;
+        projectName: string;
+        entityName: string;
+        detail?: string | null;
+      };
+    },
   ): Promise<void> {
     if (recipientId === actorId) return;
-    await this.notificationModel.create({
-      recipientId,
-      actorId: actorId ?? null,
-      type: 'activity',
-      message,
-      projectId: context?.projectId ?? null,
-      issueId: context?.issueId ?? null,
-      commentId: null,
-    } as NotificationModel);
+    await this.sequelize.transaction(async (transaction) => {
+      const notification = await this.notificationModel.create(
+        {
+          recipientId,
+          actorId: actorId ?? null,
+          type: 'activity',
+          message,
+          projectId: context?.projectId ?? null,
+          issueId: context?.issueId ?? null,
+          commentId: null,
+        } as NotificationModel,
+        { transaction },
+      );
+
+      if (!context?.email || !context.projectId) return;
+      const [recipient, actor] = await Promise.all([
+        this.userModel.findByPk(recipientId, {
+          attributes: ['userId', 'name', 'email'],
+          transaction,
+        }),
+        actorId
+          ? this.userModel.findByPk(actorId, {
+              attributes: ['userId', 'name'],
+              transaction,
+            })
+          : Promise.resolve(null),
+      ]);
+      if (!recipient?.email) return;
+
+      const payload: ActivityEmailPayload = {
+        kind: 'activity',
+        ...context.email,
+        recipientName: recipient.name || 'there',
+        actorName: actor?.name || 'A FlowDesk user',
+        projectId: context.projectId,
+        issueId: context.issueId,
+        timestamp: new Date().toISOString(),
+      };
+      await this.emailOutboxModel.create(
+        {
+          notificationId: notification.notificationId,
+          recipientEmail: recipient.email,
+          payload: payload as unknown as Record<string, unknown>,
+          attempts: 0,
+          availableAt: new Date(),
+        } as EmailOutboxModel,
+        { transaction },
+      );
+    });
   }
 
   async createCommentNotifications(
@@ -91,6 +148,12 @@ export class NotificationsService {
         commentContent: event.comment.body,
         parentCommentContent: event.parentComment?.body ?? null,
         mentionedUsers: event.mentionedUsers.map((user) => user.name),
+        mentionNames: Object.fromEntries(
+          event.mentionedUsers.map((user) => [
+            user.username.toLowerCase(),
+            user.name,
+          ]),
+        ),
         notificationType: recipient.type,
         isIssueReporter,
         timestamp: event.comment.createdAt.toISOString(),

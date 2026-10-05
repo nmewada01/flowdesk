@@ -11,7 +11,7 @@ CREATE TABLE flowdesk.activity_log (
   CONSTRAINT activity_log_type_check CHECK (activity_type IN (
     'issue_created', 'issue_assigned', 'issue_status_changed',
     'comment_added', 'member_added', 'issue_moved_qa',
-    'issue_completed', 'project_created'
+    'issue_completed', 'project_created','member_removed'
   ))
 );
 

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title><%= subject %></title>
+  </head>
+  <body style="margin:0;padding:0;background:#f1f5f4;color:#182321;font-family:Arial,Helvetica,sans-serif;line-height:1.55">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f1f5f4;padding:32px 12px">
+      <tr>
+        <td align="center">
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px;background:#ffffff;border:1px solid #dce5e2;border-radius:8px;overflow:hidden">
+            <tr>
+              <td style="padding:22px 28px;background:#123c38;color:#ffffff;font-size:18px;font-weight:700">
+                <%= applicationName %>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:30px 28px 12px">
+                <p style="margin:0 0 18px;color:#52635f;font-size:14px">Hi <%= recipientName %>,</p>
+                <h1 style="margin:0 0 16px;color:#182321;font-size:22px;line-height:1.3;font-weight:700"><%= message %></h1>
+                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:20px 0;background:#f5f8f7;border-left:3px solid #168477">
+                  <tr>
+                    <td style="padding:14px 16px">
+                      <div style="margin-bottom:4px;color:#64736f;font-size:12px;text-transform:uppercase"><%= contextLabel %></div>
+                      <div style="color:#20332f;font-size:15px;font-weight:700"><%= contextValue %></div>
+                    </td>
+                  </tr>
+                </table>
+                <% if (parentCommentContent) { %>
+                  <p style="margin:22px 0 8px;color:#64736f;font-size:13px">In reply to:</p>
+                  <blockquote style="margin:0 0 18px;padding:10px 14px;border-left:2px solid #c5d2ce;color:#53625e;white-space:pre-wrap"><%= parentCommentContent %></blockquote>
+                <% } %>
+                <% if (quote) { %>
+                  <blockquote style="margin:18px 0;padding:16px 18px;background:#f8faf9;border:1px solid #e4ebe8;border-radius:4px;color:#263833;white-space:pre-wrap"><%= quote %></blockquote>
+                <% } %>
+                <% if (mentionedUsers.length) { %>
+                  <p style="margin:12px 0;color:#52635f;font-size:13px">Also mentioned: <%= mentionedUsers.join(', ') %></p>
+                <% } %>
+                <% if (detail) { %>
+                  <p style="margin:18px 0;color:#52635f"><%= detail %></p>
+                <% } %>
+                <p style="margin:22px 0;color:#7b8985;font-size:12px"><%= timestamp %></p>
+                <p style="margin:0 0 26px">
+                  <a href="<%= actionUrl %>" style="display:inline-block;padding:11px 18px;background:#08796d;border-radius:4px;color:#ffffff;font-size:14px;font-weight:700;text-decoration:none"><%= actionLabel %></a>
+                </p>
+                <p style="margin:0;color:#52635f;font-size:13px">Thanks,<br><%= applicationName %></p>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:16px 28px;border-top:1px solid #e7eeeb;color:#82908c;font-size:11px">
+                You received this email because of activity in <%= applicationName %>.
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

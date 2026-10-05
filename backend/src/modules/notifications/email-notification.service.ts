@@ -1,145 +1,98 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { inspect } from 'node:util';
+import * as ejs from 'ejs';
 import * as nodemailer from 'nodemailer';
-import { CommentNotificationType } from '../comments/comment-recipient-resolver';
+import {
+  ActivityEmailPayload,
+  CommentEmailPayload,
+  EmailPayload,
+  RenderedEmail,
+} from './email-notification.types';
+import {
+  EmailTemplateContent,
+  resolveEmailTemplate,
+} from './email-template.registry';
 
-export interface CommentEmailPayload {
-  recipientName: string;
-  actorName: string;
-  actorAvatar: string | null;
-  issueId: number;
-  projectId: number;
-  issueKey: string;
-  issueTitle: string;
-  commentId: number;
-  commentContent: string;
-  parentCommentContent: string | null;
-  mentionedUsers: string[];
-  notificationType: CommentNotificationType;
-  isIssueReporter?: boolean;
-  timestamp: string;
-}
+const EMAIL_TEMPLATE_PATH = join(
+  __dirname,
+  'templates',
+  'notification-email.ejs',
+);
+const EMAIL_TEMPLATE = readFileSync(EMAIL_TEMPLATE_PATH, 'utf8');
 
-export interface RenderedEmail {
-  subject: string;
-  text: string;
-  html: string;
-}
-
-function escapeHtml(value: string): string {
-  return value.replace(/[&<>"']/g, (character) => {
-    const entities: Record<string, string> = {
-      '&': '&amp;',
-      '<': '&lt;',
-      '>': '&gt;',
-      '"': '&quot;',
-      "'": '&#39;',
-    };
-    return entities[character];
-  });
-}
-
-export function renderCommentEmail(
-  payload: CommentEmailPayload,
+function renderEmail(
+  payload: EmailPayload,
+  content: EmailTemplateContent,
+  actionUrl: string,
+  actionLabel: string,
 ): RenderedEmail {
   const applicationName = process.env.APPLICATION_NAME ?? 'FlowDesk';
-  const issueUrl = `${(process.env.APP_BASE_URL ?? 'http://localhost:4200').replace(/\/$/, '')}/projects/${payload.projectId}/issues/${payload.issueId}#comment-${payload.commentId}`;
-  const issueLabel = `${payload.issueKey}: ${payload.issueTitle}`;
-  let action: string;
-  let subject: string;
-  switch (payload.notificationType) {
-    case 'comment_replied':
-      action = 'replied to your comment on';
-      subject = `${payload.actorName} replied to your comment on "${payload.issueTitle}"`;
-      break;
-    case 'user_mentioned':
-      action = 'mentioned you in a comment on';
-      subject = `${payload.actorName} mentioned you in "${payload.issueTitle}"`;
-      break;
-    case 'comment_created':
-      if (payload.isIssueReporter) {
-        action = 'commented on your issue';
-        subject = `${payload.actorName} commented on your issue "${payload.issueTitle}"`;
-      } else {
-        action = 'commented on an issue';
-        subject = `${payload.actorName} commented on issue "${payload.issueTitle}"`;
-      }
-      break;
-  }
+  const view = {
+    recipientName: payload.recipientName,
+    ...content,
+    detail: content.detail ?? '',
+    quote: content.quote ?? '',
+    parentCommentContent: content.parentCommentContent ?? '',
+    mentionedUsers: content.mentionedUsers ?? [],
+    timestamp: new Date(payload.timestamp).toLocaleString(),
+    actionUrl,
+    actionLabel,
+    applicationName,
+  };
   const text = [
-    `Hi ${payload.recipientName},`,
+    `Hi ${view.recipientName},`,
     '',
-    `${payload.actorName} ${action}:`,
-    '',
-    issueLabel,
-    '',
-    `"${payload.commentContent}"`,
-    '',
-    new Date(payload.timestamp).toLocaleString(),
-    '',
-    payload.mentionedUsers.length
-      ? `Also mentioned: ${payload.mentionedUsers.join(', ')}`
+    view.message,
+    `${view.contextLabel}: ${view.contextValue}`,
+    view.parentCommentContent
+      ? `In reply to: "${view.parentCommentContent}"`
       : '',
-    '',
-    payload.parentCommentContent
-      ? `In reply to: "${payload.parentCommentContent}"\n\n`
+    view.quote ? `"${view.quote}"` : '',
+    view.mentionedUsers.length
+      ? `Also mentioned: ${view.mentionedUsers.join(', ')}`
       : '',
-    `View conversation: ${issueUrl}`,
+    view.detail,
+    view.timestamp,
+    `${actionLabel}: ${actionUrl}`,
     '',
     applicationName,
   ]
     .filter(Boolean)
     .join('\n');
-  const safe = {
-    recipientName: escapeHtml(payload.recipientName),
-    actorName: escapeHtml(payload.actorName),
-    action: escapeHtml(action),
-    issueLabel: escapeHtml(issueLabel),
-    commentContent: escapeHtml(payload.commentContent),
-    parentCommentContent: payload.parentCommentContent
-      ? escapeHtml(payload.parentCommentContent)
-      : null,
-    applicationName: escapeHtml(applicationName),
-    issueUrl: escapeHtml(issueUrl),
-    mentionedUsers: payload.mentionedUsers.map(escapeHtml).join(', '),
-  };
-  const timestamp = escapeHtml(new Date(payload.timestamp).toLocaleString());
-  const parentHtml = safe.parentCommentContent
-    ? '<p style="color:#5f6368">In reply to: “' +
-      safe.parentCommentContent +
-      '”</p>'
-    : '';
-  const mentionsHtml = safe.mentionedUsers
-    ? '<p>Also mentioned: ' + safe.mentionedUsers + '</p>'
-    : '';
-  const html = [
-    '<!doctype html><html><body style="font-family:Arial,sans-serif;color:#202124;line-height:1.5">',
-    '<p>Hi ',
-    safe.recipientName,
-    ',</p><p><strong>',
-    safe.actorName,
-    '</strong> ',
-    safe.action,
-    ':</p><p><a href="',
-    safe.issueUrl,
-    '">',
-    safe.issueLabel,
-    '</a></p>',
-    parentHtml,
-    '<blockquote style="margin:16px 0;padding:8px 16px;border-left:3px solid #1b7f79;white-space:pre-wrap">',
-    safe.commentContent,
-    '</blockquote>',
-    mentionsHtml,
-    '<p style="color:#5f6368;font-size:12px">',
-    timestamp,
-    '</p><p><a href="',
-    safe.issueUrl,
-    '" style="display:inline-block;padding:10px 16px;background:#176b66;color:#fff;text-decoration:none;border-radius:4px">View conversation</a></p><p>',
-    safe.applicationName,
-    '</p></body></html>',
-  ].join('');
 
-  return { subject, text, html };
+  return {
+    subject: content.subject,
+    text,
+    html: ejs.render(EMAIL_TEMPLATE, view),
+  };
+}
+
+export function renderCommentEmail(
+  payload: CommentEmailPayload,
+): RenderedEmail {
+  const baseUrl = (process.env.APP_BASE_URL ?? 'http://localhost:4200').replace(
+    /\/$/,
+    '',
+  );
+  const issueUrl = `${baseUrl}/projects/${payload.projectId}/issues/${payload.issueId}#comment-${payload.commentId}`;
+  const content = resolveEmailTemplate(payload);
+  return renderEmail(payload, content, issueUrl, 'View conversation');
+}
+
+export function renderActivityEmail(
+  payload: ActivityEmailPayload,
+): RenderedEmail {
+  const baseUrl = (process.env.APP_BASE_URL ?? 'http://localhost:4200').replace(
+    /\/$/,
+    '',
+  );
+  const entityUrl = payload.issueId
+    ? `${baseUrl}/projects/${payload.projectId}/issues/${payload.issueId}`
+    : `${baseUrl}/projects/${payload.projectId}`;
+  const content = resolveEmailTemplate(payload);
+  return renderEmail(payload, content, entityUrl, 'View details');
 }
 
 @Injectable()
@@ -152,7 +105,7 @@ export class EmailNotificationService {
 
   async send(
     to: string,
-    payload: CommentEmailPayload,
+    payload: EmailPayload,
     messageId: string,
   ): Promise<void> {
     if (!this.isConfigured()) {
@@ -172,7 +125,10 @@ export class EmailNotificationService {
           }
         : {}),
     });
-    const email = renderCommentEmail(payload);
+    const email =
+      'kind' in payload
+        ? renderActivityEmail(payload)
+        : renderCommentEmail(payload);
     await transporter.sendMail({
       from: process.env.EMAIL_FROM,
       to,
