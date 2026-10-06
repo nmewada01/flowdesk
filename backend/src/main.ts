@@ -18,6 +18,7 @@ async function bootstrap() {
     .map((origin) => origin.trim())
     .filter(Boolean);
   app.enableCors({ origin: allowedOrigins, credentials: true });
+  console.log('process.env.PORT ?? 3000: ', process.env.PORT ?? 3000);
   await app.listen(process.env.PORT ?? 3000);
 }
 bootstrap().catch((error) => {

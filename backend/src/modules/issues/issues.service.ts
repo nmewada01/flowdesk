@@ -20,6 +20,7 @@ import { UserModel } from '../users/models/user.model';
 import { CreateIssueDto } from './dto/create-issue.dto';
 import { UpdateIssueDto } from './dto/update-issue.dto';
 import { IssueModel } from './model/issue.model';
+import { BoardRealtimeEvents } from '../board-realtime/board-realtime-events.service';
 
 const OPEN_ISSUE_STATUSES: IssueStatus[] = ['todo', 'in-progress', 'qa'];
 
@@ -35,6 +36,7 @@ export class IssuesService {
     private readonly projectMemberModel: typeof ProjectMember,
     private readonly activityLogService: ActivityLogService,
     private readonly notificationsService: NotificationsService,
+    private readonly boardRealtimeEvents: BoardRealtimeEvents,
   ) {}
 
   private async bumpProjectIssueCounter(projectId: number): Promise<number> {
@@ -178,6 +180,15 @@ export class IssuesService {
     if (dto.dueDate !== undefined)
       issue.dueDate = dto.dueDate ? new Date(dto.dueDate) : null;
     await issue.save();
+
+    if (issue.status !== previousStatus) {
+      this.boardRealtimeEvents.publishStatusChanged({
+        projectId,
+        issueId: issue.issueId,
+        status: issue.status,
+        updatedBy: actorId,
+      });
+    }
 
     await this.recordIssueChangeSideEffects(
       project.projectId,

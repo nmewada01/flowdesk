@@ -21,7 +21,6 @@ import { APP_GUARD } from '@nestjs/core';
       models: modelsList,
       synchronize: false,
       autoLoadModels: true,
-      logging: console.log,
     }),
     UsersModule,
     RolesModule,

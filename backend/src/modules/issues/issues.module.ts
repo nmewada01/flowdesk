@@ -11,6 +11,7 @@ import { MyIssuesController } from './my-issue.controller';
 import { ActivityModule } from '../activity/activity.module';
 import { NotificationsModule } from '../notifications/notifications.module';
 import { ProjectMember } from '../projects/models/project-member.model';
+import { BoardRealtimeModule } from '../board-realtime/board-realtime.module';
 
 @Module({
   imports: [
@@ -20,6 +21,7 @@ import { ProjectMember } from '../projects/models/project-member.model';
     RolesModule,
     ActivityModule,
     NotificationsModule,
+    BoardRealtimeModule,
   ],
   controllers: [IssuesController, MyIssuesController],
   providers: [IssuesService],

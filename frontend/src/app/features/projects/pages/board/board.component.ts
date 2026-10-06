@@ -1,6 +1,16 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, inject, OnInit, signal, viewChild } from '@angular/core';
-import { ActivatedRoute, RouterModule } from '@angular/router';
+import {
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  OnDestroy,
+  OnInit,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, ParamMap, RouterModule } from '@angular/router';
 import {
   CdkDragDrop,
   DragDropModule,
@@ -18,6 +28,7 @@ import { IssueViewToggleComponent } from '../../components/issue-view-toggle/iss
 import { CreateIssueComponent } from '../../../issues/pages/create-issue/create-issue.component';
 import { DrawerContainerComponent } from '../../../../shared/atoms/drawer-container/drawer-container.component';
 import { RightDrawerComponent } from '../../../../shared/atoms/right-drawer/right-drawer.component';
+import { BoardSocketService } from '../../services/board-socket.service';
 
 interface BoardColumn {
   status: IssueStatus;
@@ -51,7 +62,7 @@ const COLUMN_DEFINITIONS: { status: IssueStatus; title: string }[] = [
   templateUrl: './board.component.html',
   styleUrl: './board.component.scss',
 })
-export class BoardComponent implements OnInit {
+export class BoardComponent implements OnInit, OnDestroy {
   private readonly createIssueForm = viewChild.required(CreateIssueComponent);
 
   canManageIssues = computed(() => this.authService.hasPermission('issues:manage'));
@@ -69,22 +80,67 @@ export class BoardComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly issuesApi = inject(IssuesApiService);
   private readonly authService = inject(AuthService);
+  private readonly boardSocket = inject(BoardSocketService);
+  private readonly destroyRef = inject(DestroyRef);
 
   ngOnInit(): void {
-    void this.loadProjectIssues();
+    this.boardSocket.statusChanged$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((event) => this.handleRemoteStatusChange(event));
+    this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
+      this.onProjectRouteChanged(params);
+    });
   }
 
-  private async loadProjectIssues(): Promise<void> {
-    this.projectId = Number(this.route.snapshot.paramMap.get('projectId'));
+  ngOnDestroy(): void {
+    if (this.projectId) this.boardSocket.leaveProject(this.projectId);
+  }
+
+  private onProjectRouteChanged(params: ParamMap): void {
+    const nextProjectId = Number(params.get('projectId'));
+    if (!Number.isSafeInteger(nextProjectId) || nextProjectId < 1) return;
+
+    if (this.projectId && this.projectId !== nextProjectId) {
+      this.boardSocket.leaveProject(this.projectId);
+    }
+    this.projectId = nextProjectId;
+    this.isLoading.set(true);
+    this.errorMessage.set(null);
+    this.boardSocket.joinProject(nextProjectId);
+    void this.loadProjectIssues(nextProjectId);
+  }
+
+  private async loadProjectIssues(projectId: number): Promise<void> {
     try {
-      const issues = await this.issuesApi.findAllForProject(this.projectId);
+      const issues = await this.issuesApi.findAllForProject(projectId);
+      if (projectId !== this.projectId) return;
       this.issues.set(issues);
       this.columns.set(this.groupIssuesByStatus(issues));
     } catch {
+      if (projectId !== this.projectId) return;
       this.errorMessage.set('Could not load the board — you may not have access to this project.');
     } finally {
-      this.isLoading.set(false);
+      if (projectId === this.projectId) this.isLoading.set(false);
     }
+  }
+
+  private handleRemoteStatusChange(event: {
+    issueId: number;
+    status: IssueStatus;
+    updatedBy: number;
+  }): void {
+    if (event.updatedBy === this.authService.currentUser()?.userId) return;
+    if (!COLUMN_DEFINITIONS.some((column) => column.status === event.status)) return;
+
+    let foundIssue = false;
+    this.issues.update((issues) =>
+      issues.map((issue) => {
+        if (issue.issueId !== event.issueId) return issue;
+        foundIssue = true;
+        return { ...issue, status: event.status };
+      }),
+    );
+    if (foundIssue) this.columns.set(this.groupIssuesByStatus(this.issues()));
   }
 
   async onIssueDropped(event: CdkDragDrop<IIssueDetail[]>): Promise<void> {
