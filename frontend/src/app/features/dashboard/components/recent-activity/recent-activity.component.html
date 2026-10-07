@@ -4,44 +4,82 @@
     <div class="activity-filters">
       <label class="activity-search">
         <span class="visually-hidden">Search activity</span>
-        <input type="search" placeholder="Search activity" (input)="onSearch($event)" />
+        <input
+          type="search"
+          placeholder="Search activity"
+          [value]="searchText()"
+          (input)="onSearch($event)"
+        />
       </label>
       <label>
         <span class="visually-hidden">Filter activity type</span>
-        <select aria-label="Filter activity type" (change)="onTypeChange($event)">
+        <select
+          aria-label="Filter activity type"
+          [value]="typeFilter()"
+          (change)="onTypeChange($event)"
+        >
           <option value="all">All activity</option>
           <option value="issue_created">Issue Created</option>
-          <option value="issue_updated">Issue Updated</option>
+          <option value="issue_assigned">Issue Assigned</option>
+          <option value="issue_status_changed">Status Changed</option>
+          <option value="issue_moved_qa">Moved to QA</option>
+          <option value="issue_completed">Issue Completed</option>
           <option value="comment_added">Comment Added</option>
-          <option value="status_changed">Status Changed</option>
-          <option value="assignment_changed">Assignment Changed</option>
+          <option value="member_added">Member Added</option>
+          <option value="member_removed">Member Removed</option>
+          <option value="project_created">Project Created</option>
         </select>
       </label>
     </div>
   </div>
-  <div class="activity-list">
-    @for (activity of filteredActivities(); track activity.activityId) {
-      <div class="activity-row">
-        <span class="dot"></span>
-        <div>
-          <div class="activity-text">
-            <strong>{{ activity.actorName }}</strong> {{ activity.message }}
-            <span class="project-tag">{{ activity.projectKey }}</span>
-          </div>
-          <div class="activity-time">{{ timeAgo(activity.timestamp) }}</div>
-        </div>
+  <div class="activity-scroll" aria-live="polite">
+    @if (isLoading()) {
+      <div class="activity-state" role="status">Loading activity…</div>
+    } @else if (errorMessage()) {
+      <div class="activity-state activity-error" role="alert">
+        <span>{{ errorMessage() }}</span>
+        <button type="button" (click)="retry()">Retry</button>
       </div>
-    } @empty {
-      <app-empty-state
-        icon="◷"
-        [title]="activities().length ? 'No matching activity' : 'No recent activity'"
-        [description]="
-          activities().length
-            ? 'Try changing the search or filter.'
-            : 'Project updates will appear here as work progresses.'
-        "
-        [compact]="true"
-      />
+    } @else if (activities().length === 0) {
+      <div class="activity-state">
+        <app-empty-state
+          icon="◷"
+          [title]="hasActiveFilter() ? 'No matching activity' : 'No recent activity'"
+          [description]="
+            hasActiveFilter()
+              ? 'Try changing the search or filter.'
+              : 'Project updates will appear here as work progresses.'
+          "
+          [compact]="true"
+        />
+      </div>
+    } @else {
+      <div class="activity-list">
+        @for (activity of activities(); track activity.activityId) {
+          <div class="activity-row">
+            <span class="dot"></span>
+            <div class="activity-content">
+              <div class="activity-text">
+                <strong>{{ activity.actorName }}</strong> {{ activity.message }}
+                <span class="project-tag">{{ activity.projectKey }}</span>
+              </div>
+              <div class="activity-time">{{ timeAgo(activity.timestamp) }}</div>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+  <div class="activity-footer">
+    @if (loadMoreError()) {
+      <span class="activity-footer-error" role="alert">{{ loadMoreError() }}</span>
+      <button type="button" (click)="loadMore()">Retry</button>
+    } @else if (isLoadingMore()) {
+      <span role="status">Loading more…</span>
+    } @else if (nextCursor()) {
+      <button type="button" (click)="loadMore()">Load more</button>
+    } @else {
+      <span aria-hidden="true"></span>
     }
   </div>
 </app-card>

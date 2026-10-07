@@ -1,12 +1,14 @@
 import {
   Body,
   Controller,
+  DefaultValuePipe,
   Delete,
   Get,
   Param,
   ParseIntPipe,
   Patch,
   Post,
+  Query,
   UseGuards,
 } from '@nestjs/common';
 import { ProjectsService } from './projects.service';
@@ -18,7 +20,7 @@ import { RequirePermissions } from '../auth/decorators/permissions.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import type { JwtPayload } from '../../common/interface/identity.interface';
 import { AddProjectMemberDto } from './dto/add-project-member.dto';
-import { IProjectMember } from '@flowdesk/shared';
+import { IProjectMember, IProjectMemberCandidate } from '@flowdesk/shared';
 
 @UseGuards(JwtAuthGuard)
 @Controller('projects')
@@ -80,6 +82,19 @@ export class ProjectsController {
   //   return this.projectsService.getMembers(id);
   // }
 
+  @UseGuards(PermissionsGuard)
+  @RequirePermissions('projects:manage')
+  @Get(':id/members/search')
+  async searchMemberCandidates(
+    @Param('id', ParseIntPipe) id: number,
+    @CurrentUser() user: JwtPayload,
+    @Query('q', new DefaultValuePipe('')) query: string,
+    @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
+  ): Promise<IProjectMemberCandidate[]> {
+    await this.projectsService.assertMembership(id, user.sub);
+    return this.projectsService.searchMemberCandidates(id, query, limit);
+  }
+
   @Get(':id/members')
   async listMembers(
     @Param('id', ParseIntPipe) id: number,
@@ -98,7 +113,7 @@ export class ProjectsController {
     @CurrentUser() user: JwtPayload,
   ): Promise<IProjectMember> {
     await this.projectsService.assertMembership(id, user.sub);
-    return this.projectsService.addMemberByEmail(id, dto, user.sub);
+    return this.projectsService.addMemberByUserId(id, dto, user.sub);
   }
 
   @UseGuards(PermissionsGuard)

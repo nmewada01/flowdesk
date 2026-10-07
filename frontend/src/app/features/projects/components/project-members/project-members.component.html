@@ -1,16 +1,56 @@
 @if (canManage()) {
   <form [formGroup]="form" (ngSubmit)="onAddMember()" class="add-member-form">
-    <label for="memberEmail">Add by email</label>
-    <input
-      id="memberEmail"
-      type="email"
-      formControlName="email"
-      placeholder="teammate@company.com"
-      class="fd-input"
-      [class.has-error]="form.controls.email.touched && form.controls.email.invalid"
-    />
-    @if (form.controls.email.touched && form.controls.email.invalid) {
-      <div class="validation-message">Enter a valid email address</div>
+    <label for="memberSearch">Search member</label>
+    <div class="member-search">
+      <input
+        id="memberSearch"
+        type="search"
+        formControlName="search"
+        placeholder="Search member..."
+        class="fd-input"
+        autocomplete="off"
+        (keydown)="onSearchKeydown($event)"
+        role="combobox"
+        aria-autocomplete="list"
+        aria-controls="memberSearchResults"
+        [attr.aria-expanded]="isSearchOpen()"
+        [attr.aria-activedescendant]="
+          activeCandidateIndex() >= 0 ? 'member-candidate-' + activeCandidateIndex() : null
+        "
+      />
+      @if (isSearchOpen()) {
+        <div id="memberSearchResults" class="member-search-popover" role="listbox">
+          @if (isSearchLoading()) {
+            <div class="member-search-message" role="status">Searching…</div>
+          } @else if (searchError()) {
+            <div class="member-search-message member-search-error" role="alert">
+              {{ searchError() }}
+            </div>
+          } @else if (form.controls.search.value.trim().length < 2) {
+            <div class="member-search-message">Type at least 2 characters</div>
+          } @else if (searchCandidates().length === 0) {
+            <div class="member-search-message">No users found</div>
+          } @else {
+            @for (candidate of searchCandidates(); track candidate.userId; let index = $index) {
+              <button
+                type="button"
+                class="member-search-option"
+                role="option"
+                [id]="'member-candidate-' + index"
+                [class.is-active]="activeCandidateIndex() === index"
+                [attr.aria-selected]="activeCandidateIndex() === index"
+                (click)="selectCandidate(candidate)"
+              >
+                <span class="member-search-name">{{ candidate.name }}</span>
+                <span class="member-search-email">{{ candidate.email }}</span>
+              </button>
+            }
+          }
+        </div>
+      }
+    </div>
+    @if (selectedCandidate(); as selected) {
+      <div class="selected-member">Selected: {{ selected.name }} · {{ selected.email }}</div>
     }
     @if (errorMessage()) {
       <div class="api-error">{{ errorMessage() }}</div>

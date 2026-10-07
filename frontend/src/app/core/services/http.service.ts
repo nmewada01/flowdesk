@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, Observable } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -10,6 +10,10 @@ export class HttpService {
 
   async getRequest<T>(url: string): Promise<T> {
     return firstValueFrom(this.http.get<T>(url, { withCredentials: true }));
+  }
+
+  getRequest$<T>(url: string): Observable<T> {
+    return this.http.get<T>(url, { withCredentials: true });
   }
 
   async postRequest<T>(url: string, body?: unknown): Promise<T> {

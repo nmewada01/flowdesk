@@ -6,9 +6,11 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
+import { Op } from 'sequelize';
 import {
   IProjectDetail,
   IProjectMember,
+  IProjectMemberCandidate,
   IProjectSummary,
 } from '@flowdesk/shared';
 import { ProjectModel } from './models/project.model';
@@ -231,18 +233,66 @@ export class ProjectsService {
       );
   }
 
-  async addMemberByEmail(
+  async searchMemberCandidates(
+    projectId: number,
+    query: string,
+    requestedLimit: number,
+  ): Promise<IProjectMemberCandidate[]> {
+    await this.findProjectOrFail(projectId);
+    const normalizedQuery = query.trim();
+    if (normalizedQuery.length < 2) return [];
+
+    const memberships = await this.projectMemberModel.findAll({
+      where: { projectId },
+      attributes: ['userId'],
+    });
+    const existingUserIds = memberships.map((membership) => membership.userId);
+    const escapedQuery = normalizedQuery.replace(
+      /[\\%_]/g,
+      (character) => `${String.fromCodePoint(92)}${character}`,
+    );
+    const pattern = `%${escapedQuery}%`;
+    const limit = Math.min(Math.max(requestedLimit, 1), 10);
+    const users = await this.userModel.findAll({
+      where: {
+        isActive: true,
+        [Op.and]: [
+          {
+            [Op.or]: [
+              { name: { [Op.iLike]: pattern } },
+              { email: { [Op.iLike]: pattern } },
+            ],
+          },
+          ...(existingUserIds.length
+            ? [{ userId: { [Op.notIn]: existingUserIds } }]
+            : []),
+        ],
+      },
+      attributes: ['userId', 'name', 'email'],
+      order: [
+        ['name', 'ASC'],
+        ['userId', 'ASC'],
+      ],
+      limit,
+    });
+
+    return users.map((user) => ({
+      userId: user.userId,
+      name: user.name,
+      email: user.email,
+    }));
+  }
+
+  async addMemberByUserId(
     projectId: number,
     dto: AddProjectMemberDto,
     actorId: number,
   ): Promise<IProjectMember> {
     const project = await this.findProjectOrFail(projectId);
 
-    const user = await this.userModel.findOne({
-      where: { email: dto.email.toLowerCase() },
-    });
+    const user = await this.userModel.findByPk(dto.userId);
     if (!user)
-      throw new NotFoundException('No FlowDesk user found with that email');
+      throw new NotFoundException('No FlowDesk user found with that ID');
 
     const existingMembership = await this.projectMemberModel.findOne({
       where: { projectId, userId: user.userId },

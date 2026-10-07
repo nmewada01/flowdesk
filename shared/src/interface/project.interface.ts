@@ -19,6 +19,12 @@ export interface IProjectDetail extends IProjectSummary {
 }
 
 export interface IAddProjectMemberRequest {
+  userId: number;
+}
+
+export interface IProjectMemberCandidate {
+  userId: number;
+  name: string;
   email: string;
 }
 

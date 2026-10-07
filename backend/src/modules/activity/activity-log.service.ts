@@ -1,19 +1,33 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
 import {
   ActivityType,
   IActivityItem,
+  IActivityPage,
   IIssueActivityTrendPoint,
   SettingCategory,
 } from '@flowdesk/shared';
-import { Op } from 'sequelize';
+import { col, Op, type WhereOptions, where } from 'sequelize';
 import { ProjectModel } from '../projects/models/project.model';
 import { ProjectMember } from '../projects/models/project-member.model';
 import { UserModel } from '../users/models/user.model';
 import { ActivityLogModel } from './models/acitivity-log.model';
 import { SettingsService } from '../settings/settings.service';
 
-const RECENT_ACTIVITY_LIMIT = 15;
+const MAX_ACTIVITY_LIMIT = 50;
+
+interface RecentActivityQuery {
+  cursor?: string;
+  limit: number;
+  query?: string;
+  type?: ActivityType;
+  projectId?: string;
+}
+
+interface ActivityCursor {
+  createdAt: string;
+  activityId: number;
+}
 
 @Injectable()
 export class ActivityLogService {
@@ -91,21 +105,76 @@ export class ActivityLogService {
 
   // Recent activity across every project the given user belongs to —
   // powers the dashboard's "Recent Activity" feed.
-  async findRecentActivityForUser(userId: number): Promise<IActivityItem[]> {
+  async findRecentActivityForUser(
+    userId: number,
+    query: RecentActivityQuery,
+  ): Promise<IActivityPage> {
+    const limit = Math.min(Math.max(query.limit, 1), MAX_ACTIVITY_LIMIT);
+    const cursor = query.cursor ? this.decodeCursor(query.cursor) : undefined;
+    const projectId = query.projectId ? Number(query.projectId) : undefined;
+    if (
+      query.projectId &&
+      (!Number.isSafeInteger(projectId) || projectId! < 1)
+    ) {
+      throw new BadRequestException('Invalid project ID');
+    }
+
+    const conditions: WhereOptions[] = [];
+    if (cursor) {
+      const cursorDate = new Date(cursor.createdAt);
+      conditions.push({
+        [Op.or]: [
+          { createdAt: { [Op.lt]: cursorDate } },
+          { createdAt: cursorDate, activityId: { [Op.lt]: cursor.activityId } },
+        ],
+      });
+    }
+    if (query.type) conditions.push({ activityType: query.type });
+
+    const search = query.query?.trim();
+    if (search) {
+      const escapedSearch = search.replace(
+        /[\\%_]/g,
+        (character) => `${String.fromCodePoint(92)}${character}`,
+      );
+      const pattern = `%${escapedSearch}%`;
+      conditions.push({
+        [Op.or]: [
+          { message: { [Op.iLike]: pattern } },
+          where(col('actor.name'), { [Op.iLike]: pattern }),
+        ],
+      });
+    }
+
     const rows = await this.activityLogModel.findAll({
+      where: conditions.length ? { [Op.and]: conditions } : undefined,
       include: [
-        UserModel,
+        { model: UserModel, as: 'actor', attributes: ['name'], required: true },
         {
           model: ProjectModel,
+          required: true,
           attributes: ['key'],
-          include: [{ model: UserModel, where: { userId }, attributes: [] }],
+          where: projectId ? { projectId } : undefined,
+          include: [
+            {
+              model: UserModel,
+              where: { userId },
+              attributes: [],
+              required: true,
+            },
+          ],
         },
       ],
-      order: [['createdAt', 'DESC']],
-      limit: RECENT_ACTIVITY_LIMIT,
+      order: [
+        ['createdAt', 'DESC'],
+        ['activityId', 'DESC'],
+      ],
+      limit: limit + 1,
     });
 
-    return rows.map((row) => ({
+    const hasMore = rows.length > limit;
+    const pageRows = rows.slice(0, limit);
+    const items: IActivityItem[] = pageRows.map((row) => ({
       activityId: row.activityId,
       type: row.activityType,
       actorName: row.actor.name,
@@ -113,5 +182,45 @@ export class ActivityLogService {
       projectKey: row.project.key,
       timestamp: row.createdAt.toISOString(),
     }));
+
+    const last = pageRows.at(-1);
+    return {
+      items,
+      nextCursor:
+        hasMore && last
+          ? Buffer.from(
+              JSON.stringify({
+                createdAt: last.createdAt.toISOString(),
+                activityId: last.activityId,
+              } satisfies ActivityCursor),
+            ).toString('base64url')
+          : null,
+    };
+  }
+
+  private decodeCursor(cursor: string): ActivityCursor {
+    try {
+      if (!/^[A-Za-z0-9_-]+$/.test(cursor)) {
+        throw new Error('Invalid cursor encoding');
+      }
+      const decoded: unknown = JSON.parse(
+        Buffer.from(cursor, 'base64url').toString('utf8'),
+      );
+      if (
+        typeof decoded !== 'object' ||
+        decoded === null ||
+        !('createdAt' in decoded) ||
+        !('activityId' in decoded) ||
+        typeof decoded.createdAt !== 'string' ||
+        !Number.isSafeInteger(decoded.activityId) ||
+        (decoded.activityId as number) < 1 ||
+        !Number.isFinite(Date.parse(decoded.createdAt))
+      ) {
+        throw new Error('Invalid cursor payload');
+      }
+      return decoded as ActivityCursor;
+    } catch {
+      throw new BadRequestException('Invalid activity cursor');
+    }
   }
 }

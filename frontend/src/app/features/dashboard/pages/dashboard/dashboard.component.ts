@@ -53,14 +53,6 @@ export class DashboardComponent implements OnInit {
     return id === null ? all : all.filter((issue) => issue.projectId === id);
   });
 
-  filteredActivity = computed(() => {
-    const all = this.overview()?.recentActivity ?? [];
-    const id = this.selectedProjectId();
-    if (id === null) return all;
-    const key = this.overview()?.projects.find((p) => p.projectId === id)?.key;
-    return all.filter((activity) => activity.projectKey === key);
-  });
-
   filteredStats = computed(() => {
     const overview = this.overview();
     if (!overview) return null;

@@ -4,11 +4,13 @@ import {
   ICreateProjectRequest,
   IProjectDetail,
   IProjectMember,
+  IProjectMemberCandidate,
   IProjectSummary,
   IResponse,
 } from '@flowdesk/shared';
 import { HttpService } from '../../../core/services/http.service';
 import { PROJECTS_API } from '../api-url';
+import { catchError, map, Observable, throwError } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class ProjectsApiService {
@@ -59,11 +61,23 @@ export class ProjectsApiService {
     }
   }
 
-  async addMemberByEmail(projectId: number, email: string): Promise<IProjectMember> {
+  searchMemberCandidates(projectId: number, query: string): Observable<IProjectMemberCandidate[]> {
+    const params = new URLSearchParams({ q: query, limit: '10' });
+    return this.httpService
+      .getRequest$<IResponse<IProjectMemberCandidate[]>>(
+        `${PROJECTS_API.SEARCH_MEMBERS(projectId)}?${params.toString()}`,
+      )
+      .pipe(
+        map((response) => response.data),
+        catchError((error) => throwError(() => getError(error))),
+      );
+  }
+
+  async addMemberByUserId(projectId: number, userId: number): Promise<IProjectMember> {
     try {
       const response = await this.httpService.postRequest<IResponse<IProjectMember>>(
         PROJECTS_API.MEMBERS(projectId),
-        { email },
+        { userId },
       );
       return response.data;
     } catch (error) {

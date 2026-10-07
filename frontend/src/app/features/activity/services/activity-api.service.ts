@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { getError, IActivityItem, IIssueActivityTrendPoint, IResponse } from '@flowdesk/shared';
+import { getError, IActivityPage, IIssueActivityTrendPoint, IResponse } from '@flowdesk/shared';
 import { ACTIVITY_API } from '../api-url';
 import { HttpService } from '../../../core/services/http.service';
 
@@ -7,10 +7,25 @@ import { HttpService } from '../../../core/services/http.service';
 export class ActivityApiService {
   private readonly httpService = inject(HttpService);
 
-  async findMine(): Promise<IActivityItem[]> {
+  async findMine(
+    options: {
+      cursor?: string;
+      projectId?: number | null;
+      query?: string;
+      type?: string;
+    } = {},
+  ): Promise<IActivityPage> {
     try {
-      const response = await this.httpService.getRequest<IResponse<IActivityItem[]>>(
-        ACTIVITY_API.MY,
+      const params = new URLSearchParams();
+      if (options.cursor) params.set('cursor', options.cursor);
+      if (options.projectId !== undefined && options.projectId !== null) {
+        params.set('projectId', String(options.projectId));
+      }
+      if (options.query) params.set('q', options.query);
+      if (options.type && options.type !== 'all') params.set('type', options.type);
+      const queryString = params.toString();
+      const response = await this.httpService.getRequest<IResponse<IActivityPage>>(
+        queryString ? `${ACTIVITY_API.MY}?${queryString}` : ACTIVITY_API.MY,
       );
       return response.data;
     } catch (error) {

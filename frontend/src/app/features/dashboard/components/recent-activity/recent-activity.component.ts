@@ -1,7 +1,8 @@
-import { Component, computed, input, signal } from '@angular/core';
-import { ActivityType, IActivityItem } from '@flowdesk/shared';
+import { Component, effect, inject, input, signal } from '@angular/core';
+import { IActivityItem, IActivityPage } from '@flowdesk/shared';
 import { CardComponent } from '../../../../shared/atoms/card/card.component';
 import { EmptyStateComponent } from '../../../../shared/atoms/empty-state/empty-state.component';
+import { ActivityApiService } from '../../../activity/services/activity-api.service';
 
 @Component({
   selector: 'app-recent-activity',
@@ -10,21 +11,34 @@ import { EmptyStateComponent } from '../../../../shared/atoms/empty-state/empty-
   styleUrl: './recent-activity.component.scss',
 })
 export class RecentActivityComponent {
-  activities = input.required<IActivityItem[]>();
+  projectId = input<number | null>(null);
+  activities = signal<IActivityItem[]>([]);
+  nextCursor = signal<string | null>(null);
+  isLoading = signal(true);
+  isLoadingMore = signal(false);
+  errorMessage = signal<string | null>(null);
+  loadMoreError = signal<string | null>(null);
   searchText = signal('');
   typeFilter = signal('all');
 
-  filteredActivities = computed(() => {
-    const query = this.searchText().trim().toLocaleLowerCase();
-    const type = this.typeFilter();
-    return this.activities().filter((activity) => {
-      const matchesSearch =
-        !query ||
-        activity.actorName.toLocaleLowerCase().includes(query) ||
-        activity.message.toLocaleLowerCase().includes(query);
-      return matchesSearch && this.matchesType(activity.type, type);
+  private readonly activityApi = inject(ActivityApiService);
+  private requestVersion = 0;
+
+  constructor() {
+    effect((onCleanup) => {
+      const options = this.currentOptions();
+      const version = ++this.requestVersion;
+      this.activities.set([]);
+      this.nextCursor.set(null);
+      this.errorMessage.set(null);
+      this.loadMoreError.set(null);
+      this.isLoading.set(true);
+      this.isLoadingMore.set(false);
+      const delay = options.query ? 250 : 0;
+      const timer = setTimeout(() => void this.loadFirstPage(options, version), delay);
+      onCleanup(() => clearTimeout(timer));
     });
-  });
+  }
 
   onSearch(event: Event): void {
     this.searchText.set((event.target as HTMLInputElement).value);
@@ -34,26 +48,70 @@ export class RecentActivityComponent {
     this.typeFilter.set((event.target as HTMLSelectElement).value);
   }
 
-  private matchesType(activityType: ActivityType, filter: string): boolean {
-    switch (filter) {
-      case 'issue_created':
-        return activityType === 'issue_created';
-      case 'issue_updated':
-        return [
-          'issue_status_changed',
-          'issue_moved_qa',
-          'issue_completed',
-          'issue_assigned',
-        ].includes(activityType);
-      case 'comment_added':
-        return activityType === 'comment_added';
-      case 'status_changed':
-        return ['issue_status_changed', 'issue_moved_qa', 'issue_completed'].includes(activityType);
-      case 'assignment_changed':
-        return activityType === 'issue_assigned';
-      default:
-        return true;
+  retry(): void {
+    const version = ++this.requestVersion;
+    this.activities.set([]);
+    this.nextCursor.set(null);
+    this.errorMessage.set(null);
+    this.loadMoreError.set(null);
+    this.isLoading.set(true);
+    void this.loadFirstPage(this.currentOptions(), version);
+  }
+
+  async loadMore(): Promise<void> {
+    const cursor = this.nextCursor();
+    if (!cursor || this.isLoadingMore()) return;
+    const version = this.requestVersion;
+    this.isLoadingMore.set(true);
+    this.loadMoreError.set(null);
+    try {
+      const page = await this.activityApi.findMine({ ...this.currentOptions(), cursor });
+      if (version !== this.requestVersion) return;
+      this.appendPage(page);
+    } catch {
+      if (version === this.requestVersion) {
+        this.loadMoreError.set('Could not load more activity.');
+      }
+    } finally {
+      if (version === this.requestVersion) this.isLoadingMore.set(false);
     }
+  }
+
+  hasActiveFilter(): boolean {
+    return !!this.searchText().trim() || this.typeFilter() !== 'all';
+  }
+
+  private currentOptions(): {
+    projectId: number | null;
+    query: string;
+    type: string;
+  } {
+    return {
+      projectId: this.projectId(),
+      query: this.searchText().trim(),
+      type: this.typeFilter(),
+    };
+  }
+
+  private async loadFirstPage(
+    options: ReturnType<RecentActivityComponent['currentOptions']>,
+    version: number,
+  ): Promise<void> {
+    try {
+      const page = await this.activityApi.findMine(options);
+      if (version !== this.requestVersion) return;
+      this.appendPage(page);
+    } catch {
+      if (version === this.requestVersion) {
+        this.errorMessage.set('Could not load recent activity.');
+      }
+    } finally {
+      if (version === this.requestVersion) this.isLoading.set(false);
+    }
+  }
+  private appendPage(page: IActivityPage): void {
+    this.activities.update((items) => [...items, ...page.items]);
+    this.nextCursor.set(page.nextCursor);
   }
 
   timeAgo(iso: string): string {

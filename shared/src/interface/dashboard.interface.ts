@@ -57,6 +57,11 @@ export interface IActivityItem {
   timestamp: string;
 }
 
+export interface IActivityPage {
+  items: IActivityItem[];
+  nextCursor: string | null;
+}
+
 export interface IIssueActivityTrendPoint {
   date: string;
   projectId: number;
@@ -80,7 +85,6 @@ export interface IDashboardOverview {
   stats: IDashboardStats;
   projects: IProjectSummary[];
   myWork: IIssueSummary[];
-  recentActivity: IActivityItem[];
   activityTrend: IIssueActivityTrendPoint[];
   notifications: INotificationItem[];
 }

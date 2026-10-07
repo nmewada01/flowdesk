@@ -13,7 +13,7 @@
       <div class="dashboard-main">
         <app-my-projects [projects]="filteredProjects()" [canCreate]="canCreateProject()" />
         <app-my-work [issues]="filteredMyWork()" />
-        <app-recent-activity [activities]="filteredActivity()" />
+        <app-recent-activity [projectId]="selectedProjectId()" />
       </div>
       <div class="dashboard-side">
         <app-notifications-panel

@@ -13,15 +13,13 @@ export class DashboardService {
   private readonly notificationsApi = inject(NotificationsApiService);
 
   async getOverview(): Promise<IDashboardOverview> {
-    const [projects, myIssues, issueStats, recentActivity, activityTrend, notifications] =
-      await Promise.all([
-        this.projectsApi.findAll(),
-        this.issuesApi.findMine(),
-        this.issuesApi.findMyIssueStats(),
-        this.activityApi.findMine(),
-        this.activityApi.findMyIssueTrend(),
-        this.notificationsApi.findMine(),
-      ]);
+    const [projects, myIssues, issueStats, activityTrend, notifications] = await Promise.all([
+      this.projectsApi.findAll(),
+      this.issuesApi.findMine(),
+      this.issuesApi.findMyIssueStats(),
+      this.activityApi.findMyIssueTrend(),
+      this.notificationsApi.findMine(),
+    ]);
 
     return {
       stats: { totalProjects: projects.length, ...issueStats },
@@ -37,7 +35,6 @@ export class DashboardService {
         dueDate: issue.dueDate ?? undefined,
         isOverdue: issue.isOverdue,
       })),
-      recentActivity,
       activityTrend,
       notifications,
     };
