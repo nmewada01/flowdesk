@@ -66,6 +66,7 @@ export class ProjectsService {
       creatorId,
       'project_created',
       `created the project ${project.name}`,
+      'project',
     );
     this.logger.log(
       `ProjectsService::create::Completed :: ${project.projectId}`,
@@ -257,6 +258,7 @@ export class ProjectsService {
       actorId,
       'member_added',
       `added ${user.name} to the project`,
+      'project',
     );
     await this.notificationsService.notifyUser(
       user.userId,
@@ -312,6 +314,7 @@ export class ProjectsService {
       actorId,
       'member_removed',
       `removed a member from ${project.name}`,
+      'project',
     );
     await this.notificationsService.notifyUser(
       memberUserId,

@@ -77,3 +77,25 @@
   min-height: calc(100vh - var(--control-height-xl));
   min-height: calc(100svh - var(--control-height-xl));
 }
+.admin-link {
+  display: block;
+  padding: 6px 0;
+  font-size: 13px;
+  color: var(--fd-text);
+  text-decoration: none;
+}
+.admin-link:hover {
+  color: var(--fd-primary);
+}
+.theme-toggle-btn {
+  width: 36px;
+  height: 36px;
+  background: none;
+  border: 1px solid var(--fd-border);
+  border-radius: 6px;
+  font-size: 16px;
+  cursor: pointer;
+}
+.theme-toggle-btn:hover {
+  background: var(--fd-bg);
+}

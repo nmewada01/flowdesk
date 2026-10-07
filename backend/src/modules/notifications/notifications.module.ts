@@ -7,6 +7,7 @@ import { NotificationsService } from './notifications.service';
 import { EmailNotificationService } from './email-notification.service';
 import { EmailOutboxService } from './email-outbox.service';
 import { UserModel } from '../users/models/user.model';
+import { SettingsModule } from '../settings/settings.module';
 
 @Module({
   imports: [
@@ -15,12 +16,14 @@ import { UserModel } from '../users/models/user.model';
       EmailOutboxModel,
       UserModel,
     ]),
+    SettingsModule,
   ],
   controllers: [MyNotificationsController],
   providers: [
     NotificationsService,
     EmailNotificationService,
     EmailOutboxService,
+    NotificationsService,
   ],
   exports: [NotificationsService],
 })

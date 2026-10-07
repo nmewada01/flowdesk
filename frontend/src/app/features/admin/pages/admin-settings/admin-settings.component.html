@@ -1,0 +1,61 @@
+<div class="admin-page">
+  <aside class="admin-nav">
+    <h3>Settings</h3>
+    @for (category of categories; track category) {
+      <button
+        type="button"
+        class="admin-nav-link"
+        [class.active]="selectedCategory() === category"
+        (click)="selectCategory(category)"
+      >
+        {{ categoryLabels[category] }}
+      </button>
+    }
+  </aside>
+
+  <section class="admin-panel">
+    @if (!isLoading()) {
+      @if (selectedSetting(); as setting) {
+        <h2>{{ categoryLabels[setting.category] }}</h2>
+        <p class="admin-desc">
+          Control what FlowDesk does automatically for
+          {{ categoryLabels[setting.category].toLowerCase() }}.
+        </p>
+
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-label">Activity Logging</div>
+            <div class="toggle-sub">Record entries in the Recent Activity feed</div>
+          </div>
+          <label class="switch">
+            <input
+              type="checkbox"
+              [checked]="setting.activityEnabled"
+              [disabled]="isSaving()"
+              (change)="onToggle('activityEnabled', $any($event.target).checked)"
+            />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-label">Email Notifications</div>
+            <div class="toggle-sub">Send emails for this category's events</div>
+          </div>
+          <label class="switch">
+            <input
+              type="checkbox"
+              [checked]="setting.emailEnabled"
+              [disabled]="isSaving()"
+              (change)="onToggle('emailEnabled', $any($event.target).checked)"
+            />
+            <span class="slider"></span>
+          </label>
+        </div>
+      }
+    } @else {
+      <p>Loading settings…</p>
+    }
+  </section>
+</div>

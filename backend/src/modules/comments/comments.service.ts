@@ -134,6 +134,7 @@ export class CommentsService {
         authorId,
         'comment_added',
         `commented on ${issue.issueKey}`,
+        'comment',
       );
     } catch (error) {
       this.logger.error('Could not record comment activity', error);

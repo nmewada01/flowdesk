@@ -95,6 +95,7 @@ export class IssuesService {
       reporterId,
       'issue_created',
       `created issue ${issueKey}`,
+      'issue',
     );
 
     console.log('issue: ', issue);
@@ -223,6 +224,7 @@ export class IssuesService {
         actorId,
         activityType,
         `moved ${issue.issueKey} to ${issue.status}`,
+        'assignment',
       );
 
       if (issue.status === 'qa' && issue.assigneeId) {
@@ -250,6 +252,7 @@ export class IssuesService {
         actorId,
         'issue_assigned',
         `assigned ${issue.issueKey}`,
+        'issue',
       );
       await this.notificationsService.notifyUser(
         issue.assigneeId,

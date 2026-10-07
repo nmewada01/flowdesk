@@ -17,6 +17,7 @@ import {
 } from './email-notification.types';
 import { EmailOutboxModel } from './models/email-outbox.model';
 import { NotificationModel } from './models/notification.model';
+import { SettingsService } from '../settings/settings.service';
 
 const RECENT_NOTIFICATIONS_LIMIT = 20;
 
@@ -30,6 +31,7 @@ export class NotificationsService {
     private readonly notificationModel: typeof NotificationModel,
     @InjectModel(EmailOutboxModel)
     private readonly emailOutboxModel: typeof EmailOutboxModel,
+    private readonly settingsService: SettingsService,
   ) {}
 
   // Called from IssuesService/ProjectsService whenever something happens
@@ -116,6 +118,8 @@ export class NotificationsService {
     },
     transaction: Transaction,
   ): Promise<void> {
+    const isEmailEnabled =
+      await this.settingsService.isEmailNotificationEnabled('comment');
     for (const recipient of event.recipients) {
       const isIssueReporter = recipient.userId === event.issue.reporterId;
       const message = this.commentMessage(
@@ -136,38 +140,41 @@ export class NotificationsService {
         } as NotificationModel,
         { transaction },
       );
-      const payload: CommentEmailPayload = {
-        recipientName: recipient.name,
-        actorName: event.actorName,
-        actorAvatar: null,
-        projectId: event.projectId,
-        issueId: event.issue.issueId,
-        issueKey: event.issue.issueKey,
-        issueTitle: event.issue.title,
-        commentId: event.comment.commentId,
-        commentContent: event.comment.body,
-        parentCommentContent: event.parentComment?.body ?? null,
-        mentionedUsers: event.mentionedUsers.map((user) => user.name),
-        mentionNames: Object.fromEntries(
-          event.mentionedUsers.map((user) => [
-            user.username.toLowerCase(),
-            user.name,
-          ]),
-        ),
-        notificationType: recipient.type,
-        isIssueReporter,
-        timestamp: event.comment.createdAt.toISOString(),
-      };
-      await this.emailOutboxModel.create(
-        {
-          notificationId: notification.notificationId,
-          recipientEmail: recipient.email,
-          payload: payload as unknown as Record<string, unknown>,
-          attempts: 0,
-          availableAt: new Date(),
-        } as EmailOutboxModel,
-        { transaction },
-      );
+
+      if (isEmailEnabled) {
+        const payload: CommentEmailPayload = {
+          recipientName: recipient.name,
+          actorName: event.actorName,
+          actorAvatar: null,
+          projectId: event.projectId,
+          issueId: event.issue.issueId,
+          issueKey: event.issue.issueKey,
+          issueTitle: event.issue.title,
+          commentId: event.comment.commentId,
+          commentContent: event.comment.body,
+          parentCommentContent: event.parentComment?.body ?? null,
+          mentionedUsers: event.mentionedUsers.map((user) => user.name),
+          mentionNames: Object.fromEntries(
+            event.mentionedUsers.map((user) => [
+              user.username.toLowerCase(),
+              user.name,
+            ]),
+          ),
+          notificationType: recipient.type,
+          isIssueReporter,
+          timestamp: event.comment.createdAt.toISOString(),
+        };
+        await this.emailOutboxModel.create(
+          {
+            notificationId: notification.notificationId,
+            recipientEmail: recipient.email,
+            payload: payload as unknown as Record<string, unknown>,
+            attempts: 0,
+            availableAt: new Date(),
+          } as EmailOutboxModel,
+          { transaction },
+        );
+      }
     }
   }
 

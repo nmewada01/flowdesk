@@ -158,3 +158,10 @@ textarea {
 .fd-textarea {
   resize: vertical;
 }
+:root[data-theme='dark'] {
+  --fd-bg: #0f1115;
+  --fd-card-bg: #1a1d23;
+  --fd-border: #2a2d35;
+  --fd-text: #e5e7eb;
+  --fd-text-muted: #9ca3af;
+}

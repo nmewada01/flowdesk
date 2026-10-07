@@ -4,12 +4,14 @@ import {
   ActivityType,
   IActivityItem,
   IIssueActivityTrendPoint,
+  SettingCategory,
 } from '@flowdesk/shared';
 import { Op } from 'sequelize';
 import { ProjectModel } from '../projects/models/project.model';
 import { ProjectMember } from '../projects/models/project-member.model';
 import { UserModel } from '../users/models/user.model';
 import { ActivityLogModel } from './models/acitivity-log.model';
+import { SettingsService } from '../settings/settings.service';
 
 const RECENT_ACTIVITY_LIMIT = 15;
 
@@ -20,6 +22,7 @@ export class ActivityLogService {
     private readonly activityLogModel: typeof ActivityLogModel,
     @InjectModel(ProjectMember)
     private readonly projectMemberModel: typeof ProjectMember,
+    private readonly settingsService: SettingsService,
   ) {}
 
   async findIssueTrendForUser(
@@ -73,7 +76,11 @@ export class ActivityLogService {
     actorId: number,
     activityType: ActivityType,
     message: string,
+    category: SettingCategory,
   ): Promise<void> {
+    const isEnabled =
+      await this.settingsService.isActivityLoggingEnabled(category);
+    if (!isEnabled) return;
     await this.activityLogModel.create({
       projectId,
       actorId,

@@ -8,6 +8,7 @@ import { ProjectMember } from '../modules/projects/models/project-member.model';
 import { ProjectModel } from '../modules/projects/models/project.model';
 import { IssueModel } from '../modules/issues/model/issue.model';
 import { ActivityLogModel } from '../modules/activity/models/acitivity-log.model';
+import { FeatureSettingModel } from '../modules/settings/models/feature-setting.model';
 
 export const modelsList = [
   UserModel,
@@ -20,4 +21,5 @@ export const modelsList = [
   ProjectModel,
   IssueModel,
   ActivityLogModel,
+  FeatureSettingModel,
 ];

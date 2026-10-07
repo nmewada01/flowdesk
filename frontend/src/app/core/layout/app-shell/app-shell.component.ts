@@ -11,6 +11,7 @@ import { RightDrawerComponent } from '../../../shared/atoms/right-drawer/right-d
 import { DrawerContainerComponent } from '../../../shared/atoms/drawer-container/drawer-container.component';
 import { ButtonComponent } from '../../../shared/atoms/button/button.component';
 import { ThemeToggleComponent } from '../../../shared/atoms/theme-toggle/theme-toggle.component';
+import { ThemeService } from '../../services/theme.service';
 
 @Component({
   selector: 'app-shell',
@@ -36,6 +37,7 @@ export class AppShellComponent implements OnInit {
   private readonly router = inject(Router);
   readonly authService = inject(AuthService);
   readonly createProjectDrawer = inject(CreateProjectDrawerService);
+  readonly themeService = inject(ThemeService);
 
   async ngOnInit(): Promise<void> {
     await this.loadProjects();

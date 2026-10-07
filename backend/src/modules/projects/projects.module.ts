@@ -10,6 +10,7 @@ import { ProjectsController } from './projects.controller';
 import { ProjectsService } from './projects.service';
 import { NotificationsModule } from '../notifications/notifications.module';
 import { UserModel } from '../users/models/user.model';
+import { SettingsModule } from '../settings/settings.module';
 
 @Module({
   imports: [
@@ -23,6 +24,7 @@ import { UserModel } from '../users/models/user.model';
     RolesModule,
     ActivityModule,
     NotificationsModule,
+    SettingsModule,
   ],
   controllers: [ProjectsController],
   providers: [ProjectsService],

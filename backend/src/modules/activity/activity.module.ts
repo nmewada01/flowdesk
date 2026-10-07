@@ -6,6 +6,7 @@ import { UserModel } from '../users/models/user.model';
 import { ActivityLogService } from './activity-log.service';
 import { ActivityLogModel } from './models/acitivity-log.model';
 import { MyActivityController } from './my-activity-log.controller';
+import { SettingsModule } from '../settings/settings.module';
 
 @Module({
   imports: [
@@ -15,6 +16,7 @@ import { MyActivityController } from './my-activity-log.controller';
       ProjectMember,
       UserModel,
     ]),
+    SettingsModule,
   ],
   controllers: [MyActivityController],
   providers: [ActivityLogService],

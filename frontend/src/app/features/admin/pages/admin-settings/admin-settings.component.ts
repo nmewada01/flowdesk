@@ -1,0 +1,52 @@
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { IFeatureSetting, SettingCategory } from '@flowdesk/shared';
+import { SettingsApiService } from '../../services/settings-api.service';
+
+const CATEGORY_LABELS: Record<SettingCategory, string> = {
+  project: 'Projects',
+  issue: 'Issues',
+  assignment: 'Assignment',
+  comment: 'Comments',
+};
+
+@Component({
+  selector: 'app-admin-settings',
+  templateUrl: './admin-settings.component.html',
+  styleUrl: './admin-settings.component.scss',
+})
+export class AdminSettingsComponent implements OnInit {
+  private readonly settingsApi = inject(SettingsApiService);
+
+  categories: SettingCategory[] = ['project', 'issue', 'assignment', 'comment'];
+  categoryLabels = CATEGORY_LABELS;
+  settings = signal<IFeatureSetting[]>([]);
+  selectedCategory = signal<SettingCategory>('project');
+  isLoading = signal(true);
+  isSaving = signal(false);
+
+  selectedSetting = computed(
+    () => this.settings().find((s) => s.category === this.selectedCategory()) ?? null,
+  );
+
+  async ngOnInit(): Promise<void> {
+    this.settings.set(await this.settingsApi.findAllSettings());
+    this.isLoading.set(false);
+  }
+
+  selectCategory(category: SettingCategory): void {
+    this.selectedCategory.set(category);
+  }
+
+  async onToggle(field: 'emailEnabled' | 'activityEnabled', value: boolean): Promise<void> {
+    const current = this.selectedSetting();
+    if (!current) return;
+    this.isSaving.set(true);
+    const updated = await this.settingsApi.updateSettingForCategory(current.category, {
+      [field]: value,
+    });
+    this.settings.update((list) =>
+      list.map((s) => (s.category === updated.category ? updated : s)),
+    );
+    this.isSaving.set(false);
+  }
+}
