@@ -14,9 +14,15 @@
 
   <div class="topbar-right">
     @if (authService.hasPermission('settings:manage')) {
-      <a routerLink="/admin/settings" class="admin-link" (click)="isUserMenuOpen.set(false)"
-        >Admin Settings</a
+      <a
+        routerLink="/admin/settings"
+        class="admin-link"
+        aria-label="Admin settings"
+        title="Admin settings"
+        (click)="isUserMenuOpen.set(false)"
       >
+        <i class="fa-solid fa-gear" aria-hidden="true"></i>
+      </a>
     }
     <app-theme-toggle />
     <app-notification-bell />

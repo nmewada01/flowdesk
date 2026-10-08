@@ -78,14 +78,21 @@
   min-height: calc(100svh - var(--control-height-xl));
 }
 .admin-link {
-  display: block;
-  padding: 6px 0;
-  font-size: 13px;
+  display: inline-grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: var(--radius-sm);
   color: var(--fd-text);
   text-decoration: none;
 }
 .admin-link:hover {
+  background: var(--fd-bg);
   color: var(--fd-primary);
+}
+.admin-link:focus-visible {
+  outline: 2px solid var(--fd-primary);
+  outline-offset: 2px;
 }
 .theme-toggle-btn {
   width: 36px;

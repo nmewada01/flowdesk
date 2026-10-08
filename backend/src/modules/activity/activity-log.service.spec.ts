@@ -68,7 +68,7 @@ describe('ActivityLogService', () => {
         activityType: 'issue_created',
         actor: { name: 'Ada' },
         message: 'created an issue',
-        project: { key: 'FD' },
+        project: { name: 'FlowDesk Core', key: 'FD' },
         createdAt: new Date(Date.UTC(2026, 9, 7, 12, 0, 0) - index * 1000),
       };
     });
@@ -78,6 +78,12 @@ describe('ActivityLogService', () => {
 
     expect(page.items).toHaveLength(15);
     expect(page.items[0].activityId).toBe(100);
+    expect(page.items[0]).toMatchObject({
+      actorName: 'Ada',
+      message: 'created an issue',
+      projectName: 'FlowDesk Core',
+      projectKey: 'FD',
+    });
     expect(page.nextCursor).not.toBeNull();
     expect(
       JSON.parse(Buffer.from(page.nextCursor!, 'base64url').toString()),

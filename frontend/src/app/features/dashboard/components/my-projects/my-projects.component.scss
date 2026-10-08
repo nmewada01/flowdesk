@@ -1,3 +1,13 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+app-card {
+  height: 100%;
+  box-sizing: border-box;
+}
+
 .section-header {
   display: flex;
   align-items: center;

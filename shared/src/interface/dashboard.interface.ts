@@ -53,6 +53,7 @@ export interface IActivityItem {
   type: ActivityType;
   actorName: string;
   message: string;
+  projectName: string;
   projectKey: string;
   timestamp: string;
 }

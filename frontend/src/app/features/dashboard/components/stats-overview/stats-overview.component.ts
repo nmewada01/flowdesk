@@ -14,13 +14,43 @@ export class StatsOverviewComponent {
   statList = computed(() => {
     const s = this.stats();
     return [
-      { label: 'My Projects', value: s.totalProjects, icon: '▰', tone: 'primary' },
-      { label: 'Open Issues', value: s.openIssues, icon: '◉', tone: 'info' },
-      { label: 'In Progress', value: s.inProgressIssues, icon: '↗', tone: 'info' },
-      { label: 'In QA', value: s.inQaIssues, icon: '⌕', tone: 'warning' },
-      { label: 'Completed', value: s.completedIssues, icon: '✓', tone: 'success' },
-      { label: 'Assigned to Me', value: s.assignedToMe, icon: '●', tone: 'primary' },
-      { label: 'Overdue', value: s.overdueIssues, icon: '!', tone: 'danger' },
+      {
+        label: 'My Projects',
+        value: s.totalProjects,
+        icon: 'fa-solid fa-diagram-project',
+        tone: 'primary',
+      },
+      {
+        label: 'Open Issues',
+        value: s.openIssues,
+        icon: 'fa-solid fa-list-check',
+        tone: 'info',
+      },
+      {
+        label: 'In Progress',
+        value: s.inProgressIssues,
+        icon: 'fa-solid fa-spinner',
+        tone: 'info',
+      },
+      { label: 'In QA', value: s.inQaIssues, icon: 'fa-solid fa-vial', tone: 'warning' },
+      {
+        label: 'Completed',
+        value: s.completedIssues,
+        icon: 'fa-solid fa-circle-check',
+        tone: 'success',
+      },
+      {
+        label: 'Assigned to Me',
+        value: s.assignedToMe,
+        icon: 'fa-solid fa-user-check',
+        tone: 'primary',
+      },
+      {
+        label: 'Overdue',
+        value: s.overdueIssues,
+        icon: 'fa-solid fa-triangle-exclamation',
+        tone: 'danger',
+      },
     ];
   });
 }

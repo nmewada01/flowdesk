@@ -8,7 +8,7 @@
       [class.tone-success]="stat.tone === 'success'"
       [class.tone-danger]="stat.tone === 'danger'"
     >
-      <span class="stat-icon" aria-hidden="true">{{ stat.icon }}</span>
+      <span class="stat-icon" aria-hidden="true"><i [class]="stat.icon"></i></span>
       <span class="stat-value">{{ stat.value }}</span>
       <span class="stat-label">{{ stat.label }}</span>
     </app-card>

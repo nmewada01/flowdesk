@@ -153,7 +153,7 @@ export class ActivityLogService {
         {
           model: ProjectModel,
           required: true,
-          attributes: ['key'],
+          attributes: ['name', 'key'],
           where: projectId ? { projectId } : undefined,
           include: [
             {
@@ -179,6 +179,7 @@ export class ActivityLogService {
       type: row.activityType,
       actorName: row.actor.name,
       message: row.message,
+      projectName: row.project.name,
       projectKey: row.project.key,
       timestamp: row.createdAt.toISOString(),
     }));

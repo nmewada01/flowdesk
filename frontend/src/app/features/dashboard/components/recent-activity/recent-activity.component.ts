@@ -1,3 +1,4 @@
+import { CommonModule } from '@angular/common';
 import { Component, effect, inject, input, signal } from '@angular/core';
 import { IActivityItem, IActivityPage } from '@flowdesk/shared';
 import { CardComponent } from '../../../../shared/atoms/card/card.component';
@@ -6,7 +7,7 @@ import { ActivityApiService } from '../../../activity/services/activity-api.serv
 
 @Component({
   selector: 'app-recent-activity',
-  imports: [CardComponent, EmptyStateComponent],
+  imports: [CommonModule, CardComponent, EmptyStateComponent],
   templateUrl: './recent-activity.component.html',
   styleUrl: './recent-activity.component.scss',
 })

@@ -34,7 +34,7 @@
   </div>
   <div class="activity-scroll" aria-live="polite">
     @if (isLoading()) {
-      <div class="activity-state" role="status">Loading activity…</div>
+      <output class="activity-state">Loading activity…</output>
     } @else if (errorMessage()) {
       <div class="activity-state activity-error" role="alert">
         <span>{{ errorMessage() }}</span>
@@ -54,19 +54,40 @@
         />
       </div>
     } @else {
-      <div class="activity-list">
-        @for (activity of activities(); track activity.activityId) {
-          <div class="activity-row">
-            <span class="dot"></span>
-            <div class="activity-content">
-              <div class="activity-text">
-                <strong>{{ activity.actorName }}</strong> {{ activity.message }}
-                <span class="project-tag">{{ activity.projectKey }}</span>
-              </div>
-              <div class="activity-time">{{ timeAgo(activity.timestamp) }}</div>
-            </div>
-          </div>
-        }
+      <div class="activity-table-wrap">
+        <table class="activity-table">
+          <thead>
+            <tr>
+              <th scope="col">Project</th>
+              <th scope="col">Activity</th>
+              <th scope="col">When</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (activity of activities(); track activity.activityId) {
+              <tr class="activity-row">
+                <td class="activity-project">
+                  <div class="activity-project-details">
+                    <strong>{{ activity.projectName }}</strong>
+                    <span class="project-tag">{{ activity.projectKey }}</span>
+                  </div>
+                </td>
+                <td class="activity-description">
+                  <strong class="activity-actor">{{ activity.actorName }}</strong>
+                  <span>{{ activity.message }}</span>
+                </td>
+                <td class="activity-created">
+                  <div class="activity-created-details">
+                    <time [attr.datetime]="activity.timestamp">{{
+                      timeAgo(activity.timestamp)
+                    }}</time>
+                    <span>{{ activity.timestamp | date: 'medium' }}</span>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
       </div>
     }
   </div>
@@ -75,7 +96,7 @@
       <span class="activity-footer-error" role="alert">{{ loadMoreError() }}</span>
       <button type="button" (click)="loadMore()">Retry</button>
     } @else if (isLoadingMore()) {
-      <span role="status">Loading more…</span>
+      <output>Loading more…</output>
     } @else if (nextCursor()) {
       <button type="button" (click)="loadMore()">Load more</button>
     } @else {
