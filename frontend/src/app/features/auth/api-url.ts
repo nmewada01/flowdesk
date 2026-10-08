@@ -8,4 +8,6 @@ export const AUTH_API = {
   REFRESH_TOKEN: BASE_URL + '/refresh',
   LOGOUT_URL: BASE_URL + '/logout',
   GOOGLE_AUTH_URL: BASE_URL + '/google',
+  FORGOT_PASSWORD_URL: BASE_URL + '/forgot-password',
+  RESET_PASSWORD_URL: BASE_URL + '/reset-password',
 };

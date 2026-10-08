@@ -12,6 +12,24 @@ import {
   MinLength,
 } from 'class-validator';
 
+export class ForgotPasswordDto {
+  @ApiProperty({ example: 'jane@flowdesk.com' })
+  @IsEmail()
+  declare email: string;
+}
+
+export class ResetPasswordDto {
+  @ApiProperty({ example: 'a-one-time-reset-token' })
+  @IsString()
+  @IsNotEmpty()
+  declare token: string;
+
+  @ApiProperty({ example: 'aNewStrongPassword123' })
+  @IsString()
+  @MinLength(8, { message: 'Password must be at least 8 characters' })
+  declare password: string;
+}
+
 export class LoginDto implements ILoginRequest {
   @ApiProperty({ example: 'jane@flowdesk.com' })
   @IsEmail()

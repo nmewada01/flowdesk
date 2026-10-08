@@ -53,6 +53,9 @@
           </div>
         }
       </div>
+      <div class="forgot-password-link">
+        <a routerLink="/auth/forgot-password">Forgot password?</a>
+      </div>
       <app-button type="submit" [loading]="isSubmitting()" [disabled]="isSubmitting()">
         {{ isSubmitting() ? 'Signing in…' : 'Sign In' }}
       </app-button>

@@ -4,7 +4,13 @@ import { catchError, from, switchMap, throwError } from 'rxjs';
 import { TokenStorageService } from '../token-storage.service';
 import { AuthService } from '../auth.service';
 
-const PUBLIC_PATHS = ['/auth/login', '/auth/register', '/auth/refresh'];
+const PUBLIC_PATHS = [
+  '/auth/login',
+  '/auth/register',
+  '/auth/refresh',
+  '/auth/forgot-password',
+  '/auth/reset-password',
+];
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const tokenStorage = inject(TokenStorageService);

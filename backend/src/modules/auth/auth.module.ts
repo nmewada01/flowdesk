@@ -10,13 +10,17 @@ import { UsersModule } from '../users/users.module';
 import { RolesModule } from '../roles/roles.module';
 import { JwtStrategy } from './strategies/jwt.strategies';
 import { OAuth2Client } from 'google-auth-library';
+import { PasswordResetToken } from './models/password-reset-token.model';
+import { UserModel } from '../users/models/user.model';
+import { NotificationsModule } from '../notifications/notifications.module';
 
 @Module({
   imports: [
     UsersModule,
     RolesModule,
+    NotificationsModule,
     PassportModule,
-    SequelizeModule.forFeature([RefreshToken]),
+    SequelizeModule.forFeature([RefreshToken, PasswordResetToken, UserModel]),
     JwtModule.register({ secret: process.env.JWT_SECRET }),
   ],
   controllers: [AuthController],

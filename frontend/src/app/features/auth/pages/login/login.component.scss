@@ -110,6 +110,22 @@
   font-size: var(--font-size-14);
 }
 
+.forgot-password-link {
+  margin-top: -12px;
+  margin-bottom: var(--spacing-16);
+  font-size: var(--font-size-13);
+  text-align: right;
+
+  a {
+    color: var(--fd-blue-strong);
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
 .google-btn {
   width: 100%;
   margin-top: var(--spacing-12);

@@ -67,4 +67,26 @@ export class AuthApiService {
       throw getError(error);
     }
   }
+
+  async requestPasswordReset(email: string): Promise<void> {
+    try {
+      await this.httpService.postRequest<IResponse<{ message: string }>>(
+        AUTH_API.FORGOT_PASSWORD_URL,
+        { email },
+      );
+    } catch (error) {
+      throw getError(error);
+    }
+  }
+
+  async resetPassword(token: string, password: string): Promise<void> {
+    try {
+      await this.httpService.postRequest<IResponse<{ message: string }>>(
+        AUTH_API.RESET_PASSWORD_URL,
+        { token, password },
+      );
+    } catch (error) {
+      throw getError(error);
+    }
+  }
 }

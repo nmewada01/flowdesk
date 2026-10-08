@@ -10,4 +10,18 @@ export const AUTH_ROUTES: Routes = [
     loadComponent: () =>
       import('./pages/register/register.component').then((m) => m.RegisterComponent),
   },
+  {
+    path: 'forgot-password',
+    loadComponent: () =>
+      import('./pages/password-reset/password-reset.component').then(
+        (m) => m.PasswordResetComponent,
+      ),
+  },
+  {
+    path: 'reset-password',
+    loadComponent: () =>
+      import('./pages/password-reset/password-reset.component').then(
+        (m) => m.PasswordResetComponent,
+      ),
+  },
 ];

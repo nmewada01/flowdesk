@@ -25,6 +25,6 @@ import { SettingsModule } from '../settings/settings.module';
     EmailOutboxService,
     NotificationsService,
   ],
-  exports: [NotificationsService],
+  exports: [NotificationsService, EmailNotificationService],
 })
 export class NotificationsModule {}

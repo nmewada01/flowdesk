@@ -22,6 +22,7 @@ import { SettingsModule } from './modules/settings/settings.module';
       models: modelsList,
       synchronize: false,
       autoLoadModels: true,
+      logging: false,
     }),
     UsersModule,
     RolesModule,

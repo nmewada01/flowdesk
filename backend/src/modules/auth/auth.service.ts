@@ -1,5 +1,11 @@
-import { IAuthResult, ITokens, IUserProfile } from '@flowdesk/shared';
 import {
+  AuthProvider,
+  IAuthResult,
+  ITokens,
+  IUserProfile,
+} from '@flowdesk/shared';
+import {
+  BadRequestException,
   ConflictException,
   Inject,
   Injectable,
@@ -7,18 +13,23 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { InjectModel } from '@nestjs/sequelize';
+import { InjectConnection, InjectModel } from '@nestjs/sequelize';
 import * as bcrypt from 'bcrypt';
 import { OAuth2Client } from 'google-auth-library';
 import * as crypto from 'node:crypto';
+import { Op } from 'sequelize';
+import { Sequelize } from 'sequelize-typescript';
 import { RolesService } from '../roles/roles.service';
 import { UserModel } from '../users/models/user.model';
 import { UsersService } from '../users/users.service';
+import { EmailNotificationService } from '../notifications/email-notification.service';
 import { LoginDto, RegisterDto } from './dto/identify.dto';
 import { RefreshToken } from './models/refresh-token.model';
+import { PasswordResetToken } from './models/password-reset-token.model';
 
 const BCRYPT_SALT_ROUNDS = 12;
 const REFRESH_TOKEN_TTL_DAYS = 30;
+const PASSWORD_RESET_TOKEN_TTL_MINUTES = 20;
 
 @Injectable()
 export class AuthService {
@@ -32,6 +43,12 @@ export class AuthService {
     private readonly googleClient: OAuth2Client,
     @InjectModel(RefreshToken)
     private readonly refreshTokenModel: typeof RefreshToken,
+    @InjectModel(PasswordResetToken)
+    private readonly passwordResetTokenModel: typeof PasswordResetToken,
+    @InjectModel(UserModel)
+    private readonly userModel: typeof UserModel,
+    @InjectConnection() private readonly sequelize: Sequelize,
+    private readonly emailNotificationService: EmailNotificationService,
   ) {}
 
   async register(dto: RegisterDto): Promise<IUserProfile> {
@@ -193,6 +210,107 @@ export class AuthService {
       this.logger.error('AuthService::logout::Error', error);
       throw error;
     }
+  }
+
+  async requestPasswordReset(email: string): Promise<void> {
+    const user = await this.usersService.findByEmail(email);
+    if (!user) return;
+
+    if (user.provider !== AuthProvider.LOCAL || !user.passwordHash) {
+      this.logger.warn(
+        'Skipping password reset email because the account has no local password',
+      );
+      return;
+    }
+
+    if (!this.emailNotificationService.isConfigured()) {
+      this.logger.error(
+        'Cannot send password reset email because SMTP is not configured',
+      );
+      return;
+    }
+
+    const now = new Date();
+    await this.passwordResetTokenModel.update(
+      { usedAt: now },
+      { where: { userId: user.userId, usedAt: null } },
+    );
+
+    const rawToken = crypto.randomBytes(32).toString('hex');
+    const tokenHash = this.hashToken(rawToken);
+    await this.passwordResetTokenModel.create({
+      userId: user.userId,
+      tokenHash,
+      expiresAt: new Date(
+        now.getTime() + PASSWORD_RESET_TOKEN_TTL_MINUTES * 60 * 1000,
+      ),
+    });
+
+    const baseUrl = (
+      process.env.APP_BASE_URL ?? 'http://localhost:4200'
+    ).replace(/\/$/, '');
+    const resetUrl = `${baseUrl}/auth/reset-password?token=${encodeURIComponent(rawToken)}`;
+    try {
+      await this.emailNotificationService.sendPasswordReset(
+        user.email,
+        user.name,
+        resetUrl,
+      );
+    } catch (error) {
+      this.logger.error(
+        'Could not send password reset email',
+        error instanceof Error ? error.stack : String(error),
+      );
+    }
+  }
+
+  async resetPassword(rawToken: string, newPassword: string): Promise<void> {
+    const tokenHash = this.hashToken(rawToken);
+
+    await this.sequelize.transaction(async (transaction) => {
+      const now = new Date();
+      const resetToken = await this.passwordResetTokenModel.findOne({
+        where: {
+          tokenHash,
+          usedAt: null,
+          expiresAt: { [Op.gt]: now },
+        },
+        transaction,
+        lock: transaction.LOCK.UPDATE,
+      });
+
+      if (!resetToken) {
+        throw new BadRequestException('Invalid or expired password reset link');
+      }
+
+      const user = await this.userModel.findByPk(resetToken.userId, {
+        transaction,
+        lock: transaction.LOCK.UPDATE,
+      });
+      if (user?.provider !== AuthProvider.LOCAL) {
+        throw new BadRequestException('Invalid or expired password reset link');
+      }
+
+      user.passwordHash = await bcrypt.hash(newPassword, BCRYPT_SALT_ROUNDS);
+      await user.save({ transaction });
+
+      resetToken.usedAt = now;
+      await resetToken.save({ transaction });
+      await this.passwordResetTokenModel.update(
+        { usedAt: now },
+        {
+          where: { userId: user.userId, usedAt: null },
+          transaction,
+        },
+      );
+      await this.refreshTokenModel.update(
+        { revoked: true },
+        {
+          where: { userId: user.userId, revoked: false },
+          transaction,
+        },
+      );
+    });
   }
 
   async issueTokens(user: UserModel): Promise<ITokens> {

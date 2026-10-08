@@ -111,8 +111,48 @@ export class EmailNotificationService {
     if (!this.isConfigured()) {
       throw new Error('SMTP_HOST and EMAIL_FROM must be configured');
     }
+    const transporter = this.createTransporter();
+    const email =
+      'kind' in payload
+        ? renderActivityEmail(payload)
+        : renderCommentEmail(payload);
+    await transporter.sendMail({
+      from: process.env.EMAIL_FROM,
+      to,
+      messageId,
+      ...email,
+    });
+  }
+
+  async sendPasswordReset(
+    to: string,
+    recipientName: string,
+    resetUrl: string,
+  ): Promise<void> {
+    const applicationName = process.env.APPLICATION_NAME ?? 'FlowDesk';
+    console.log('applicationName =======> ', applicationName);
+    await this.createTransporter().sendMail({
+      from: process.env.EMAIL_FROM,
+      to,
+      subject: `Reset your ${applicationName} password`,
+      text: [
+        `Hi ${recipientName || 'there'},`,
+        '',
+        `We received a request to reset your ${applicationName} password.`,
+        `Use this one-time link within 20 minutes: ${resetUrl}`,
+        '',
+        'If you did not request a password reset, you can ignore this email.',
+      ].join('\n'),
+    });
+    console.log('At The End ============>');
+  }
+
+  private createTransporter(): nodemailer.Transporter {
+    if (!this.isConfigured()) {
+      throw new Error('SMTP_HOST and EMAIL_FROM must be configured');
+    }
     const port = Number(process.env.SMTP_PORT ?? 587);
-    const transporter = nodemailer.createTransport({
+    return nodemailer.createTransport({
       host: process.env.SMTP_HOST,
       port,
       secure: port === 465,
@@ -124,16 +164,6 @@ export class EmailNotificationService {
             },
           }
         : {}),
-    });
-    const email =
-      'kind' in payload
-        ? renderActivityEmail(payload)
-        : renderCommentEmail(payload);
-    await transporter.sendMail({
-      from: process.env.EMAIL_FROM,
-      to,
-      messageId,
-      ...email,
     });
   }
 
