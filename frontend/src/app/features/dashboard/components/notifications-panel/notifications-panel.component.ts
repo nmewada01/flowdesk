@@ -22,6 +22,16 @@ export class NotificationsPanelComponent {
   notifications = input.required<INotificationItem[]>();
   notificationRead = output<number>();
 
+  getInitials(name: string | undefined): string {
+    if (!name) return 'FD';
+    return name
+      .split(' ')
+      .map((part) => part[0])
+      .slice(0, 2)
+      .join('')
+      .toUpperCase();
+  }
+
   async onNotificationClick(notification: INotificationItem): Promise<void> {
     if (!notification.isRead) {
       await this.notificationsState.markAsRead(notification.notificationId);

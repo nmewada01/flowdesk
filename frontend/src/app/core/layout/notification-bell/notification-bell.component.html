@@ -1,6 +1,60 @@
-<a class="bell-btn" routerLink="/dashboard" title="Notifications">
-  🔔
+<button
+  class="bell-btn"
+  type="button"
+  title="Notifications"
+  aria-label="Notifications"
+  aria-haspopup="dialog"
+  [attr.aria-expanded]="isOpen()"
+  (click)="toggleNotifications($event)"
+>
+  <span aria-hidden="true">🔔</span>
   @if (unreadCount() > 0) {
     <span class="bell-badge">{{ unreadCount() > 9 ? '9+' : unreadCount() }}</span>
   }
-</a>
+</button>
+
+@if (isOpen()) {
+  <section class="notification-popover" role="dialog" aria-label="Notifications">
+    <header class="popover-header">
+      <h2>Notifications</h2>
+      <button
+        class="mark-all-button"
+        type="button"
+        [disabled]="unreadCount() === 0"
+        (click)="onMarkAllRead()"
+      >
+        Mark all read
+      </button>
+    </header>
+
+    <div class="notification-list">
+      @if (isLoading()) {
+        <p class="popover-message" role="status">Loading notifications...</p>
+      } @else if (loadFailed()) {
+        <p class="popover-message" role="alert">Notifications couldn't be loaded.</p>
+      } @else {
+        @for (notification of notifications(); track notification.notificationId) {
+          <button
+            class="notification-row"
+            type="button"
+            [class.unread]="!notification.isRead"
+            (click)="onNotificationClick(notification)"
+          >
+            @if (!notification.isRead) {
+              <span class="unread-dot" aria-label="Unread"></span>
+            }
+            <span class="actor-avatar" aria-hidden="true">{{
+              getInitials(notification.actorName)
+            }}</span>
+            <span class="notification-copy">
+              <span class="notification-text">{{ notification.message }}</span>
+              <time class="notification-time">{{ notification.timestamp | date: 'medium' }}</time>
+            </span>
+          </button>
+        } @empty {
+          <p class="popover-message">You're all caught up.</p>
+        }
+      }
+    </div>
+  </section>
+}

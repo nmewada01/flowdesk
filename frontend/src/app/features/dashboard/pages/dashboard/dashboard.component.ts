@@ -7,7 +7,6 @@ import { StatsOverviewComponent } from '../../components/stats-overview/stats-ov
 import { MyProjectsComponent } from '../../components/my-projects/my-projects.component';
 import { MyWorkComponent } from '../../components/my-work/my-work.component';
 import { RecentActivityComponent } from '../../components/recent-activity/recent-activity.component';
-import { NotificationsPanelComponent } from '../../components/notifications-panel/notifications-panel.component';
 import { ProjectContextService } from '../../../../core/services/project-context.service';
 import { SkeletonComponent } from '../../../../shared/atoms/skeleton/skeleton.component';
 import { DashboardChartsComponent } from '../../components/dashboard-charts/dashboard-charts.component';
@@ -20,7 +19,6 @@ import { DashboardChartsComponent } from '../../components/dashboard-charts/dash
     MyProjectsComponent,
     MyWorkComponent,
     RecentActivityComponent,
-    NotificationsPanelComponent,
     SkeletonComponent,
     DashboardChartsComponent,
   ],
@@ -79,16 +77,5 @@ export class DashboardComponent implements OnInit {
   private async loadOverview(): Promise<void> {
     this.overview.set(await this.dashboardService.getOverview());
     this.isLoading.set(false);
-  }
-
-  onNotificationRead(notificationId: number): void {
-    const current = this.overview();
-    if (!current) return;
-    this.overview.set({
-      ...current,
-      notifications: current.notifications.map((n) =>
-        n.notificationId === notificationId ? { ...n, isRead: true } : n,
-      ),
-    });
   }
 }

@@ -86,7 +86,6 @@ export interface IDashboardOverview {
   projects: IProjectSummary[];
   myWork: IIssueSummary[];
   activityTrend: IIssueActivityTrendPoint[];
-  notifications: INotificationItem[];
 }
 
 export type IIssueStats = Omit<IDashboardStats, "totalProjects">;

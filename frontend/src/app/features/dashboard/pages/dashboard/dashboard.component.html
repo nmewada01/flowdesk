@@ -10,17 +10,9 @@
     />
 
     <div class="dashboard-grid">
-      <div class="dashboard-main">
-        <app-my-projects [projects]="filteredProjects()" [canCreate]="canCreateProject()" />
-        <app-my-work [issues]="filteredMyWork()" />
-        <app-recent-activity [projectId]="selectedProjectId()" />
-      </div>
-      <div class="dashboard-side">
-        <app-notifications-panel
-          [notifications]="overview()!.notifications"
-          (notificationRead)="onNotificationRead($event)"
-        />
-      </div>
+      <app-my-projects [projects]="filteredProjects()" [canCreate]="canCreateProject()" />
+      <app-my-work [issues]="filteredMyWork()" />
+      <app-recent-activity [projectId]="selectedProjectId()" />
     </div>
   </div>
 } @else {
@@ -32,11 +24,9 @@
       }
     </div>
     <div class="dashboard-skeleton-grid">
-      <div class="dashboard-skeleton-main">
-        <app-skeleton height="210px" radius="var(--radius-lg)" />
-        <app-skeleton height="180px" radius="var(--radius-lg)" />
-      </div>
-      <app-skeleton height="320px" radius="var(--radius-lg)" />
+      <app-skeleton height="210px" radius="var(--radius-lg)" />
+      <app-skeleton height="180px" radius="var(--radius-lg)" />
+      <app-skeleton class="activity-skeleton" height="320px" radius="var(--radius-lg)" />
     </div>
   </output>
 }

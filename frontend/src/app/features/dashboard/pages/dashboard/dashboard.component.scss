@@ -8,10 +8,9 @@
 .dashboard-page > app-stats-overview,
 .dashboard-page > app-dashboard-charts,
 .dashboard-grid,
-.dashboard-main > app-my-projects,
-.dashboard-main > app-my-work,
-.dashboard-main > app-recent-activity,
-.dashboard-side > app-notifications-panel {
+.dashboard-grid > app-my-projects,
+.dashboard-grid > app-my-work,
+.dashboard-grid > app-recent-activity {
   display: block;
   animation: fade-in-up 0.3s ease-out both;
 }
@@ -29,20 +28,16 @@
   animation-delay: 75ms;
 }
 
-.dashboard-main > app-my-projects {
+.dashboard-grid > app-my-projects {
   animation-delay: 100ms;
 }
 
-.dashboard-main > app-my-work {
+.dashboard-grid > app-my-work {
   animation-delay: 150ms;
 }
 
-.dashboard-main > app-recent-activity {
+.dashboard-grid > app-recent-activity {
   animation-delay: 200ms;
-}
-
-.dashboard-side > app-notifications-panel {
-  animation-delay: 250ms;
 }
 
 @keyframes fade-in-up {
@@ -59,17 +54,17 @@
 
 .dashboard-grid {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px;
   margin-top: 20px;
+
+  > app-recent-activity {
+    grid-column: 1 / -1;
+  }
+
   @media (max-width: 900px) {
     grid-template-columns: 1fr;
   }
-}
-.dashboard-main {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
 }
 .dashboard-loading {
   display: flex;
@@ -86,13 +81,11 @@
 }
 .dashboard-skeleton-grid {
   display: grid;
-  grid-template-columns: 2fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--spacing-20);
 }
-.dashboard-skeleton-main {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-20);
+.activity-skeleton {
+  grid-column: 1 / -1;
 }
 @media (max-width: 900px) {
   .stats-skeleton {
@@ -100,6 +93,9 @@
   }
   .dashboard-skeleton-grid {
     grid-template-columns: 1fr;
+  }
+  .activity-skeleton {
+    grid-column: auto;
   }
 }
 
@@ -109,8 +105,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .dashboard-page > *,
-  .dashboard-main > *,
-  .dashboard-side > * {
+  .dashboard-grid > * {
     animation: none;
   }
 }
