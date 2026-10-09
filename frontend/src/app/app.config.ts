@@ -9,6 +9,7 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { routes } from './app.routes';
 import { authInterceptor } from './core/auth/interceptors/auth.interceptor';
 import { AuthService } from './core/auth/auth.service';
+import { ThemeService } from './core/services/theme.service';
 import { provideEchartsCore } from 'ngx-echarts';
 
 export const appConfig: ApplicationConfig = {
@@ -37,5 +38,8 @@ export const appConfig: ApplicationConfig = {
       },
     }),
     provideAppInitializer(() => inject(AuthService).restoreSession()),
+    provideAppInitializer(() => {
+      inject(ThemeService);
+    }),
   ],
 };

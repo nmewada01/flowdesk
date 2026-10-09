@@ -32,7 +32,7 @@
   background: var(--fd-bg);
 }
 .admin-nav-link.active {
-  background: #eef2ff;
+  background: var(--fd-surface-alt);
   color: var(--fd-primary);
   font-weight: 600;
 }
