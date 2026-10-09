@@ -4,6 +4,7 @@ export const ISSUES_API = {
   MY: apiUrl('/api/issues/assigned-to-me'),
   BY_PROJECT: (projectId: number) => apiUrl(`/api/projects/${projectId}/issues`),
   MY_STATS: apiUrl('/api/issues/stats'),
+  MY_TREND: apiUrl('/api/issues/trend'),
 };
 export const COMMENTS_API = {
   BY_ISSUE: (projectId: number, issueId: number) =>

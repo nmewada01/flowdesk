@@ -37,16 +37,19 @@ export interface IDashboardStats {
   overdueIssues: number;
 }
 
-export type ActivityType =
-  | "issue_created"
-  | "issue_assigned"
-  | "issue_status_changed"
-  | "comment_added"
-  | "member_added"
-  | "member_removed"
-  | "issue_moved_qa"
-  | "issue_completed"
-  | "project_created";
+export const ACTIVITY_TYPES = [
+  "issue_created",
+  "issue_assigned",
+  "issue_status_changed",
+  "comment_added",
+  "member_added",
+  "member_removed",
+  "issue_moved_qa",
+  "issue_completed",
+  "project_created",
+] as const;
+
+export type ActivityType = (typeof ACTIVITY_TYPES)[number];
 
 export interface IActivityItem {
   activityId: number;

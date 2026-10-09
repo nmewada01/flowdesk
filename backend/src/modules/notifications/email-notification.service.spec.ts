@@ -1,8 +1,12 @@
 import {
+  EmailNotificationService,
   renderActivityEmail,
   renderCommentEmail,
 } from './email-notification.service';
 import { CommentEmailPayload } from './email-notification.types';
+import * as nodemailer from 'nodemailer';
+
+jest.mock('nodemailer', () => ({ createTransport: jest.fn() }));
 
 const emailPayload: CommentEmailPayload = {
   recipientName: 'John',
@@ -106,5 +110,43 @@ describe('renderCommentEmail', () => {
     expect(email.text).toContain('Hi John');
     expect(email.html).toContain('&lt;updated&gt; details');
     expect(email.html).not.toContain('<updated>');
+  });
+});
+
+describe('EmailNotificationService transport reuse', () => {
+  const originalSmtpHost = process.env.SMTP_HOST;
+  const originalEmailFrom = process.env.EMAIL_FROM;
+  const originalSmtpPort = process.env.SMTP_PORT;
+  const service = new EmailNotificationService();
+  const sendMail = jest.fn().mockResolvedValue(undefined);
+
+  beforeEach(() => {
+    process.env.SMTP_HOST = 'smtp.example.test';
+    process.env.EMAIL_FROM = 'flowdesk@example.test';
+    process.env.SMTP_PORT = '587';
+    jest.clearAllMocks();
+    sendMail.mockResolvedValue(undefined);
+    (nodemailer.createTransport as jest.Mock).mockReturnValue({ sendMail });
+  });
+
+  afterAll(() => {
+    if (originalSmtpHost === undefined) delete process.env.SMTP_HOST;
+    else process.env.SMTP_HOST = originalSmtpHost;
+    if (originalEmailFrom === undefined) delete process.env.EMAIL_FROM;
+    else process.env.EMAIL_FROM = originalEmailFrom;
+    if (originalSmtpPort === undefined) delete process.env.SMTP_PORT;
+    else process.env.SMTP_PORT = originalSmtpPort;
+  });
+
+  it('creates one configured transporter and reuses it for both email paths', async () => {
+    await service.send('john@example.test', emailPayload, 'message-1');
+    await service.sendPasswordReset(
+      'john@example.test',
+      'John',
+      'https://example.test/reset',
+    );
+
+    expect(nodemailer.createTransport).toHaveBeenCalledTimes(1);
+    expect(sendMail).toHaveBeenCalledTimes(2);
   });
 });

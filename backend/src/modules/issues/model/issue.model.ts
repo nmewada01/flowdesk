@@ -82,6 +82,9 @@ export class IssueModel extends Model<IssueModel> {
   @Column({ field: 'due_date', type: DataType.DATE, allowNull: true })
   declare dueDate: Date | null;
 
+  @Column({ field: 'completed_at', type: DataType.DATE, allowNull: true })
+  declare completedAt: Date | null;
+
   @CreatedAt
   @Column({
     field: 'created_at',

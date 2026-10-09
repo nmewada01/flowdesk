@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { getError, IActivityPage, IIssueActivityTrendPoint, IResponse } from '@flowdesk/shared';
+import { getError, IActivityPage, IResponse } from '@flowdesk/shared';
 import { ACTIVITY_API } from '../api-url';
 import { HttpService } from '../../../core/services/http.service';
 
@@ -26,17 +26,6 @@ export class ActivityApiService {
       const queryString = params.toString();
       const response = await this.httpService.getRequest<IResponse<IActivityPage>>(
         queryString ? `${ACTIVITY_API.MY}?${queryString}` : ACTIVITY_API.MY,
-      );
-      return response.data;
-    } catch (error) {
-      throw getError(error);
-    }
-  }
-
-  async findMyIssueTrend(): Promise<IIssueActivityTrendPoint[]> {
-    try {
-      const response = await this.httpService.getRequest<IResponse<IIssueActivityTrendPoint[]>>(
-        ACTIVITY_API.MY_TREND,
       );
       return response.data;
     } catch (error) {

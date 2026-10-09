@@ -250,18 +250,14 @@ export class AuthService {
       process.env.APP_BASE_URL ?? 'http://localhost:4200'
     ).replace(/\/$/, '');
     const resetUrl = `${baseUrl}/auth/reset-password?token=${encodeURIComponent(rawToken)}`;
-    try {
-      await this.emailNotificationService.sendPasswordReset(
-        user.email,
-        user.name,
-        resetUrl,
-      );
-    } catch (error) {
-      this.logger.error(
-        'Could not send password reset email',
-        error instanceof Error ? error.stack : String(error),
-      );
-    }
+    void this.emailNotificationService
+      .sendPasswordReset(user.email, user.name, resetUrl)
+      .catch((error: unknown) => {
+        this.logger.error(
+          'Could not send password reset email',
+          error instanceof Error ? error.stack : String(error),
+        );
+      });
   }
 
   async resetPassword(rawToken: string, newPassword: string): Promise<void> {

@@ -134,7 +134,6 @@ DB_NAME=<Neon database name>
 DB_SSL=true
 DATABASE_URL=<Neon connection string>
 GOOGLE_CLIENT_ID=<Google OAuth client ID>
-GOOGLE_CLIENT_SECRET=<Google OAuth client secret>
 CORS_ORIGINS=<Cloudflare Pages origin, added in step 5>
 ```
 

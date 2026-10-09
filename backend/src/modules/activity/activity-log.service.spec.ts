@@ -1,6 +1,5 @@
 import { BadRequestException } from '@nestjs/common';
-import { ActivityLogModel } from './models/acitivity-log.model';
-import { ProjectMember } from '../projects/models/project-member.model';
+import { ActivityLogModel } from './models/activity-log.model';
 import { SettingsService } from '../settings/settings.service';
 
 jest.mock('@nestjs/sequelize', () => ({
@@ -14,11 +13,9 @@ describe('ActivityLogService', () => {
     create: jest.fn(),
     findAll: jest.fn(),
   };
-  const projectMemberModel = { findAll: jest.fn() };
   const settingsService = { isActivityLoggingEnabled: jest.fn() };
   const service = new ActivityLogService(
     activityLogModel as unknown as typeof ActivityLogModel,
-    projectMemberModel as unknown as typeof ProjectMember,
     settingsService as unknown as SettingsService,
   );
 
@@ -58,6 +55,39 @@ describe('ActivityLogService', () => {
       activityType: 'issue_created',
       message: 'created an issue',
     });
+  });
+
+  it('does not fail the operation when checking activity settings fails', async () => {
+    settingsService.isActivityLoggingEnabled.mockRejectedValue(
+      new Error('Settings unavailable'),
+    );
+
+    await expect(
+      service.recordProjectActivity(
+        4,
+        2,
+        'issue_created',
+        'created an issue',
+        'issue',
+      ),
+    ).resolves.toBeUndefined();
+    expect(activityLogModel.create).not.toHaveBeenCalled();
+  });
+
+  it('does not fail the operation when activity persistence fails', async () => {
+    activityLogModel.create.mockRejectedValue(
+      new Error('Database unavailable'),
+    );
+
+    await expect(
+      service.recordProjectActivity(
+        4,
+        2,
+        'issue_created',
+        'created an issue',
+        'issue',
+      ),
+    ).resolves.toBeUndefined();
   });
 
   it('returns a bounded page in stable newest-first order with a cursor', async () => {

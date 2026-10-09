@@ -22,6 +22,7 @@ import { IssueModel } from '../issues/model/issue.model';
 import { ActivityLogService } from '../activity/activity-log.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { AddProjectMemberDto } from './dto/add-project-member.dto';
+import { BoardRealtimeEvents } from '../board-realtime/board-realtime-events.service';
 
 @Injectable()
 export class ProjectsService {
@@ -36,6 +37,7 @@ export class ProjectsService {
     @InjectModel(UserModel) private readonly userModel: typeof UserModel,
     private readonly activityLogService: ActivityLogService,
     private readonly notificationsService: NotificationsService,
+    private readonly boardRealtimeEvents: BoardRealtimeEvents,
   ) {}
 
   async create(
@@ -354,6 +356,11 @@ export class ProjectsService {
     });
     if (!removedCount)
       throw new NotFoundException('That user is not a member of this project');
+
+    this.boardRealtimeEvents.publishMemberRemoved({
+      projectId,
+      userId: memberUserId,
+    });
 
     await this.issueModel.update(
       { assigneeId: null },

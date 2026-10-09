@@ -1,21 +1,19 @@
 import { inject, Injectable } from '@angular/core';
 import { IDashboardOverview } from '@flowdesk/shared';
 import { ProjectsApiService } from '../../projects/services/projects-api.service';
-import { ActivityApiService } from '../../activity/services/activity-api.service';
 import { IssuesApiService } from '../../issues/services/issues-api.service';
 
 @Injectable({ providedIn: 'root' })
 export class DashboardService {
   private readonly projectsApi = inject(ProjectsApiService);
   private readonly issuesApi = inject(IssuesApiService);
-  private readonly activityApi = inject(ActivityApiService);
 
   async getOverview(): Promise<IDashboardOverview> {
     const [projects, myIssues, issueStats, activityTrend] = await Promise.all([
       this.projectsApi.findAll(),
       this.issuesApi.findMine(),
       this.issuesApi.findMyIssueStats(),
-      this.activityApi.findMyIssueTrend(),
+      this.issuesApi.findMyIssueTrend(),
     ]);
 
     return {

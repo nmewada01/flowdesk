@@ -10,32 +10,91 @@ import { JwtService } from '@nestjs/jwt';
 import { ProjectsService } from '../projects/projects.service';
 import { BoardGateway } from './board.gateway';
 import type { BoardIssueStatusChanged } from './board-realtime.events';
+import { Subject } from 'rxjs';
+
+type BoardNamespace = Parameters<BoardGateway['afterInit']>[0];
+type BoardMiddleware = Parameters<BoardNamespace['use']>[0];
 
 describe('BoardGateway', () => {
   const jwtService = { verifyAsync: jest.fn() };
   const projectsService = { assertMembership: jest.fn() };
+  const issueStatusChanged = new Subject<BoardIssueStatusChanged>();
+  const memberRemoved = new Subject<{ projectId: number; userId: number }>();
   const gateway = new BoardGateway(
     jwtService as unknown as JwtService,
     projectsService as unknown as ProjectsService,
+    {
+      issueStatusChanged$: issueStatusChanged.asObservable(),
+      memberRemoved$: memberRemoved.asObservable(),
+    } as never,
   );
 
   beforeEach(() => {
     jest.clearAllMocks();
   });
 
-  it('disconnects when handshake token verification fails', async () => {
+  function registerMiddleware(): BoardMiddleware {
+    let middleware: BoardMiddleware | undefined;
+    const namespace = {
+      use: (registeredMiddleware: BoardMiddleware) => {
+        middleware = registeredMiddleware;
+      },
+    } as BoardNamespace;
+    gateway.afterInit(namespace);
+    if (!middleware) throw new Error('Board middleware was not registered');
+    return middleware;
+  }
+
+  it('rejects a connection when handshake token verification fails', async () => {
     jwtService.verifyAsync.mockRejectedValue(new Error('Invalid token'));
-    const disconnect = jest.fn();
+    const next = jest.fn((error?: Error): void => {
+      if (error) return;
+    });
     const client = {
       handshake: { auth: { token: 'invalid-token' } },
       data: {},
-      disconnect,
-    } as unknown as Parameters<BoardGateway['handleConnection']>[0];
+    };
 
-    await gateway.handleConnection(client);
+    registerMiddleware()(client as never, next);
+    await new Promise((resolve) => setImmediate(resolve));
 
     expect(jwtService.verifyAsync).toHaveBeenCalledWith('invalid-token');
-    expect(disconnect).toHaveBeenCalledWith(true);
+    expect(next).toHaveBeenCalledWith(new Error('Unauthorized'));
+    expect(client.data).not.toHaveProperty('user');
+  });
+
+  it('rejects a connection when the handshake token is missing', () => {
+    const next = jest.fn((error?: Error): void => {
+      if (error) return;
+    });
+    const client = { handshake: { auth: {} }, data: {} };
+
+    registerMiddleware()(client as never, next);
+
+    expect(jwtService.verifyAsync).not.toHaveBeenCalled();
+    expect(next).toHaveBeenCalledWith(new Error('Unauthorized'));
+  });
+
+  it('sets the authenticated user before accepting a valid connection', async () => {
+    jwtService.verifyAsync.mockResolvedValue({
+      sub: 7,
+      email: 'member@example.com',
+      roles: ['member'],
+    });
+    const next = jest.fn((error?: Error): void => {
+      if (error) return;
+    });
+    const client = { handshake: { auth: { token: 'valid-token' } }, data: {} };
+
+    registerMiddleware()(client as never, next);
+    await new Promise((resolve) => setImmediate(resolve));
+
+    expect(client.data.user).toEqual({
+      sub: 7,
+      email: 'member@example.com',
+      roles: ['member'],
+    });
+    expect(next).toHaveBeenCalledWith();
   });
 
   it('rejects a project room join when membership is not confirmed', async () => {
@@ -88,5 +147,21 @@ describe('BoardGateway', () => {
       status: 'in-progress',
       updatedBy: 7,
     });
+  });
+
+  it('removes all sockets for a removed member from the project room', async () => {
+    const leave = jest.fn();
+    const fetchSockets = jest.fn().mockResolvedValue([
+      { data: { user: { sub: 7 } }, leave },
+      { data: { user: { sub: 8 } }, leave: jest.fn() },
+    ]);
+    const inRoom = { fetchSockets };
+    const server = { in: jest.fn(() => inRoom) };
+    Object.defineProperty(gateway, 'server', { value: server });
+
+    await gateway.removeMemberSocketsFromProject({ projectId: 42, userId: 7 });
+
+    expect(server.in).toHaveBeenCalledWith('project:42');
+    expect(leave).toHaveBeenCalledWith('project:42');
   });
 });

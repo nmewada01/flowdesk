@@ -53,6 +53,7 @@ export class EmailOutboxService implements OnModuleInit, OnModuleDestroy {
     if (this.isDispatching || !this.emailService.isConfigured()) return;
     this.isDispatching = true;
     try {
+      // One atomic FOR UPDATE SKIP LOCKED claim prevents multiple backend instances from sending the same email.
       const [claimed] = (await this.sequelize.query(
         `WITH pending AS (
           SELECT email_outbox_id

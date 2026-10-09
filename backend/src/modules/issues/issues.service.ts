@@ -2,6 +2,7 @@ import {
   ActivityType,
   IIssueDetail,
   IIssueStats,
+  IIssueActivityTrendPoint,
   IssueStatus,
 } from '@flowdesk/shared';
 import {
@@ -11,7 +12,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
-import { Op } from 'sequelize';
+import { col, fn, literal, Op, where } from 'sequelize';
 import { ActivityLogService } from '../activity/activity-log.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { ProjectMember } from '../projects/models/project-member.model';
@@ -23,6 +24,12 @@ import { IssueModel } from './model/issue.model';
 import { BoardRealtimeEvents } from '../board-realtime/board-realtime-events.service';
 
 const OPEN_ISSUE_STATUSES: IssueStatus[] = ['todo', 'in-progress', 'qa'];
+
+interface IssueTrendCountRow {
+  projectId: number;
+  date: string | Date;
+  count: number | string;
+}
 
 @Injectable()
 export class IssuesService {
@@ -180,6 +187,7 @@ export class IssuesService {
     if (dto.assigneeId !== undefined) issue.assigneeId = dto.assigneeId;
     if (dto.dueDate !== undefined)
       issue.dueDate = dto.dueDate ? new Date(dto.dueDate) : null;
+    this.updateCompletionTimestamp(issue, previousStatus);
     await issue.save();
 
     if (issue.status !== previousStatus) {
@@ -294,6 +302,103 @@ export class IssuesService {
     return issues.map((issue: IssueModel): IIssueDetail =>
       this.toDetail(issue, issue.project.key),
     );
+  }
+
+  private updateCompletionTimestamp(
+    issue: IssueModel,
+    previousStatus: IssueStatus,
+  ): void {
+    if (issue.status === previousStatus) return;
+    if (issue.status === 'done') issue.completedAt = new Date();
+    else if (previousStatus === 'done') issue.completedAt = null;
+  }
+
+  async findIssueTrendForUser(
+    userId: number,
+    timeZone: string,
+  ): Promise<IIssueActivityTrendPoint[]> {
+    const memberships = await this.projectMemberModel.findAll({
+      where: { userId },
+      attributes: ['projectId'],
+    });
+    const projectIds = memberships.map((membership) => membership.projectId);
+    if (projectIds.length === 0) return [];
+
+    const currentDate = new Intl.DateTimeFormat('en-CA', {
+      timeZone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(new Date());
+    const start = new Date(`${currentDate}T00:00:00.000Z`);
+    start.setUTCDate(start.getUTCDate() - 13);
+    const firstDate = start.toISOString().slice(0, 10);
+    const dates = Array.from({ length: 14 }, (_, index) => {
+      const date = new Date(`${firstDate}T00:00:00.000Z`);
+      date.setUTCDate(date.getUTCDate() + index);
+      return date.toISOString().slice(0, 10);
+    });
+
+    const findCountsByLocalDate = async (
+      columnName: 'created_at' | 'completed_at',
+    ): Promise<IssueTrendCountRow[]> => {
+      const localDate = fn(
+        'date',
+        fn('timezone', literal('$timeZone'), col(columnName)),
+      );
+      return (await this.issueModel.findAll({
+        attributes: [
+          'projectId',
+          [localDate, 'date'],
+          [fn('count', col('issue_id')), 'count'],
+        ],
+        where: {
+          projectId: projectIds,
+          ...(columnName === 'completed_at'
+            ? { completedAt: { [Op.ne]: null } }
+            : {}),
+          [Op.and]: [where(localDate, Op.between, [firstDate, currentDate])],
+        },
+        group: ['projectId', localDate],
+        raw: true,
+        bind: { timeZone },
+      })) as unknown as IssueTrendCountRow[];
+    };
+
+    const [createdRows, completedRows] = await Promise.all([
+      findCountsByLocalDate('created_at'),
+      findCountsByLocalDate('completed_at'),
+    ]);
+    const trend = new Map<string, IIssueActivityTrendPoint>();
+    for (const projectId of projectIds) {
+      for (const date of dates) {
+        trend.set(`${projectId}:${date}`, {
+          date,
+          projectId,
+          created: 0,
+          completed: 0,
+        });
+      }
+    }
+
+    for (const row of createdRows) {
+      const date =
+        row.date instanceof Date
+          ? row.date.toISOString().slice(0, 10)
+          : row.date;
+      const point = trend.get(`${row.projectId}:${date}`);
+      if (point) point.created = Number(row.count);
+    }
+    for (const row of completedRows) {
+      const date =
+        row.date instanceof Date
+          ? row.date.toISOString().slice(0, 10)
+          : row.date;
+      const point = trend.get(`${row.projectId}:${date}`);
+      if (point) point.completed = Number(row.count);
+    }
+
+    return [...trend.values()];
   }
 
   async getCountsByProject(

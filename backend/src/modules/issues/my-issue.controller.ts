@@ -1,4 +1,10 @@
-import { Controller, Get, UseGuards } from '@nestjs/common';
+import {
+  BadRequestException,
+  Controller,
+  Get,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { IssuesService } from './issues.service';
@@ -20,5 +26,18 @@ export class MyIssuesController {
   @Get('stats')
   getMyIssueStats(@CurrentUser() user: JwtPayload) {
     return this.issuesService.getIssueStatsForUser(user.sub);
+  }
+
+  @Get('trend')
+  findMyIssueTrend(
+    @CurrentUser() user: JwtPayload,
+    @Query('timeZone') timeZone = 'UTC',
+  ) {
+    try {
+      new Intl.DateTimeFormat('en', { timeZone });
+    } catch {
+      throw new BadRequestException('Invalid timeZone');
+    }
+    return this.issuesService.findIssueTrendForUser(user.sub, timeZone);
   }
 }

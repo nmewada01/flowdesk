@@ -8,3 +8,8 @@ export interface BoardIssueStatusChanged {
   status: IssueStatus;
   updatedBy: number;
 }
+
+export interface BoardMemberRemoved {
+  projectId: number;
+  userId: number;
+}

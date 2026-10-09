@@ -30,11 +30,7 @@ import { NotificationsModule } from '../notifications/notifications.module';
     PermissionsGuard,
     {
       provide: 'GOOGLE_CLIENT',
-      useFactory: () =>
-        new OAuth2Client(
-          process.env.GOOGLE_CLIENT_ID,
-          process.env.GOOGLE_CLIENT_SECRET,
-        ),
+      useFactory: () => new OAuth2Client(process.env.GOOGLE_CLIENT_ID),
     },
   ],
   exports: [PermissionsGuard, JwtModule],

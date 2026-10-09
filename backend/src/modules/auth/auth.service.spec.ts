@@ -132,7 +132,7 @@ describe('AuthService password reset', () => {
     expect(savedToken.expiresAt.getTime()).toBeGreaterThan(Date.now());
   });
 
-  it('awaits and logs mail failures without exposing account existence', async () => {
+  it('returns without awaiting SMTP and logs mail failures', async () => {
     usersService.findByEmail.mockResolvedValue({
       userId: 7,
       email: 'jane@example.com',
@@ -148,6 +148,7 @@ describe('AuthService password reset', () => {
       service.requestPasswordReset('jane@example.com'),
     ).resolves.toBeUndefined();
     expect(emailService.sendPasswordReset).toHaveBeenCalledTimes(1);
+    expect(passwordResetTokenModel.create).toHaveBeenCalledTimes(1);
   });
 
   it('rejects an invalid or expired token without changing a password', async () => {

@@ -98,6 +98,7 @@ export function renderActivityEmail(
 @Injectable()
 export class EmailNotificationService {
   private readonly logger = new Logger(EmailNotificationService.name);
+  private transporter?: nodemailer.Transporter;
 
   isConfigured(): boolean {
     return Boolean(process.env.SMTP_HOST && process.env.EMAIL_FROM);
@@ -111,7 +112,7 @@ export class EmailNotificationService {
     if (!this.isConfigured()) {
       throw new Error('SMTP_HOST and EMAIL_FROM must be configured');
     }
-    const transporter = this.createTransporter();
+    const transporter = this.getTransporter();
     const email =
       'kind' in payload
         ? renderActivityEmail(payload)
@@ -130,8 +131,7 @@ export class EmailNotificationService {
     resetUrl: string,
   ): Promise<void> {
     const applicationName = process.env.APPLICATION_NAME ?? 'FlowDesk';
-    console.log('applicationName =======> ', applicationName);
-    await this.createTransporter().sendMail({
+    await this.getTransporter().sendMail({
       from: process.env.EMAIL_FROM,
       to,
       subject: `Reset your ${applicationName} password`,
@@ -147,10 +147,15 @@ export class EmailNotificationService {
     console.log('At The End ============>');
   }
 
-  private createTransporter(): nodemailer.Transporter {
+  private getTransporter(): nodemailer.Transporter {
     if (!this.isConfigured()) {
       throw new Error('SMTP_HOST and EMAIL_FROM must be configured');
     }
+    this.transporter ??= this.createTransporter();
+    return this.transporter;
+  }
+
+  private createTransporter(): nodemailer.Transporter {
     const port = Number(process.env.SMTP_PORT ?? 587);
     return nodemailer.createTransport({
       host: process.env.SMTP_HOST,

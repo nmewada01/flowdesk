@@ -11,6 +11,7 @@ import { ProjectsService } from './projects.service';
 import { NotificationsModule } from '../notifications/notifications.module';
 import { UserModel } from '../users/models/user.model';
 import { SettingsModule } from '../settings/settings.module';
+import { BoardRealtimeEvents } from '../board-realtime/board-realtime-events.service';
 
 @Module({
   imports: [
@@ -27,7 +28,7 @@ import { SettingsModule } from '../settings/settings.module';
     SettingsModule,
   ],
   controllers: [ProjectsController],
-  providers: [ProjectsService],
-  exports: [ProjectsService],
+  providers: [ProjectsService, BoardRealtimeEvents],
+  exports: [ProjectsService, BoardRealtimeEvents],
 })
 export class ProjectsModule {}
