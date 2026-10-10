@@ -18,7 +18,7 @@ import { RequirePermissions } from '../auth/decorators/permissions.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { ProjectsService } from '../projects/projects.service';
 import type { JwtPayload } from '../../common/interface/identity.interface';
-import { IIssueDetail } from '@flowdesk/shared';
+import { IIssueDetail, Permission } from '@flowdesk/shared';
 
 @UseGuards(JwtAuthGuard)
 @Controller('projects/:projectId/issues')
@@ -29,7 +29,7 @@ export class IssuesController {
   ) {}
 
   @UseGuards(PermissionsGuard)
-  @RequirePermissions('issues:manage')
+  @RequirePermissions(Permission.ISSUES_MANAGE)
   @Post()
   async create(
     @Param('projectId', ParseIntPipe) projectId: number,
@@ -41,7 +41,7 @@ export class IssuesController {
   }
 
   @UseGuards(PermissionsGuard)
-  @RequirePermissions('issues:read')
+  @RequirePermissions(Permission.ISSUES_VIEW)
   @Get()
   async findAll(
     @Param('projectId', ParseIntPipe) projectId: number,
@@ -52,7 +52,7 @@ export class IssuesController {
   }
 
   @UseGuards(PermissionsGuard)
-  @RequirePermissions('issues:read')
+  @RequirePermissions(Permission.ISSUES_VIEW)
   @Get(':issueId')
   async findOne(
     @Param('projectId', ParseIntPipe) projectId: number,
@@ -68,7 +68,7 @@ export class IssuesController {
   }
 
   @UseGuards(PermissionsGuard)
-  @RequirePermissions('issues:manage')
+  @RequirePermissions(Permission.ISSUES_MANAGE)
   @Patch(':issueId')
   async update(
     @Param('projectId', ParseIntPipe) projectId: number,
@@ -81,7 +81,7 @@ export class IssuesController {
   }
 
   @UseGuards(PermissionsGuard)
-  @RequirePermissions('issues:manage')
+  @RequirePermissions(Permission.ISSUES_MANAGE)
   @Delete(':issueId')
   async remove(
     @Param('projectId', ParseIntPipe) projectId: number,

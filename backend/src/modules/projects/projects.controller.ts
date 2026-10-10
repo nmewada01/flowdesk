@@ -20,7 +20,11 @@ import { RequirePermissions } from '../auth/decorators/permissions.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import type { JwtPayload } from '../../common/interface/identity.interface';
 import { AddProjectMemberDto } from './dto/add-project-member.dto';
-import { IProjectMember, IProjectMemberCandidate } from '@flowdesk/shared';
+import {
+  IProjectMember,
+  IProjectMemberCandidate,
+  Permission,
+} from '@flowdesk/shared';
 
 @UseGuards(JwtAuthGuard)
 @Controller('projects')
@@ -28,7 +32,7 @@ export class ProjectsController {
   constructor(private readonly projectsService: ProjectsService) {}
 
   @UseGuards(PermissionsGuard)
-  @RequirePermissions('projects:manage')
+  @RequirePermissions(Permission.PROJECTS_MANAGE)
   @Post()
   create(@Body() dto: CreateProjectDto, @CurrentUser() user: JwtPayload) {
     console.log('dto: ', dto);
@@ -53,21 +57,21 @@ export class ProjectsController {
   }
 
   @UseGuards(PermissionsGuard)
-  @RequirePermissions('projects:manage')
+  @RequirePermissions(Permission.PROJECTS_MANAGE)
   @Patch(':id')
   update(@Param('id', ParseIntPipe) id: number, @Body() dto: UpdateProjectDto) {
     return this.projectsService.update(id, dto);
   }
 
   @UseGuards(PermissionsGuard)
-  @RequirePermissions('projects:manage')
+  @RequirePermissions(Permission.PROJECTS_MANAGE)
   @Delete(':id')
   remove(@Param('id', ParseIntPipe) id: number) {
     return this.projectsService.remove(id);
   }
 
   // @UseGuards(PermissionsGuard)
-  // @RequirePermissions('projects:manage')
+  // @RequirePermissions(Permission.PROJECTS_MANAGE)
   // @Post(':id/members/:userId')
   // addMember(
   //   @Param('id', ParseIntPipe) id: number,
@@ -83,7 +87,7 @@ export class ProjectsController {
   // }
 
   @UseGuards(PermissionsGuard)
-  @RequirePermissions('projects:manage')
+  @RequirePermissions(Permission.PROJECTS_MANAGE)
   @Get(':id/members/search')
   async searchMemberCandidates(
     @Param('id', ParseIntPipe) id: number,
@@ -105,7 +109,7 @@ export class ProjectsController {
   }
 
   @UseGuards(PermissionsGuard)
-  @RequirePermissions('projects:manage')
+  @RequirePermissions(Permission.PROJECTS_MANAGE)
   @Post(':id/members')
   async addMember(
     @Param('id', ParseIntPipe) id: number,
@@ -117,7 +121,7 @@ export class ProjectsController {
   }
 
   @UseGuards(PermissionsGuard)
-  @RequirePermissions('projects:manage')
+  @RequirePermissions(Permission.PROJECTS_MANAGE)
   @Delete(':id/members/:userId')
   async removeMember(
     @Param('id', ParseIntPipe) id: number,

@@ -23,7 +23,7 @@ export class Permission extends Model<Permission> {
   })
   declare permissionId: number;
 
-  @ApiProperty({ example: 'projects:create' })
+  @ApiProperty({ example: 'PROJECTS_VIEW' })
   @Column({ field: 'name', type: DataType.STRING(100), allowNull: false })
   declare name: string;
 

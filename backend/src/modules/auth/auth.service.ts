@@ -86,7 +86,7 @@ export class AuthService {
 
       // Same error for "no such user" and "wrong password" — don't let an
       // attacker use this endpoint to discover which emails are registered.
-      if (!user?.passwordHash) {
+      if (!user?.passwordHash || !user.isActive) {
         throw new UnauthorizedException('Invalid email or password');
       }
 
@@ -172,6 +172,13 @@ export class AuthService {
 
       if (!user) {
         throw new UnauthorizedException('User no longer exists');
+      }
+      if (!user.isActive) {
+        await this.refreshTokenModel.update(
+          { revoked: true },
+          { where: { userId: user.userId, revoked: false } },
+        );
+        throw new UnauthorizedException('Account is disabled');
       }
 
       // Rotation: this token is now spent.
@@ -420,6 +427,10 @@ export class AuthService {
             defaultRole,
           );
         }
+      }
+
+      if (!user.isActive) {
+        throw new UnauthorizedException('Account is disabled');
       }
 
       const tokens = await this.issueTokens(user);

@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
-import { IIssueDetail, IProjectDetail } from '@flowdesk/shared';
+import { IIssueDetail, IProjectDetail, Permission } from '@flowdesk/shared';
 import { ProjectsApiService } from '../../services/projects-api.service';
 import { CreateIssueComponent } from '../../../issues/pages/create-issue/create-issue.component';
 import { DrawerContainerComponent } from '../../../../shared/atoms/drawer-container/drawer-container.component';
@@ -39,8 +39,8 @@ export class ProjectOverviewComponent {
   readonly getAvatarColorIndex = getAvatarColorIndex;
   private readonly createIssueForm = viewChild.required(CreateIssueComponent);
 
-  canManageIssues = computed(() => this.authService.hasPermission('issues:manage'));
-  canManageMembers = computed(() => this.authService.hasPermission('projects:manage'));
+  canManageIssues = computed(() => this.authService.hasPermission(Permission.ISSUES_MANAGE));
+  canManageMembers = computed(() => this.authService.hasPermission(Permission.PROJECTS_MANAGE));
   projectId = signal(0);
   project = signal<IProjectDetail | null>(null);
   issues = signal<IIssueDetail[]>([]);

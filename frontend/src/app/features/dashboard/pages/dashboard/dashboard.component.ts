@@ -1,5 +1,5 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
-import { IDashboardOverview } from '@flowdesk/shared';
+import { IDashboardOverview, Permission } from '@flowdesk/shared';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { DashboardService } from '../../services/dashboard.service';
 import { WelcomeBannerComponent } from '../../components/welcome-banner/welcome-banner.component';
@@ -37,7 +37,7 @@ export class DashboardComponent implements OnInit {
   // of "which project is selected" anywhere in the app.
   selectedProjectId = this.projectContext.selectedProjectId;
 
-  canCreateProject = computed(() => this.authService.hasPermission('projects:manage'));
+  canCreateProject = computed(() => this.authService.hasPermission(Permission.PROJECTS_MANAGE));
 
   filteredProjects = computed(() => {
     const all = this.overview()?.projects ?? [];

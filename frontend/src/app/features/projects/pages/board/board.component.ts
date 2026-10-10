@@ -17,7 +17,7 @@ import {
   moveItemInArray,
   transferArrayItem,
 } from '@angular/cdk/drag-drop';
-import { getError, IIssueDetail, IssueStatus } from '@flowdesk/shared';
+import { getError, IIssueDetail, IssueStatus, Permission } from '@flowdesk/shared';
 import { IssuesApiService } from '../../../issues/services/issues-api.service';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { getAvatarColorIndex, getInitials } from '../../../../shared/utils/get-initials';
@@ -65,7 +65,7 @@ const COLUMN_DEFINITIONS: { status: IssueStatus; title: string }[] = [
 export class BoardComponent implements OnInit, OnDestroy {
   private readonly createIssueForm = viewChild.required(CreateIssueComponent);
 
-  canManageIssues = computed(() => this.authService.hasPermission('issues:manage'));
+  canManageIssues = computed(() => this.authService.hasPermission(Permission.ISSUES_MANAGE));
   projectId = 0;
   isLoading = signal(true);
   errorMessage = signal<string | null>(null);

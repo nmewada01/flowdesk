@@ -1,5 +1,6 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { IFeatureSetting, SettingCategory } from '@flowdesk/shared';
+import { RouterLink } from '@angular/router';
 import { SettingsApiService } from '../../services/settings-api.service';
 
 const CATEGORY_LABELS: Record<SettingCategory, string> = {
@@ -11,6 +12,7 @@ const CATEGORY_LABELS: Record<SettingCategory, string> = {
 
 @Component({
   selector: 'app-admin-settings',
+  imports: [RouterLink],
   templateUrl: './admin-settings.component.html',
   styleUrl: './admin-settings.component.scss',
 })
@@ -28,7 +30,11 @@ export class AdminSettingsComponent implements OnInit {
     () => this.settings().find((s) => s.category === this.selectedCategory()) ?? null,
   );
 
-  async ngOnInit(): Promise<void> {
+  ngOnInit(): void {
+    void this.loadSettings();
+  }
+
+  private async loadSettings(): Promise<void> {
     this.settings.set(await this.settingsApi.findAllSettings());
     this.isLoading.set(false);
   }

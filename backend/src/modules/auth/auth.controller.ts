@@ -1,4 +1,4 @@
-import { IAuthResponse } from '@flowdesk/shared';
+import { IAuthResponse, Permission } from '@flowdesk/shared';
 import {
   Body,
   Controller,
@@ -116,7 +116,7 @@ export class AuthController {
   }
 
   @UseGuards(JwtAuthGuard, PermissionsGuard)
-  @RequirePermissions('users:manage')
+  @RequirePermissions(Permission.USERS_MANAGE)
   @Get('admin-only')
   adminOnly(@CurrentUser() user: JwtPayload) {
     return { message: `Hello ${user.email}, you have users:manage`, user };

@@ -1,6 +1,8 @@
 <div class="admin-page">
   <aside class="admin-nav">
-    <h3>Settings</h3>
+    <h3>Admin</h3>
+    <a class="admin-nav-link" routerLink="/admin/access">Access control</a>
+    <h3>Feature settings</h3>
     @for (category of categories; track category) {
       <button
         type="button"
@@ -30,6 +32,7 @@
           <label class="switch">
             <input
               type="checkbox"
+              [attr.aria-label]="'Activity logging for ' + categoryLabels[setting.category]"
               [checked]="setting.activityEnabled"
               [disabled]="isSaving()"
               (change)="onToggle('activityEnabled', $any($event.target).checked)"
@@ -46,6 +49,7 @@
           <label class="switch">
             <input
               type="checkbox"
+              [attr.aria-label]="'Email notifications for ' + categoryLabels[setting.category]"
               [checked]="setting.emailEnabled"
               [disabled]="isSaving()"
               (change)="onToggle('emailEnabled', $any($event.target).checked)"

@@ -81,6 +81,7 @@ export class AuthService {
   }
 
   hasPermission(permission: string): boolean {
+    console.log('permissionSet', this.permissionSet());
     return this.permissionSet().has(permission);
   }
 }

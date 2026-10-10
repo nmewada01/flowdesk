@@ -81,10 +81,10 @@
       ('viewer', 'Read-only access');
 
     INSERT INTO flowdesk.permissions (name, description) VALUES
-      ('users:read',       'View users'),
-      ('users:manage',     'Create, update, deactivate users'),
-      ('projects:read',    'View projects'),
-      ('projects:manage',  'Create, update, delete projects');
+      ('USERS_VIEW',       'View users'),
+      ('USERS_MANAGE',     'Create, update, deactivate users'),
+      ('PROJECTS_VIEW',    'View projects'),
+      ('PROJECTS_MANAGE',  'Create, update, delete projects');
 
     -- admin: every permission
     INSERT INTO flowdesk.role_permissions (role_id, permission_id)
@@ -96,13 +96,13 @@
     INSERT INTO flowdesk.role_permissions (role_id, permission_id)
     SELECT r.role_id, p.permission_id
     FROM flowdesk.roles r, flowdesk.permissions p
-    WHERE r.name = 'member' AND p.name IN ('projects:read', 'projects:manage', 'users:read');
+    WHERE r.name = 'member' AND p.name IN ('PROJECTS_VIEW', 'PROJECTS_MANAGE', 'USERS_VIEW');
 
     -- viewer: read-only
     INSERT INTO flowdesk.role_permissions (role_id, permission_id)
     SELECT r.role_id, p.permission_id
     FROM flowdesk.roles r, flowdesk.permissions p
-    WHERE r.name = 'viewer' AND p.name IN ('projects:read', 'users:read');
+    WHERE r.name = 'viewer' AND p.name IN ('PROJECTS_VIEW', 'USERS_VIEW');
   
 
     -- Down Migration

@@ -1,0 +1,219 @@
+<main class="access-page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Administration</p>
+      <h1>Access control</h1>
+      <p class="page-subtitle">Users, roles, and effective permissions</p>
+    </div>
+    @if (canManageSettings()) {
+      <a class="settings-link" routerLink="/admin/settings">Feature settings</a>
+    }
+  </header>
+
+  @if (errorMessage()) {
+    <div class="error-banner" role="alert">{{ errorMessage() }}</div>
+  }
+
+  @if (isLoading()) {
+    <p class="loading-state">Loading access data...</p>
+  } @else if (!canManageUsers() && !canManageRoles()) {
+    <p class="empty-state">You do not have permission to manage users or roles.</p>
+  } @else {
+    <div class="section-tabs" aria-label="Access control sections" role="tablist">
+      @if (canManageUsers()) {
+        <button
+          type="button"
+          role="tab"
+          [attr.aria-selected]="activeSection() === 'users'"
+          [class.active]="activeSection() === 'users'"
+          (click)="activeSection.set('users')"
+        >
+          Users <span>{{ users().length }}</span>
+        </button>
+      }
+      @if (canManageRoles()) {
+        <button
+          type="button"
+          role="tab"
+          [attr.aria-selected]="activeSection() === 'roles'"
+          [class.active]="activeSection() === 'roles'"
+          (click)="activeSection.set('roles')"
+        >
+          Roles <span>{{ roles().length }}</span>
+        </button>
+      }
+    </div>
+
+    @if (activeSection() === 'users' && canManageUsers()) {
+      <section class="section-content" aria-label="User access">
+        <div class="section-heading">
+          <div>
+            <h2>Users</h2>
+            <p>Review account status, assigned roles, and effective permissions.</p>
+          </div>
+          <label class="search-field">
+            <span>Search users</span>
+            <input
+              type="search"
+              [value]="search()"
+              (input)="search.set($any($event.target).value)"
+              placeholder="Name, email, or role"
+            />
+          </label>
+        </div>
+
+        <div class="table-scroll">
+          <table class="user-table">
+            <thead>
+              <tr>
+                <th scope="col">User</th>
+                <th scope="col">Roles</th>
+                <th scope="col">Effective permissions</th>
+                <th scope="col">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (user of filteredUsers(); track user.userId) {
+                <tr>
+                  <td>
+                    <div class="user-name">{{ user.name }}</div>
+                    <div class="user-email">{{ user.email }}</div>
+                    @if (isCurrentUser(user)) {
+                      <span class="current-user-label">Your account</span>
+                    }
+                  </td>
+                  <td class="role-cell">
+                    <div class="role-summary">
+                      @if (user.roles.length) {
+                        @for (role of user.roles; track role) {
+                          <span>{{ role }}</span>
+                        }
+                      } @else {
+                        <span class="muted">No roles</span>
+                      }
+                    </div>
+                    @if (canManageRoles()) {
+                      <details class="inline-editor">
+                        <summary>Manage roles</summary>
+                        <div class="editor-list">
+                          @for (role of roles(); track role.roleId) {
+                            <label class="check-row">
+                              <input
+                                type="checkbox"
+                                [checked]="hasRole(user, role.roleId)"
+                                [disabled]="
+                                  isCurrentUser(user) || saving() === 'user-' + user.userId
+                                "
+                                (change)="
+                                  toggleUserRole(user, role.roleId, $any($event.target).checked)
+                                "
+                              />
+                              <span>{{ role.name }}</span>
+                            </label>
+                          }
+                          @if (!roles().length) {
+                            <span class="muted">No roles available</span>
+                          }
+                        </div>
+                      </details>
+                    } @else {
+                      <span class="muted">Role changes require role-management access</span>
+                    }
+                  </td>
+                  <td>
+                    <div class="permission-summary">
+                      @for (permission of user.permissions; track permission) {
+                        <span>{{ permissionLabel(permission) }}</span>
+                      }
+                      @if (!user.permissions.length) {
+                        <span class="muted">No permissions</span>
+                      }
+                    </div>
+                  </td>
+                  <td>
+                    <label class="status-control">
+                      <input
+                        type="checkbox"
+                        [checked]="user.isActive"
+                        [disabled]="isCurrentUser(user) || saving() === 'user-' + user.userId"
+                        [attr.aria-label]="'Active account for ' + user.name"
+                        (change)="toggleUserStatus(user, $any($event.target).checked)"
+                      />
+                      <span [class.inactive]="!user.isActive">
+                        {{ user.isActive ? 'Active' : 'Disabled' }}
+                      </span>
+                    </label>
+                    @if (saving() === 'user-' + user.userId) {
+                      <span class="saving-note">Saving...</span>
+                    }
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td class="empty-cell" colspan="4">No users match your search.</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+
+    @if (activeSection() === 'roles' && canManageRoles()) {
+      <section class="section-content" aria-label="Role permissions">
+        <div class="section-heading role-heading">
+          <div>
+            <h2>Roles</h2>
+            <p>Choose the permissions granted to each role.</p>
+          </div>
+          <span class="permission-count">{{ permissions().length }} permissions</span>
+        </div>
+
+        <div class="role-list">
+          @for (role of roles(); track role.roleId) {
+            <article class="role-row">
+              <div class="role-identity">
+                <h3>{{ role.name }}</h3>
+                <p>{{ role.description || 'No description' }}</p>
+                <span>{{ role.permissionIds.length }} assigned</span>
+              </div>
+              <details class="role-permission-editor">
+                <summary>
+                  {{ saving() === 'role-' + role.roleId ? 'Saving...' : 'Edit permissions' }}
+                </summary>
+                <div class="permission-grid">
+                  @for (permission of permissions(); track permission.permissionId) {
+                    <label class="permission-option">
+                      <input
+                        type="checkbox"
+                        [checked]="hasPermission(role, permission.permissionId)"
+                        [disabled]="saving() === 'role-' + role.roleId"
+                        (change)="
+                          toggleRolePermission(
+                            role,
+                            permission.permissionId,
+                            $any($event.target).checked
+                          )
+                        "
+                      />
+                      <span>
+                        <strong>{{ permission.name }}</strong>
+                        @if (permission.description) {
+                          <small>{{ permission.description }}</small>
+                        }
+                      </span>
+                    </label>
+                  } @empty {
+                    <p class="muted">No permissions found in the database.</p>
+                  }
+                </div>
+              </details>
+            </article>
+          } @empty {
+            <p class="empty-state">No roles found.</p>
+          }
+        </div>
+      </section>
+    }
+  }
+</main>

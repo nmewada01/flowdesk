@@ -3,7 +3,7 @@ import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angula
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { IComment, IIssueDetail, IProjectMember, IssueStatus } from '@flowdesk/shared';
+import { IComment, IIssueDetail, IProjectMember, IssueStatus, Permission } from '@flowdesk/shared';
 import { CommentsApiService } from '../../comments-api.service';
 import { IssuesApiService } from '../../services/issues-api.service';
 import { ProjectsApiService } from '../../../projects/services/projects-api.service';
@@ -44,7 +44,7 @@ interface MentionState {
 export class IssueDetailComponent implements OnInit {
   readonly getInitials = getInitials;
   readonly getAvatarColorIndex = getAvatarColorIndex;
-  canManageIssues = computed(() => this.authService.hasPermission('issues:manage'));
+  canManageIssues = computed(() => this.authService.hasPermission(Permission.ISSUES_MANAGE));
   issue = signal<IIssueDetail | null>(null);
   comments = signal<IComment[]>([]);
   threadedComments = computed(() => this.buildThreads(this.comments()));

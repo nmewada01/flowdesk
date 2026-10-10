@@ -29,9 +29,9 @@ export class PermissionsGuard implements CanActivate {
     if (!required || required.length === 0) return true;
 
     const { user } = context.switchToHttp().getRequest<RequestWithUser>();
-    const granted = await this.rolesService.getPermissionNamesForRoles(
-      user.roles,
-    );
+    const granted =
+      user.permissions ??
+      (await this.rolesService.getPermissionNamesForUser(user.sub));
     const hasAll = required.every((perm) => granted.includes(perm));
 
     if (!hasAll) {

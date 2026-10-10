@@ -13,12 +13,12 @@
   </div>
 
   <div class="topbar-right">
-    @if (authService.hasPermission('settings:manage')) {
+    @if (hasAdminAccess()) {
       <a
-        routerLink="/admin/settings"
+        routerLink="/admin/access"
         class="admin-link"
-        aria-label="Admin settings"
-        title="Admin settings"
+        aria-label="Admin access control"
+        title="Admin access control"
         (click)="isUserMenuOpen.set(false)"
       >
         <i class="fa-solid fa-gear" aria-hidden="true"></i>

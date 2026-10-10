@@ -16,7 +16,7 @@ import { RequirePermissions } from '../auth/decorators/permissions.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { ProjectsService } from '../projects/projects.service';
 import type { JwtPayload } from '../../common/interface/identity.interface';
-import { IComment } from '@flowdesk/shared';
+import { IComment, Permission } from '@flowdesk/shared';
 
 @UseGuards(JwtAuthGuard, PermissionsGuard)
 @Controller('projects/:projectId/issues/:issueId/comments')
@@ -26,7 +26,7 @@ export class CommentsController {
     private readonly projectsService: ProjectsService,
   ) {}
 
-  @RequirePermissions('issues:read')
+  @RequirePermissions(Permission.ISSUES_VIEW)
   @Get()
   async findAll(
     @Param('projectId', ParseIntPipe) projectId: number,
@@ -41,10 +41,10 @@ export class CommentsController {
     );
   }
 
-  // issues:manage (not issues:read) on purpose — viewers can read
+  // ISSUES_MANAGE (not ISSUES_VIEW) on purpose — viewers can read
   // discussions but shouldn't be able to add to them, same split as
   // issue creation/updates.
-  @RequirePermissions('issues:manage')
+  @RequirePermissions(Permission.ISSUES_MANAGE)
   @Post()
   async create(
     @Param('projectId', ParseIntPipe) projectId: number,
@@ -61,7 +61,7 @@ export class CommentsController {
     );
   }
 
-  @RequirePermissions('issues:read')
+  @RequirePermissions(Permission.ISSUES_VIEW)
   @Post(':commentId/replies')
   async reply(
     @Param('projectId', ParseIntPipe) projectId: number,
@@ -80,7 +80,7 @@ export class CommentsController {
     );
   }
 
-  @RequirePermissions('issues:read')
+  @RequirePermissions(Permission.ISSUES_VIEW)
   @Delete(':commentId')
   async delete(
     @Param('projectId', ParseIntPipe) projectId: number,

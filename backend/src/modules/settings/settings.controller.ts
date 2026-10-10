@@ -1,5 +1,5 @@
 import { Body, Controller, Get, Param, Patch, UseGuards } from '@nestjs/common';
-import { SettingCategory } from '@flowdesk/shared';
+import { Permission, SettingCategory } from '@flowdesk/shared';
 import { SettingsService } from './settings.service';
 import { UpdateFeatureSettingDto } from './dto/update-feature-setting.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
@@ -9,7 +9,7 @@ import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import type { JwtPayload } from '../../common/interface/identity.interface';
 
 @UseGuards(JwtAuthGuard, PermissionsGuard)
-@RequirePermissions('settings:manage')
+@RequirePermissions(Permission.ADMIN_MANAGE)
 @Controller('settings')
 export class SettingsController {
   constructor(private readonly settingsService: SettingsService) {}

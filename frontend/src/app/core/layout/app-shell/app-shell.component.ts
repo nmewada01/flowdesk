@@ -1,6 +1,6 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
-import { IProjectDetail, IProjectSummary } from '@flowdesk/shared';
+import { IProjectDetail, IProjectSummary, Permission } from '@flowdesk/shared';
 import { AuthService } from '../../auth/auth.service';
 import { ProjectsApiService } from '../../../features/projects/services/projects-api.service';
 import { CreateProjectDrawerService } from '../../../features/projects/services/create-project-drawer.service';
@@ -38,6 +38,10 @@ export class AppShellComponent implements OnInit {
   readonly authService = inject(AuthService);
   readonly createProjectDrawer = inject(CreateProjectDrawerService);
   readonly themeService = inject(ThemeService);
+
+  hasAdminAccess(): boolean {
+    return this.authService.hasPermission(Permission.ADMIN_VIEW);
+  }
 
   async ngOnInit(): Promise<void> {
     await this.loadProjects();
