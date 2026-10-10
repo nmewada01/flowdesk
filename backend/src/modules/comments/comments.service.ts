@@ -19,6 +19,7 @@ import { CommentMentionModel } from './models/comment-mention.model';
 import { ProjectMember } from '../projects/models/project-member.model';
 import { resolveCommentRecipients } from './comment-recipient-resolver';
 import { extractMentionHandles } from './mention-parser';
+import { CommentAccessOptions } from './interface/comment-recipient.interface';
 
 @Injectable()
 export class CommentsService {
@@ -230,7 +231,7 @@ export class CommentsService {
 
   private toComment(
     comment: CommentModel,
-    access: { isMentioned?: boolean; canDelete?: boolean } = {},
+    access: CommentAccessOptions = {},
   ): IComment {
     return {
       commentId: comment.commentId,

@@ -3,7 +3,7 @@ import {
   renderActivityEmail,
   renderCommentEmail,
 } from './email-notification.service';
-import { CommentEmailPayload } from './email-notification.types';
+import { CommentEmailPayload } from './interface/email-notification.types';
 import * as nodemailer from 'nodemailer';
 
 jest.mock('nodemailer', () => ({ createTransport: jest.fn() }));

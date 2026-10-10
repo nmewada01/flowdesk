@@ -4,6 +4,7 @@ import { RouterModule } from '@angular/router';
 import { IIssueDetail, IssueStatus } from '@flowdesk/shared';
 import { BadgeComponent } from '../../../../shared/atoms/badge/badge.component';
 import { getAvatarColorIndex, getInitials } from '../../../../shared/utils/get-initials';
+import { AssigneeOption } from '../../interface/issues-table.interface';
 
 type IssueSortField = 'key' | 'title' | 'status' | 'priority' | 'assignee' | 'dueDate';
 
@@ -31,7 +32,7 @@ export class IssuesTableComponent {
       if (issue.assigneeId === null) hasUnassigned = true;
       else if (issue.assigneeName) assignees.set(issue.assigneeId, issue.assigneeName);
     }
-    const options: { id: number | null; name: string }[] = [...assignees].map(([id, name]) => ({
+    const options: AssigneeOption[] = [...assignees].map(([id, name]) => ({
       id,
       name,
     }));

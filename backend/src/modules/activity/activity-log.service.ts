@@ -11,21 +11,12 @@ import { ProjectModel } from '../projects/models/project.model';
 import { UserModel } from '../users/models/user.model';
 import { ActivityLogModel } from './models/activity-log.model';
 import { SettingsService } from '../settings/settings.service';
+import {
+  ActivityCursor,
+  RecentActivityQuery,
+} from './interface/activity-log.interface';
 
 const MAX_ACTIVITY_LIMIT = 50;
-
-interface RecentActivityQuery {
-  cursor?: string;
-  limit: number;
-  query?: string;
-  type?: ActivityType;
-  projectId?: string;
-}
-
-interface ActivityCursor {
-  createdAt: string;
-  activityId: number;
-}
 
 @Injectable()
 export class ActivityLogService {

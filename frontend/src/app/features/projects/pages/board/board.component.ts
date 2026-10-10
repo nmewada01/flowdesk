@@ -24,21 +24,18 @@ import { getAvatarColorIndex, getInitials } from '../../../../shared/utils/get-i
 import { BadgeComponent } from '../../../../shared/atoms/badge/badge.component';
 import { SkeletonComponent } from '../../../../shared/atoms/skeleton/skeleton.component';
 import { IssuesTableComponent } from '../../../issues/components/issues-table/issues-table.component';
-import { IssueViewToggleComponent } from '../../components/issue-view-toggle/issue-view-toggle.component';
+import {
+  IssueViewToggleComponent,
+  IssueView,
+} from '../../components/issue-view-toggle/issue-view-toggle.component';
 import { CreateIssueComponent } from '../../../issues/pages/create-issue/create-issue.component';
 import { DrawerContainerComponent } from '../../../../shared/atoms/drawer-container/drawer-container.component';
 import { RightDrawerComponent } from '../../../../shared/atoms/right-drawer/right-drawer.component';
 import { BoardSocketService } from '../../services/board-socket.service';
+import { BoardColumn, BoardColumnDefinition } from '../../interface/board.interface';
+import { IssueStatusChangedEvent } from '../../interface/board-socket.interface';
 
-interface BoardColumn {
-  status: IssueStatus;
-  title: string;
-  issues: IIssueDetail[];
-}
-
-type IssueView = 'board' | 'table';
-
-const COLUMN_DEFINITIONS: { status: IssueStatus; title: string }[] = [
+const COLUMN_DEFINITIONS: BoardColumnDefinition[] = [
   { status: 'todo', title: 'To Do' },
   { status: 'in-progress', title: 'In Progress' },
   { status: 'qa', title: 'QA' },
@@ -124,11 +121,7 @@ export class BoardComponent implements OnInit, OnDestroy {
     }
   }
 
-  private handleRemoteStatusChange(event: {
-    issueId: number;
-    status: IssueStatus;
-    updatedBy: number;
-  }): void {
+  private handleRemoteStatusChange(event: IssueStatusChangedEvent): void {
     if (event.updatedBy === this.authService.currentUser()?.userId) return;
     if (!COLUMN_DEFINITIONS.some((column) => column.status === event.status)) return;
 

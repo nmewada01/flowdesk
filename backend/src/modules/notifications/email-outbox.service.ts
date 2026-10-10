@@ -7,15 +7,8 @@ import {
 import { InjectConnection, InjectModel } from '@nestjs/sequelize';
 import { Sequelize } from 'sequelize-typescript';
 import { EmailOutboxModel } from './models/email-outbox.model';
-import { EmailPayload } from './email-notification.types';
 import { EmailNotificationService } from './email-notification.service';
-
-interface ClaimedEmail {
-  email_outbox_id: number;
-  recipient_email: string;
-  payload: EmailPayload;
-  attempts: number;
-}
+import { ClaimedEmail } from './interface/email-outbox.interface';
 
 const MAX_ATTEMPTS = 10;
 const POLL_INTERVAL_MS = 5000;

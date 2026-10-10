@@ -3,21 +3,18 @@ import { InjectConnection, InjectModel } from '@nestjs/sequelize';
 import { INotificationItem } from '@flowdesk/shared';
 import { Transaction } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
-import {
-  CommentRecipient,
-  CommentNotificationType,
-} from '../comments/comment-recipient-resolver';
-import { CommentModel } from '../comment.model';
+import { CommentNotificationType } from '../comments/comment-recipient-resolver';
 import { IssueModel } from '../issues/model/issue.model';
 import { UserModel } from '../users/models/user.model';
 import {
   ActivityEmailAction,
   ActivityEmailPayload,
   CommentEmailPayload,
-} from './email-notification.types';
+} from './interface/email-notification.types';
 import { EmailOutboxModel } from './models/email-outbox.model';
 import { NotificationModel } from './models/notification.model';
 import { SettingsService } from '../settings/settings.service';
+import { CreateCommentNotificationsEvent } from './interface/comment-notification.interface';
 
 const RECENT_NOTIFICATIONS_LIMIT = 20;
 
@@ -106,16 +103,7 @@ export class NotificationsService {
   }
 
   async createCommentNotifications(
-    event: {
-      actorId: number;
-      actorName: string;
-      projectId: number;
-      issue: IssueModel;
-      comment: CommentModel;
-      parentComment: CommentModel | null;
-      mentionedUsers: UserModel[];
-      recipients: Array<CommentRecipient & { name: string; email: string }>;
-    },
+    event: CreateCommentNotificationsEvent,
     transaction: Transaction,
   ): Promise<void> {
     const isEmailEnabled =

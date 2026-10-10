@@ -19,10 +19,10 @@ import type {
   BoardMemberRemoved,
 } from './board-realtime.events';
 import { BoardRealtimeEvents } from './board-realtime-events.service';
-
-interface BoardSocketData {
-  user?: JwtPayload;
-}
+import type {
+  BoardSocketData,
+  ProjectRoomPayload,
+} from './interface/board-gateway.interface';
 
 type BoardSocket = Socket<
   DefaultEventsMap,
@@ -110,7 +110,7 @@ export class BoardGateway
   @SubscribeMessage('joinProject')
   async joinProject(
     @ConnectedSocket() client: BoardSocket,
-    @MessageBody() payload: { projectId?: unknown },
+    @MessageBody() payload: ProjectRoomPayload,
   ): Promise<void> {
     const user = this.authenticatedUser(client);
     const projectId = this.readProjectId(payload?.projectId);
@@ -125,7 +125,7 @@ export class BoardGateway
   @SubscribeMessage('leaveProject')
   async leaveProject(
     @ConnectedSocket() client: BoardSocket,
-    @MessageBody() payload: { projectId?: unknown },
+    @MessageBody() payload: ProjectRoomPayload,
   ): Promise<void> {
     this.authenticatedUser(client);
     await client.leave(

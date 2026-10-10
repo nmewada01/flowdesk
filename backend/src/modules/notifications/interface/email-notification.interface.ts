@@ -1,4 +1,4 @@
-import { CommentNotificationType } from '../comments/comment-recipient-resolver';
+import { CommentNotificationType } from '../../comments/interface/comment-recipient.interface';
 
 export interface CommentEmailPayload {
   recipientName: string;
@@ -18,9 +18,6 @@ export interface CommentEmailPayload {
   timestamp: string;
 }
 
-export type ActivityEmailAction =
-  'added' | 'removed' | 'assigned' | 'mentioned' | 'updated';
-
 export interface ActivityEmailPayload {
   kind: 'activity';
   action: ActivityEmailAction;
@@ -34,10 +31,11 @@ export interface ActivityEmailPayload {
   timestamp: string;
 }
 
-export type EmailPayload = CommentEmailPayload | ActivityEmailPayload;
-
 export interface RenderedEmail {
   subject: string;
   text: string;
   html: string;
 }
+
+export type ActivityEmailAction =
+  'added' | 'removed' | 'assigned' | 'mentioned' | 'updated';

@@ -4,18 +4,9 @@ import {
   ActivityEmailPayload,
   CommentEmailPayload,
   EmailPayload,
-} from './email-notification.types';
-
-export interface EmailTemplateContent {
-  subject: string;
-  message: string;
-  contextLabel: string;
-  contextValue: string;
-  detail?: string | null;
-  quote?: string | null;
-  parentCommentContent?: string | null;
-  mentionedUsers?: string[];
-}
+} from './interface/email-notification.types';
+import { EmailTemplateContent } from './interface/email-template.interface';
+export type { EmailTemplateContent } from './interface/email-template.interface';
 
 type ActivityTemplateRegistry = Record<
   ActivityEmailAction,

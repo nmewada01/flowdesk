@@ -1,12 +1,6 @@
 import { Injectable } from '@angular/core';
 import { environment } from '../../../environments/environment';
-
-declare global {
-  interface Window {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    google?: any;
-  }
-}
+import { GoogleIdentityCredentialResponse } from './interface/google-identity.interface';
 
 @Injectable({ providedIn: 'root' })
 export class GoogleIdentityService {
@@ -23,7 +17,7 @@ export class GoogleIdentityService {
     if (!this.initialized) {
       window.google.accounts.id.initialize({
         client_id: environment.GOOGLE_CLIENT_ID,
-        callback: (response: { credential: string }) => onCredential(response.credential),
+        callback: (response: GoogleIdentityCredentialResponse) => onCredential(response.credential),
       });
       this.initialized = true;
     }

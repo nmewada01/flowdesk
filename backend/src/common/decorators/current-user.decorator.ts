@@ -1,10 +1,6 @@
 import { createParamDecorator, ExecutionContext } from '@nestjs/common';
-import { Request } from 'express';
 import { JwtPayload } from '../interface/identity.interface';
-
-interface RequestWithUser extends Request {
-  user: JwtPayload;
-}
+import { RequestWithUser } from '../interface/request-with-user.interface';
 
 export const CurrentUser = createParamDecorator(
   (_: unknown, ctx: ExecutionContext): JwtPayload => {

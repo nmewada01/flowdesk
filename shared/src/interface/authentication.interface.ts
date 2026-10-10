@@ -44,6 +44,19 @@ export interface IRefreshToken {
   refreshToken: string;
 }
 
+export interface IPasswordResetRequest {
+  email: string;
+}
+
+export interface IResetPasswordRequest {
+  token: string;
+  password: string;
+}
+
+export interface IMessageResponse {
+  message: string;
+}
+
 export interface IRefreshTokenAttributes {
   refreshTokenId: number;
   tokenHash: string;

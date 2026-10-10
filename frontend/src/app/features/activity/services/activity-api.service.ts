@@ -2,19 +2,13 @@ import { inject, Injectable } from '@angular/core';
 import { getError, IActivityPage, IResponse } from '@flowdesk/shared';
 import { ACTIVITY_API } from '../api-url';
 import { HttpService } from '../../../core/services/http.service';
+import { ActivityQueryOptions } from '../interface/activity-api.interface';
 
 @Injectable({ providedIn: 'root' })
 export class ActivityApiService {
   private readonly httpService = inject(HttpService);
 
-  async findMine(
-    options: {
-      cursor?: string;
-      projectId?: number | null;
-      query?: string;
-      type?: string;
-    } = {},
-  ): Promise<IActivityPage> {
+  async findMine(options: ActivityQueryOptions = {}): Promise<IActivityPage> {
     try {
       const params = new URLSearchParams();
       if (options.cursor) params.set('cursor', options.cursor);

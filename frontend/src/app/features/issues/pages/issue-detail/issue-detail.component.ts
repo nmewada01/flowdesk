@@ -13,19 +13,7 @@ import { ButtonComponent } from '../../../../shared/atoms/button/button.componen
 import { EmptyStateComponent } from '../../../../shared/atoms/empty-state/empty-state.component';
 import { SkeletonComponent } from '../../../../shared/atoms/skeleton/skeleton.component';
 import { getAvatarColorIndex, getInitials } from '../../../../shared/utils/get-initials';
-
-interface CommentThread extends IComment {
-  replies: CommentThread[];
-}
-
-interface MentionState {
-  editor: 'comment' | 'reply';
-  start: number;
-  end: number;
-  query: string;
-  left: number;
-  top: number;
-}
+import { CommentThread, MentionState } from '../../interface/issue-detail.interface';
 
 @Component({
   selector: 'app-issue-detail',

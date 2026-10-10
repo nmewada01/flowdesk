@@ -1,18 +1,13 @@
-export type CommentNotificationType =
-  'comment_created' | 'comment_replied' | 'user_mentioned';
-
-export interface CommentRecipientInput {
-  actorId: number;
-  reporterId: number;
-  assigneeId: number | null;
-  parentAuthorId: number | null;
-  mentionedUserIds: number[];
-}
-
-export interface CommentRecipient {
-  userId: number;
-  type: CommentNotificationType;
-}
+import {
+  CommentNotificationType,
+  CommentRecipient,
+  CommentRecipientInput,
+} from './interface/comment-recipient.interface';
+export type {
+  CommentNotificationType,
+  CommentRecipient,
+  CommentRecipientInput,
+} from './interface/comment-recipient.interface';
 
 export function resolveCommentRecipients(
   input: CommentRecipientInput,

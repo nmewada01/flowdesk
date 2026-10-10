@@ -9,7 +9,7 @@ import {
   CommentEmailPayload,
   EmailPayload,
   RenderedEmail,
-} from './email-notification.types';
+} from './interface/email-notification.types';
 import {
   EmailTemplateContent,
   resolveEmailTemplate,

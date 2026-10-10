@@ -5,14 +5,9 @@ import {
   Injectable,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { Request } from 'express';
+import { RequestWithUser } from '../../../common/interface/request-with-user.interface';
 import { RolesService } from '../../roles/roles.service';
 import { PERMISSIONS_KEY } from '../decorators/permissions.decorator';
-import { JwtPayload } from '../../../common/interface/identity.interface';
-
-interface RequestWithUser extends Request {
-  user: JwtPayload;
-}
 
 @Injectable()
 export class PermissionsGuard implements CanActivate {

@@ -22,14 +22,9 @@ import { CreateIssueDto } from './dto/create-issue.dto';
 import { UpdateIssueDto } from './dto/update-issue.dto';
 import { IssueModel } from './model/issue.model';
 import { BoardRealtimeEvents } from '../board-realtime/board-realtime-events.service';
+import { IssueTrendCountRow } from './interface/issues.interface';
 
 const OPEN_ISSUE_STATUSES: IssueStatus[] = ['todo', 'in-progress', 'qa'];
-
-interface IssueTrendCountRow {
-  projectId: number;
-  date: string | Date;
-  count: number | string;
-}
 
 @Injectable()
 export class IssuesService {

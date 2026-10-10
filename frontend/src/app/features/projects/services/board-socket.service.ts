@@ -1,16 +1,10 @@
 import { Injectable, inject } from '@angular/core';
-import { IssueStatus } from '@flowdesk/shared';
 import { Observable, Subject } from 'rxjs';
 import { io, Socket } from 'socket.io-client';
 import { AuthService } from '../../../core/auth/auth.service';
 import { TokenStorageService } from '../../../core/auth/token-storage.service';
 import { environment } from '../../../../environments/environment';
-
-export interface IssueStatusChangedEvent {
-  issueId: number;
-  status: IssueStatus;
-  updatedBy: number;
-}
+import { IssueStatusChangedEvent } from '../interface/board-socket.interface';
 
 @Injectable({ providedIn: 'root' })
 export class BoardSocketService {
