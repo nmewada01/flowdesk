@@ -2,7 +2,7 @@ textarea {
   box-sizing: border-box;
   width: 100%;
   padding: var(--spacing-10) var(--spacing-12);
-  border: 1px solid var(--fd-border-strong);
+  border: var(--border-width-thin) solid var(--fd-border-strong);
   border-radius: var(--radius-sm);
   font: inherit;
   resize: vertical;
@@ -19,10 +19,10 @@ textarea {
 
 .auth-panel {
   width: 100%;
-  max-width: 400px;
+  max-width: var(--spacing-400);
   padding: var(--spacing-40);
   background: var(--fd-card-bg);
-  border: 1px solid var(--fd-border);
+  border: var(--border-width-thin) solid var(--fd-border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-soft);
 
@@ -50,7 +50,7 @@ textarea {
     box-sizing: border-box;
     width: 100%;
     padding: var(--spacing-10) var(--spacing-12);
-    border: 1px solid var(--fd-border-strong);
+    border: var(--border-width-thin) solid var(--fd-border-strong);
     border-radius: var(--radius-sm);
     font-size: var(--font-size-15);
     transition: all 0.2s ease-in-out;
@@ -58,7 +58,7 @@ textarea {
     &:focus {
       outline: none;
       border-color: var(--fd-blue-strong);
-      box-shadow: 0 0 0 3px var(--fd-blue-soft);
+      box-shadow: 0 0 0 var(--border-width-medium) var(--fd-blue-soft);
     }
 
     &.has-error {
@@ -94,7 +94,7 @@ textarea {
   margin-bottom: var(--spacing-16);
   padding: var(--spacing-10) var(--spacing-12);
   background: var(--fd-danger-soft);
-  border: 1px solid var(--fd-danger-border);
+  border: var(--border-width-thin) solid var(--fd-danger-border);
   border-radius: var(--radius-sm);
   color: var(--fd-danger);
   font-size: var(--font-size-14);

@@ -1,10 +1,12 @@
+@use "../../../../../styles/breakpoints" as breakpoints;
+
 :host {
   display: block;
 }
 
 .access-page {
   margin-inline: auto;
-  padding: 32px clamp(16px, 4vw, 48px) 56px;
+  padding: var(--spacing-32) clamp(var(--spacing-16), 4vw, var(--spacing-48)) var(--spacing-56);
 }
 
 .page-header,
@@ -13,19 +15,19 @@
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 24px;
+  gap: var(--spacing-24);
 }
 
 .page-header {
-  padding-bottom: 24px;
-  border-bottom: 1px solid var(--fd-border);
+  padding-bottom: var(--spacing-24);
+  border-bottom: var(--border-width-thin) solid var(--fd-border);
 }
 
 .eyebrow {
-  margin: 0 0 6px;
+  margin: 0 0 var(--spacing-6);
   color: var(--fd-primary);
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--font-size-12);
+  font-weight: var(--font-weight-bold);
   text-transform: uppercase;
 }
 
@@ -37,9 +39,9 @@ p {
 }
 
 h1 {
-  margin-bottom: 4px;
+  margin-bottom: var(--spacing-4);
   color: var(--fd-text);
-  font-size: 28px;
+  font-size: var(--font-size-24);
 }
 
 .page-subtitle,
@@ -47,14 +49,14 @@ h1 {
 .role-identity p {
   margin-bottom: 0;
   color: var(--fd-text-muted);
-  font-size: 14px;
+  font-size: var(--font-size-14);
 }
 
 .settings-link {
   align-self: center;
   color: var(--fd-primary);
-  font-size: 14px;
-  font-weight: 600;
+  font-size: var(--font-size-14);
+  font-weight: var(--font-weight-semibold);
   text-decoration: none;
 }
 
@@ -64,180 +66,180 @@ h1 {
 
 .section-tabs {
   display: flex;
-  gap: 24px;
-  border-bottom: 1px solid var(--fd-border);
+  gap: var(--spacing-24);
+  border-bottom: var(--border-width-thin) solid var(--fd-border);
 }
 
 .section-tabs button {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 14px 2px 12px;
+  gap: var(--spacing-8);
+  padding: var(--spacing-14) var(--spacing-2) var(--spacing-12);
   color: var(--fd-text-muted);
   background: transparent;
   border: 0;
-  border-bottom: 2px solid transparent;
+  border-bottom: var(--border-width-medium) solid transparent;
   font: inherit;
-  font-size: 14px;
+  font-size: var(--font-size-14);
   cursor: pointer;
 }
 
 .section-tabs button.active {
   color: var(--fd-text);
   border-bottom-color: var(--fd-primary);
-  font-weight: 700;
+  font-weight: var(--font-weight-bold);
 }
 
 .section-tabs button span,
 .permission-count {
   color: var(--fd-text-muted);
-  font-size: 12px;
+  font-size: var(--font-size-12);
 }
 
 .section-content {
-  padding-top: 24px;
+  padding-top: var(--spacing-24);
 }
 
 .section-heading {
   align-items: flex-end;
-  margin-bottom: 20px;
+  margin-bottom: var(--spacing-20);
 }
 
 .section-heading h2 {
-  margin-bottom: 5px;
+  margin-bottom: var(--spacing-4);
   color: var(--fd-text);
-  font-size: 20px;
+  font-size: var(--font-size-20);
 }
 
 .search-field {
   display: grid;
-  gap: 5px;
-  width: min(100%, 300px);
+  gap: var(--spacing-4);
+  width: min(100%, var(--spacing-300));
   color: var(--fd-text-muted);
-  font-size: 12px;
+  font-size: var(--font-size-12);
 }
 
 .search-field input {
-  min-height: 38px;
-  padding: 8px 10px;
+  min-height: var(--spacing-38);
+  padding: var(--spacing-8) var(--spacing-10);
   color: var(--fd-text);
   background: var(--fd-card-bg);
-  border: 1px solid var(--fd-border);
-  border-radius: 5px;
+  border: var(--border-width-thin) solid var(--fd-border);
+  border-radius: var(--radius-sm);
   font: inherit;
-  font-size: 14px;
+  font-size: var(--font-size-14);
 }
 
 .table-scroll {
   overflow-x: auto;
-  border-top: 1px solid var(--fd-border);
+  border-top: var(--border-width-thin) solid var(--fd-border);
 }
 
 .user-table {
   width: 100%;
-  min-width: 840px;
+  min-width: var(--spacing-840);
   border-collapse: collapse;
   text-align: left;
 }
 
 .user-table th {
-  padding: 11px 14px;
+  padding: var(--spacing-12) var(--spacing-14);
   color: var(--fd-text-muted);
   background: var(--fd-bg);
-  font-size: 11px;
-  font-weight: 700;
+  font-size: var(--font-size-11);
+  font-weight: var(--font-weight-bold);
   text-transform: uppercase;
 }
 
 .user-table td {
-  padding: 14px;
-  border-bottom: 1px solid var(--fd-border);
+  padding: var(--spacing-14);
+  border-bottom: var(--border-width-thin) solid var(--fd-border);
   vertical-align: top;
 }
 
 .user-name {
   color: var(--fd-text);
-  font-size: 14px;
-  font-weight: 650;
+  font-size: var(--font-size-14);
+  font-weight: var(--font-weight-semibold);
 }
 
 .user-email,
 .saving-note,
 .current-user-label {
   display: block;
-  margin-top: 4px;
+  margin-top: var(--spacing-4);
   color: var(--fd-text-muted);
-  font-size: 12px;
+  font-size: var(--font-size-12);
 }
 
 .current-user-label {
   color: var(--fd-primary);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
 }
 
 .role-summary,
 .permission-summary {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
-  max-width: 280px;
+  gap: var(--spacing-4);
+  max-width: var(--spacing-280);
 }
 
 .role-summary span,
 .permission-summary span {
-  padding: 3px 6px;
+  padding: var(--spacing-3) var(--spacing-6);
   color: var(--fd-text);
   background: var(--fd-surface-alt);
-  border-radius: 3px;
-  font-size: 11px;
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-11);
   overflow-wrap: anywhere;
 }
 
 .permission-summary span {
   color: var(--fd-text-muted);
   background: transparent;
-  border: 1px solid var(--fd-border);
+  border: var(--border-width-thin) solid var(--fd-border);
   text-transform: lowercase;
 }
 
 .muted {
   color: var(--fd-text-muted);
-  font-size: 12px;
+  font-size: var(--font-size-12);
 }
 
 .inline-editor,
 .role-permission-editor {
-  margin-top: 9px;
+  margin-top: var(--spacing-8);
   color: var(--fd-primary);
-  font-size: 12px;
+  font-size: var(--font-size-12);
 }
 
 .inline-editor summary,
 .role-permission-editor summary {
   width: fit-content;
   cursor: pointer;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
 }
 
 .editor-list {
   display: grid;
-  gap: 8px;
-  min-width: 160px;
-  margin-top: 9px;
-  padding: 10px;
+  gap: var(--spacing-8);
+  min-width: var(--spacing-160);
+  margin-top: var(--spacing-8);
+  padding: var(--spacing-10);
   color: var(--fd-text);
   background: var(--fd-card-bg);
-  border: 1px solid var(--fd-border);
-  border-radius: 4px;
+  border: var(--border-width-thin) solid var(--fd-border);
+  border-radius: var(--radius-sm);
 }
 
 .check-row,
 .status-control {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: var(--spacing-8);
   color: var(--fd-text);
-  font-size: 12px;
+  font-size: var(--font-size-12);
 }
 
 .check-row input,
@@ -248,7 +250,7 @@ h1 {
 
 .status-control {
   white-space: nowrap;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
 }
 
 .status-control .inactive {
@@ -256,11 +258,11 @@ h1 {
 }
 
 .saving-note {
-  margin-left: 22px;
+  margin-left: var(--spacing-22);
 }
 
 .empty-cell {
-  padding: 28px !important;
+  padding: var(--spacing-28) !important;
   color: var(--fd-text-muted);
   text-align: center;
 }
@@ -274,27 +276,27 @@ h1 {
 }
 
 .role-list {
-  border-top: 1px solid var(--fd-border);
+  border-top: var(--border-width-thin) solid var(--fd-border);
 }
 
 .role-row {
   align-items: center;
-  padding: 18px 4px;
-  border-bottom: 1px solid var(--fd-border);
+  padding: var(--spacing-18) var(--spacing-4);
+  border-bottom: var(--border-width-thin) solid var(--fd-border);
 }
 
 .role-identity h3 {
-  margin-bottom: 4px;
+  margin-bottom: var(--spacing-4);
   color: var(--fd-text);
-  font-size: 15px;
+  font-size: var(--font-size-15);
   text-transform: capitalize;
 }
 
 .role-identity > span {
   display: inline-block;
-  margin-top: 8px;
+  margin-top: var(--spacing-8);
   color: var(--fd-text-muted);
-  font-size: 11px;
+  font-size: var(--font-size-11);
 }
 
 .role-permission-editor {
@@ -303,30 +305,30 @@ h1 {
 
 .permission-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(220px, 1fr));
-  gap: 1px;
-  width: min(760px, calc(100vw - 48px));
-  max-height: min(60vh, 520px);
-  margin-top: 12px;
-  padding: 1px;
+  grid-template-columns: repeat(2, minmax(var(--spacing-220), 1fr));
+  gap: var(--spacing-1);
+  width: min(var(--spacing-760), calc(100vw - var(--spacing-48)));
+  max-height: min(60vh, var(--spacing-520));
+  margin-top: var(--spacing-12);
+  padding: var(--spacing-1);
   overflow: auto;
   background: var(--fd-border);
-  border: 1px solid var(--fd-border);
-  border-radius: 4px;
+  border: var(--border-width-thin) solid var(--fd-border);
+  border-radius: var(--radius-sm);
 }
 
 .permission-option {
   display: flex;
   align-items: flex-start;
-  gap: 9px;
-  padding: 11px;
+  gap: var(--spacing-8);
+  padding: var(--spacing-12);
   color: var(--fd-text);
   background: var(--fd-card-bg);
   cursor: pointer;
 }
 
 .permission-option input {
-  margin-top: 2px;
+  margin-top: var(--spacing-2);
 }
 
 .permission-option strong,
@@ -335,37 +337,37 @@ h1 {
 }
 
 .permission-option strong {
-  font-size: 11px;
+  font-size: var(--font-size-11);
   overflow-wrap: anywhere;
 }
 
 .permission-option small {
-  margin-top: 4px;
+  margin-top: var(--spacing-4);
   color: var(--fd-text-muted);
-  font-size: 11px;
+  font-size: var(--font-size-11);
   line-height: 1.4;
 }
 
 .error-banner {
-  margin-top: 18px;
-  padding: 11px 14px;
+  margin-top: var(--spacing-18);
+  padding: var(--spacing-11) var(--spacing-14);
   color: var(--fd-danger, #a12b24);
   background: var(--fd-danger-bg, #fff0ee);
-  border: 1px solid currentColor;
-  border-radius: 4px;
-  font-size: 13px;
+  border: var(--border-width-thin) solid currentColor;
+  border-radius: var(--radius-xs);
+  font-size: var(--font-size-13);
 }
 
 .loading-state,
 .empty-state {
-  padding: 28px 0;
+  padding: var(--spacing-28) 0;
   color: var(--fd-text-muted);
-  font-size: 14px;
+  font-size: var(--font-size-14);
 }
 
-@media (max-width: 700px) {
+@media (max-width: breakpoints.$breakpoint-700) {
   .access-page {
-    padding: 22px 16px 40px;
+    padding: var(--spacing-22) var(--spacing-16) var(--spacing-40);
   }
 
   .page-header,
@@ -373,7 +375,7 @@ h1 {
   .role-row {
     align-items: flex-start;
     flex-direction: column;
-    gap: 14px;
+    gap: var(--spacing-14);
   }
 
   .settings-link {
@@ -386,7 +388,7 @@ h1 {
 
   .permission-grid {
     grid-template-columns: minmax(0, 1fr);
-    width: calc(100vw - 40px);
+    width: calc(100vw - var(--spacing-40));
   }
 
   .role-permission-editor {

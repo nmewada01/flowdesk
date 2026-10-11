@@ -12,10 +12,10 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: var(--control-height-xl);
+  height: var(--header-height);
   padding-inline: var(--fd-shell-gutter);
   background: var(--fd-card-bg);
-  border-bottom: 1px solid var(--fd-border);
+  border-bottom: var(--border-width-thin) solid var(--fd-border);
 
   &-left,
   &-right {
@@ -27,8 +27,8 @@
 
 .topbar-brand {
   color: var(--fd-primary);
-  font-size: var(--font-size-18);
-  font-weight: 700;
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
   text-decoration: none;
 }
 
@@ -40,69 +40,74 @@
   width: var(--spacing-32);
   height: var(--spacing-32);
   border: none;
-  border-radius: 50%;
+  border-radius: var(--radius-full);
   background: var(--fd-primary);
   color: var(--fd-primary-contrast);
   font-size: var(--font-size-12);
-  font-weight: 700;
+  font-weight: var(--font-weight-bold);
   cursor: pointer;
 }
 
 .user-dropdown {
   position: absolute;
-  top: 40px;
+  top: calc(var(--spacing-32) + var(--spacing-8));
   right: 0;
   z-index: var(--z-index-dropdown);
-  min-width: 180px;
+  min-width: var(--profile-menu-min-width);
   padding: var(--spacing-12);
   background: var(--fd-card-bg);
-  border: 1px solid var(--fd-border);
+  border: var(--border-width-thin) solid var(--fd-border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-md);
 
   &-name {
     color: var(--fd-text);
-    font-size: var(--font-size-14);
-    font-weight: 600;
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-semibold);
   }
 
   &-email {
-    margin-bottom: var(--spacing-10);
+    margin-bottom: var(--spacing-12);
     color: var(--fd-text-muted);
     font-size: var(--font-size-12);
   }
 }
 
 .content {
-  min-height: calc(100vh - var(--control-height-xl));
-  min-height: calc(100svh - var(--control-height-xl));
+  min-height: calc(100vh - var(--header-height));
+  min-height: calc(100svh - var(--header-height));
 }
+
 .admin-link {
   display: inline-grid;
-  width: 36px;
-  height: 36px;
+  width: var(--spacing-32);
+  height: var(--spacing-32);
   place-items: center;
   border-radius: var(--radius-sm);
   color: var(--fd-text);
   text-decoration: none;
 }
+
 .admin-link:hover {
   background: var(--fd-bg);
   color: var(--fd-primary);
 }
+
 .admin-link:focus-visible {
-  outline: 2px solid var(--fd-primary);
-  outline-offset: 2px;
+  outline: var(--border-width-medium) solid var(--fd-primary);
+  outline-offset: var(--spacing-2);
 }
+
 .theme-toggle-btn {
-  width: 36px;
-  height: 36px;
-  background: none;
-  border: 1px solid var(--fd-border);
-  border-radius: 6px;
-  font-size: 16px;
+  width: var(--spacing-32);
+  height: var(--spacing-32);
+  background: transparent;
+  border: var(--border-width-thin) solid var(--fd-border);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-lg);
   cursor: pointer;
 }
+
 .theme-toggle-btn:hover {
   background: var(--fd-bg);
 }

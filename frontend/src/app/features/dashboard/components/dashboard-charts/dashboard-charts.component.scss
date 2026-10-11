@@ -1,3 +1,5 @@
+@use "../../../../../styles/breakpoints" as breakpoints;
+
 .chart-grid {
   display: grid;
   grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
@@ -34,7 +36,7 @@
 
 .donut-chart,
 .trend-chart {
-  height: 260px;
+  height: var(--chart-height);
 }
 
 .donut-total {
@@ -49,7 +51,7 @@
 
   strong {
     color: var(--fd-text);
-    font-size: 24px;
+    font-size: var(--font-size-24);
     line-height: 1.1;
   }
 
@@ -59,7 +61,7 @@
   }
 }
 
-@media (max-width: 760px) {
+@media (max-width: breakpoints.$breakpoint-760) {
   .chart-grid {
     grid-template-columns: 1fr;
   }

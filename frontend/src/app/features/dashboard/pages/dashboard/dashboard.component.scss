@@ -1,7 +1,9 @@
+@use "../../../../../styles/breakpoints" as breakpoints;
+
 .dashboard-page {
-  padding: var(--spacing-24) var(--fd-page-gutter);
   max-width: var(--fd-container-max-width);
   margin-inline: auto;
+  padding: var(--spacing-24) var(--fd-page-gutter);
 }
 
 .dashboard-page > app-welcome-banner,
@@ -12,7 +14,7 @@
 .dashboard-grid > app-my-work,
 .dashboard-grid > app-recent-activity {
   display: block;
-  animation: fade-in-up 0.3s ease-out both;
+  animation: fade-in-up var(--transition-base) ease-out both;
 }
 
 .dashboard-page > app-welcome-banner {
@@ -43,7 +45,7 @@
 @keyframes fade-in-up {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(var(--spacing-8));
   }
 
   to {
@@ -55,17 +57,18 @@
 .dashboard-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px;
-  margin-top: 20px;
+  gap: var(--spacing-20);
+  margin-top: var(--spacing-20);
 
   > app-recent-activity {
     grid-column: 1 / -1;
   }
 
-  @media (max-width: 900px) {
+  @media (max-width: breakpoints.$breakpoint-900) {
     grid-template-columns: 1fr;
   }
 }
+
 .dashboard-loading {
   display: flex;
   flex-direction: column;
@@ -74,33 +77,39 @@
   margin-inline: auto;
   padding: var(--spacing-24) var(--fd-page-gutter);
 }
+
 .stats-skeleton {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--spacing-12);
 }
+
 .dashboard-skeleton-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--spacing-20);
 }
+
 .activity-skeleton {
   grid-column: 1 / -1;
 }
-@media (max-width: 900px) {
+
+@media (max-width: breakpoints.$breakpoint-900) {
   .stats-skeleton {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
   .dashboard-skeleton-grid {
     grid-template-columns: 1fr;
   }
+
   .activity-skeleton {
     grid-column: auto;
   }
 }
 
 .dashboard-filter select {
-  min-width: min(200px, 100%);
+  min-width: min(var(--spacing-200), 100%);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,7 +1,9 @@
+@use "../../../../../styles/breakpoints" as breakpoints;
+
 .table-view {
   overflow: hidden;
   background: var(--fd-card-bg);
-  border: 1px solid var(--fd-border);
+  border: var(--border-width-thin) solid var(--fd-border);
   border-radius: var(--radius-lg);
 }
 
@@ -11,13 +13,13 @@
   flex-wrap: wrap;
   gap: var(--spacing-12);
   padding: var(--spacing-14);
-  border-bottom: 1px solid var(--fd-border);
+  border-bottom: var(--border-width-thin) solid var(--fd-border);
 
   label {
     display: flex;
     flex-direction: column;
     gap: var(--spacing-4);
-    min-width: 132px;
+    min-width: var(--spacing-132);
     color: var(--fd-text-muted);
     font-size: var(--font-size-12);
   }
@@ -25,18 +27,18 @@
   input,
   select {
     width: 100%;
-    min-height: 36px;
+    min-height: var(--spacing-36);
     padding: 0 var(--spacing-10);
     color: var(--fd-text);
     background: var(--fd-card-bg);
-    border: 1px solid var(--fd-border);
+    border: var(--border-width-thin) solid var(--fd-border);
     border-radius: var(--radius-md);
     font: inherit;
     font-size: var(--font-size-13);
   }
 
   .table-search {
-    flex: 1 1 220px;
+    flex: 1 1 var(--spacing-220);
   }
 }
 
@@ -46,21 +48,21 @@
 
 .issues-table {
   width: 100%;
-  min-width: 820px;
+  min-width: var(--spacing-820);
   border-collapse: collapse;
   text-align: left;
 
   th,
   td {
     padding: var(--spacing-12) var(--spacing-14);
-    border-bottom: 1px solid var(--fd-border);
+    border-bottom: var(--border-width-thin) solid var(--fd-border);
     white-space: nowrap;
   }
 
   th {
     color: var(--fd-text-muted);
     font-size: var(--font-size-12);
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
   }
 
   th button {
@@ -85,7 +87,7 @@
 .issue-key-cell {
   color: var(--fd-text-muted);
   font-size: var(--font-size-12);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
 }
 
 .table-issue-title {
@@ -107,14 +109,14 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 26px;
-  height: 26px;
-  flex: 0 0 26px;
+  width: var(--spacing-26);
+  height: var(--spacing-26);
+  flex: 0 0 var(--spacing-26);
   border-radius: 50%;
   background: var(--fd-border);
   color: var(--fd-text-muted);
   font-size: var(--font-size-10);
-  font-weight: 700;
+  font-weight: var(--font-weight-bold);
 }
 
 .table-empty {
@@ -123,7 +125,7 @@
   text-align: center;
 }
 
-@media (max-width: 640px) {
+@media (max-width: breakpoints.$breakpoint-640) {
   .table-toolbar {
     align-items: stretch;
     flex-direction: column;

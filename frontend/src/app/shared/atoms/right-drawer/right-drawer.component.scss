@@ -14,8 +14,8 @@
   opacity: 0;
   visibility: hidden;
   transition:
-    opacity 0.2s ease,
-    visibility 0s linear 0.2s;
+    opacity var(--transition-base),
+    visibility 0s linear var(--transition-base);
 
   &.is-open {
     opacity: 1;
@@ -32,15 +32,15 @@
   z-index: var(--z-index-panel);
   display: flex;
   flex-direction: column;
-  width: 440px;
+  width: var(--drawer-width-md);
   max-width: 100vw;
   background: var(--fd-card-bg);
   box-shadow: var(--shadow-panel-right);
   transform: translateX(100%);
   visibility: hidden;
   transition:
-    transform 0.2s ease,
-    visibility 0s linear 0.2s;
+    transform var(--transition-base),
+    visibility 0s linear var(--transition-base);
 
   &.is-open {
     transform: translateX(0);
@@ -55,13 +55,13 @@
   align-items: center;
   justify-content: space-between;
   padding: var(--spacing-16) var(--spacing-20);
-  border-bottom: 1px solid var(--fd-border);
+  border-bottom: var(--border-width-thin) solid var(--fd-border);
 }
 
 .drawer-title {
   margin: 0;
   color: var(--fd-text);
-  font-size: var(--font-size-16);
+  font-size: var(--font-size-lg);
   font-weight: var(--font-weight-semibold);
 }
 
@@ -76,9 +76,9 @@
   flex-shrink: 0;
   align-items: center;
   justify-content: space-between;
-  padding: 14px var(--spacing-20);
+  padding: var(--spacing-12) var(--spacing-20);
   background: var(--fd-card-bg);
-  border-top: 1px solid var(--fd-border);
+  border-top: var(--border-width-thin) solid var(--fd-border);
   gap: var(--spacing-12);
 
   app-button:last-child {

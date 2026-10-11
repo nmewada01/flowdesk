@@ -1,15 +1,17 @@
+@use "../../../../../styles/breakpoints" as breakpoints;
+
 .board-page {
   box-sizing: border-box;
-  padding: 24px;
+  padding: var(--spacing-24);
   background-color: var(--fd-bg);
   background-image:
-    linear-gradient(color-mix(in srgb, var(--fd-border) 18%, transparent) 1px, transparent 1px),
+    linear-gradient(color-mix(in srgb, var(--fd-border) 18%, transparent) var(--spacing-1), transparent var(--spacing-1)),
     linear-gradient(
       90deg,
-      color-mix(in srgb, var(--fd-border) 18%, transparent) 1px,
-      transparent 1px
+      color-mix(in srgb, var(--fd-border) 18%, transparent) var(--spacing-1),
+      transparent var(--spacing-1)
     );
-  background-size: 36px 36px;
+  background-size: var(--spacing-36) var(--spacing-36);
 }
 
 .board-page-header {
@@ -31,7 +33,7 @@
 
 .board-columns {
   display: grid;
-  grid-template-columns: repeat(4, minmax(220px, 1fr));
+  grid-template-columns: repeat(4, minmax(var(--spacing-220), 1fr));
   align-items: stretch;
   gap: var(--spacing-16);
   overflow-x: auto;
@@ -41,9 +43,10 @@
 .board-column {
   display: flex;
   flex-direction: column;
-  min-height: 390px;
+  min-height: var(--spacing-390);
   padding: var(--spacing-8);
-  border: 1px solid color-mix(in srgb, var(--column-accent) 22%, var(--fd-border));
+  border: var(--border-width-thin) solid
+    color-mix(in srgb, var(--column-accent) 22%, var(--fd-border));
   border-radius: var(--radius-md);
   background: color-mix(in srgb, var(--column-tint) 48%, var(--fd-surface));
   transition:
@@ -81,10 +84,11 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--spacing-8);
-  min-height: 36px;
+  min-height: var(--spacing-36);
   margin: calc(-1 * var(--spacing-8)) calc(-1 * var(--spacing-8)) var(--spacing-8);
   padding: var(--spacing-8) var(--spacing-12);
-  border-bottom: 1px solid color-mix(in srgb, var(--column-accent) 22%, var(--fd-border));
+  border-bottom: var(--border-width-thin) solid
+    color-mix(in srgb, var(--column-accent) 22%, var(--fd-border));
   border-radius: var(--radius-md) var(--radius-md) 0 0;
   background: color-mix(in srgb, var(--column-tint) 78%, var(--fd-surface));
   color: var(--fd-text);
@@ -93,10 +97,10 @@
 
   &::before {
     box-sizing: border-box;
-    width: 15px;
-    height: 15px;
-    flex: 0 0 15px;
-    border: 2px solid var(--column-accent);
+    width: var(--spacing-15);
+    height: var(--spacing-15);
+    flex: 0 0 var(--spacing-15);
+    border: var(--border-width-medium) solid var(--column-accent);
     border-radius: 50%;
     content: '';
   }
@@ -107,7 +111,7 @@
 }
 
 .column-count {
-  min-width: 24px;
+  min-width: var(--spacing-24);
   padding: var(--spacing-2) var(--spacing-6);
   border-radius: var(--radius-pill);
   background: color-mix(in srgb, var(--column-accent) 14%, var(--fd-surface));
@@ -121,7 +125,7 @@
   flex: 1;
   flex-direction: column;
   gap: var(--spacing-8);
-  min-height: 100px;
+  min-height: var(--spacing-100);
   padding: var(--spacing-2);
   border-radius: var(--radius-sm);
   transition: background-color var(--transition-fast);
@@ -133,7 +137,7 @@
 
 .issue-card {
   padding: var(--spacing-10);
-  border: 1px solid var(--fd-border);
+  border: var(--border-width-thin) solid var(--fd-border);
   border-radius: var(--radius-md);
   background: var(--fd-surface);
   box-shadow: var(--shadow-card);
@@ -165,7 +169,7 @@
 .issue-key {
   color: var(--fd-text-muted);
   font-size: var(--font-size-11);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
 }
 
 .issue-title {
@@ -191,7 +195,7 @@
 
 .add-issue-button {
   display: grid;
-  flex: 0 0 34px;
+  flex: 0 0 var(--spacing-34);
   width: 100%;
   place-items: center;
   margin-top: var(--spacing-4);
@@ -211,8 +215,8 @@
 }
 
 .add-issue-button:focus-visible {
-  outline: 2px solid var(--column-accent);
-  outline-offset: 1px;
+  outline: var(--border-width-medium) solid var(--column-accent);
+  outline-offset: var(--spacing-1);
 }
 
 .board-skeleton-card {
@@ -221,7 +225,7 @@
   gap: var(--spacing-10);
   padding: var(--spacing-10) var(--spacing-12);
   background: var(--fd-card-bg);
-  border: 1px solid var(--fd-border);
+  border: var(--border-width-thin) solid var(--fd-border);
   border-radius: var(--radius-lg);
 }
 
@@ -237,10 +241,10 @@
   height: var(--spacing-22);
   border-radius: 50%;
   font-size: var(--font-size-10);
-  font-weight: 700;
+  font-weight: var(--font-weight-bold);
 }
 
-@media (max-width: 900px) {
+@media (max-width: breakpoints.$breakpoint-900) {
   .board-columns {
     scroll-snap-type: inline proximity;
   }
@@ -250,7 +254,7 @@
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: breakpoints.$breakpoint-640) {
   .board-titlebar {
     align-items: flex-start;
     flex-wrap: wrap;

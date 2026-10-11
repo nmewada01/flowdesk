@@ -1,9 +1,10 @@
 .welcome-banner h2 {
-  margin: 0 0 4px;
-  font-size: 22px;
-  font-weight: 600;
+  margin: 0 0 var(--spacing-4);
+  font-size: var(--font-size-22);
+  font-weight: var(--font-weight-semibold);
   color: var(--fd-text);
 }
+
 .welcome-banner p {
   margin: 0;
   color: var(--fd-text-muted);

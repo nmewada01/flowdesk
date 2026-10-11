@@ -16,7 +16,7 @@ button {
   min-height: var(--control-height-md);
   padding: var(--spacing-8) var(--spacing-14);
   background-color: var(--fd-primary);
-  border: 1px solid transparent;
+  border: var(--border-width-thin) solid transparent;
   border-radius: var(--radius-sm);
   color: var(--fd-primary-contrast);
   font: inherit;
@@ -36,8 +36,8 @@ button {
   }
 
   &:focus-visible {
-    outline: 2px solid var(--fd-primary);
-    outline-offset: 2px;
+    outline: var(--border-width-medium) solid var(--fd-primary);
+    outline-offset: var(--spacing-2);
   }
 
   &:disabled {

@@ -1,8 +1,10 @@
+@use "../../../../../styles/breakpoints" as breakpoints;
+
 .project-page.project-overview {
   box-sizing: border-box;
-  width: min(100%, 1440px);
+  width: min(100%, var(--spacing-1440));
   margin-inline: auto;
-  padding: 24px;
+  padding: var(--spacing-24);
 }
 
 .project-heading {
@@ -33,7 +35,7 @@
 }
 
 .project-desc {
-  max-width: 760px;
+  max-width: var(--spacing-760);
   margin: var(--spacing-8) 0 0;
   color: var(--fd-text-muted);
   font-size: var(--font-size-14);
@@ -42,7 +44,7 @@
 
 .project-stats {
   display: grid;
-  grid-template-columns: repeat(3, minmax(140px, 150px));
+  grid-template-columns: repeat(3, minmax(var(--spacing-140), var(--spacing-150)));
   gap: var(--spacing-12);
   margin: var(--spacing-16) 0;
 }
@@ -52,9 +54,9 @@
   display: grid;
   grid-template-columns: 1fr auto;
   align-content: center;
-  min-height: 72px;
+  min-height: var(--spacing-72);
   padding: var(--spacing-12);
-  border: 1px solid var(--fd-border);
+  border: var(--border-width-thin) solid var(--fd-border);
   border-radius: var(--radius-md);
   background: var(--fd-surface);
   color: var(--fd-text);
@@ -73,8 +75,8 @@ button.metric-card:hover {
 }
 
 button.metric-card:focus-visible {
-  outline: 2px solid var(--fd-primary);
-  outline-offset: 2px;
+  outline: var(--border-width-medium) solid var(--fd-primary);
+  outline-offset: var(--spacing-2);
 }
 
 .metric-value {
@@ -103,7 +105,7 @@ button.metric-card:focus-visible {
 
 .workload-section,
 .issues-section {
-  border: 1px solid var(--fd-border);
+  border: var(--border-width-thin) solid var(--fd-border);
   border-radius: var(--radius-md);
   background: var(--fd-surface);
 }
@@ -138,7 +140,7 @@ button.metric-card:focus-visible {
   justify-content: space-between;
   gap: var(--spacing-12);
   padding: var(--spacing-12);
-  border-bottom: 1px solid var(--fd-border);
+  border-bottom: var(--border-width-thin) solid var(--fd-border);
 }
 
 .issues-heading,
@@ -166,13 +168,13 @@ button.metric-card:focus-visible {
 
 .issue-row {
   display: grid;
-  grid-template-columns: 72px minmax(0, 1fr) auto auto minmax(130px, 180px);
+  grid-template-columns: var(--spacing-72) minmax(0, 1fr) auto auto minmax(var(--spacing-130), var(--spacing-180));
   align-items: center;
   gap: var(--spacing-12);
   width: 100%;
   padding: var(--spacing-10) var(--spacing-12);
   border: 0;
-  border-bottom: 1px solid var(--fd-border);
+  border-bottom: var(--border-width-thin) solid var(--fd-border);
   background: var(--fd-surface);
   color: var(--fd-text);
   font: inherit;
@@ -190,8 +192,8 @@ button.metric-card:focus-visible {
 
 .issue-row:focus-visible {
   position: relative;
-  outline: 2px solid var(--fd-primary);
-  outline-offset: -2px;
+  outline: var(--border-width-medium) solid var(--fd-primary);
+  outline-offset: calc(-1 * var(--spacing-2));
 }
 
 .issue-key {
@@ -216,9 +218,9 @@ button.metric-card:focus-visible {
 
 .assignee-avatar {
   display: inline-grid;
-  flex: 0 0 24px;
-  width: 24px;
-  height: 24px;
+  flex: 0 0 var(--spacing-24);
+  width: var(--spacing-24);
+  height: var(--spacing-24);
   place-items: center;
   border-radius: 50%;
   font-size: var(--font-size-10);
@@ -233,19 +235,19 @@ button.metric-card:focus-visible {
 
 .project-loading {
   display: flex;
-  max-width: 900px;
+  max-width: var(--spacing-900);
   flex-direction: column;
   gap: var(--spacing-16);
   padding-top: var(--spacing-20);
 }
 
-@media (max-width: 720px) {
+@media (max-width: breakpoints.$breakpoint-720) {
   .project-stats {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .issue-row {
-    grid-template-columns: 58px minmax(0, 1fr) auto;
+    grid-template-columns: var(--spacing-58) minmax(0, 1fr) auto;
     gap: var(--spacing-8);
   }
 
@@ -260,9 +262,9 @@ button.metric-card:focus-visible {
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: breakpoints.$breakpoint-480) {
   .project-page.project-overview {
-    padding: 24px;
+    padding: var(--spacing-24);
   }
 
   .project-stats {
@@ -270,7 +272,7 @@ button.metric-card:focus-visible {
   }
 
   .metric-card {
-    min-height: 66px;
+    min-height: var(--spacing-66);
     padding: var(--spacing-8);
   }
 

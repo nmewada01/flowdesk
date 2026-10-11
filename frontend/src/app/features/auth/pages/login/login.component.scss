@@ -1,3 +1,5 @@
+@use "../../../../../styles/breakpoints" as breakpoints;
+
 .auth-wrapper {
   position: relative;
   display: flex;
@@ -6,7 +8,7 @@
   box-sizing: border-box;
   min-height: 100vh;
   min-height: 100svh;
-  padding: 24px;
+  padding: var(--spacing-24);
   background-color: var(--fd-bg);
   font-family: inherit;
 }
@@ -20,18 +22,18 @@
 .auth-panel {
   box-sizing: border-box;
   width: 100%;
-  max-width: 482px;
+  max-width: var(--spacing-482);
   padding: var(--spacing-40);
   background: var(--fd-card-bg);
-  border: 1px solid var(--fd-border);
-  border-radius: var(--radius-lg);
+  border: var(--border-width-thin) solid var(--fd-border);
+  border-radius: var(--radius-xl);
   box-shadow: var(--shadow-soft);
 
   h2 {
     margin: 0 0 var(--spacing-24);
     color: var(--fd-text);
-    font-size: var(--font-size-24);
-    font-weight: 600;
+    font-size: var(--font-size-3xl);
+    font-weight: var(--font-weight-semibold);
     text-align: center;
   }
 }
@@ -41,19 +43,19 @@
 
   label {
     display: block;
-    margin-bottom: var(--spacing-6);
+    margin-bottom: var(--spacing-8);
     color: var(--fd-text-soft);
-    font-size: var(--font-size-14);
-    font-weight: 500;
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-medium);
   }
 
   input {
     box-sizing: border-box;
     width: 100%;
-    padding: var(--spacing-10) var(--spacing-12);
-    border: 1px solid var(--fd-border-strong);
+    padding: var(--spacing-12) var(--spacing-12);
+    border: var(--border-width-thin) solid var(--fd-border-strong);
     border-radius: var(--radius-sm);
-    font-size: var(--font-size-15);
+    font-size: var(--font-size-md);
     transition:
       border-color var(--transition-fast),
       box-shadow var(--transition-fast),
@@ -62,7 +64,7 @@
     &:focus {
       outline: none;
       border-color: var(--fd-blue-strong);
-      box-shadow: 0 0 0 3px var(--fd-blue-soft);
+      box-shadow: 0 0 0 var(--border-width-medium) var(--fd-blue-soft);
     }
 
     &.has-error {
@@ -72,13 +74,13 @@
 
   .validation-message {
     display: block;
-    margin-top: var(--spacing-6);
+    margin-top: var(--spacing-8);
     color: var(--fd-danger);
     font-size: var(--font-size-12);
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: breakpoints.$breakpoint-640) {
   .auth-panel {
     padding: var(--spacing-24);
   }
@@ -87,7 +89,7 @@
 .auth-links {
   margin-top: var(--spacing-24);
   color: var(--fd-text-muted);
-  font-size: var(--font-size-14);
+  font-size: var(--font-size-md);
   text-align: center;
 
   a {
@@ -102,18 +104,18 @@
 
 .api-error {
   margin-bottom: var(--spacing-16);
-  padding: var(--spacing-10) var(--spacing-12);
+  padding: var(--spacing-12) var(--spacing-12);
   background: var(--fd-danger-soft);
-  border: 1px solid var(--fd-danger-border);
+  border: var(--border-width-thin) solid var(--fd-danger-border);
   border-radius: var(--radius-sm);
   color: var(--fd-danger);
-  font-size: var(--font-size-14);
+  font-size: var(--font-size-md);
 }
 
 .forgot-password-link {
-  margin-top: -12px;
+  margin-top: calc(-1 * var(--spacing-12));
   margin-bottom: var(--spacing-16);
-  font-size: var(--font-size-13);
+  font-size: var(--font-size-sm);
   text-align: right;
 
   a {
@@ -131,9 +133,9 @@
   margin-top: var(--spacing-12);
   padding: var(--spacing-12);
   background: var(--fd-card-bg);
-  border: 1px solid var(--fd-border-strong);
+  border: var(--border-width-thin) solid var(--fd-border-strong);
   border-radius: var(--radius-sm);
-  font-size: var(--font-size-15);
+  font-size: var(--font-size-md);
   cursor: pointer;
 
   &:hover {

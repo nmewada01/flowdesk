@@ -1,24 +1,24 @@
 .stats-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(var(--spacing-140), 1fr));
+  gap: var(--spacing-14);
 }
 
 .stat-card {
   position: relative;
   display: grid;
-  grid-template-columns: 40px minmax(0, 1fr);
+  grid-template-columns: var(--spacing-40) minmax(0, 1fr);
   grid-template-rows: auto auto;
   align-items: center;
   column-gap: var(--spacing-12);
   row-gap: var(--spacing-4);
-  border-top: 3px solid var(--stat-tone);
+  border-top: var(--border-width-thick) solid var(--stat-tone);
   transition:
     transform var(--transition-fast),
     box-shadow var(--transition-fast);
 
   &:hover {
-    transform: translateY(-2px);
+    transform: translateY(calc(-1 * var(--spacing-2)));
     box-shadow: var(--shadow-hover);
   }
 
@@ -52,8 +52,8 @@
   display: grid;
   grid-row: span 2;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: var(--spacing-40);
+  height: var(--spacing-40);
   background: var(--stat-tone-soft);
   border-radius: 50%;
   color: var(--stat-tone);

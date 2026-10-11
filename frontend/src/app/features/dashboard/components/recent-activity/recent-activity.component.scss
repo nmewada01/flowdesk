@@ -1,8 +1,10 @@
+@use "../../../../../styles/breakpoints" as breakpoints;
+
 .activity-card {
   display: flex;
   flex-direction: column;
-  height: 460px;
-  min-height: 460px;
+  height: var(--spacing-460);
+  min-height: var(--spacing-460);
   box-sizing: border-box;
   overflow: hidden;
 }
@@ -25,25 +27,25 @@
   input,
   select {
     max-width: 100%;
-    min-height: 34px;
+    min-height: var(--spacing-34);
     padding: 0 var(--spacing-8);
     color: var(--fd-text);
     background: var(--fd-card-bg);
-    border: 1px solid var(--fd-border);
+    border: var(--border-width-thin) solid var(--fd-border);
     border-radius: var(--radius-md);
     font: inherit;
     font-size: var(--font-size-12);
   }
 
   input {
-    width: 170px;
+    width: var(--spacing-170);
   }
 }
 
 .visually-hidden {
   position: absolute;
-  width: 1px;
-  height: 1px;
+  width: var(--spacing-1);
+  height: var(--spacing-1);
   overflow: hidden;
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
@@ -54,7 +56,7 @@
   flex: 1 1 auto;
   flex-direction: column;
   min-height: 0;
-  margin-top: 10px;
+  margin-top: var(--spacing-10);
   overflow-y: auto;
   overscroll-behavior: contain;
   padding-right: var(--spacing-4);
@@ -67,7 +69,7 @@
 
 .activity-table {
   width: 100%;
-  min-width: 620px;
+  min-width: var(--spacing-620);
   border-collapse: collapse;
   text-align: left;
 
@@ -75,7 +77,7 @@
     position: sticky;
     top: 0;
     padding: var(--spacing-10) var(--spacing-12);
-    border-bottom: 1px solid var(--fd-border);
+    border-bottom: var(--border-width-thin) solid var(--fd-border);
     background: var(--fd-card-bg);
     color: var(--fd-text-muted);
     font-size: var(--font-size-11);
@@ -85,7 +87,7 @@
 
   td {
     padding: var(--spacing-12);
-    border-bottom: 1px solid var(--fd-border);
+    border-bottom: var(--border-width-thin) solid var(--fd-border);
     vertical-align: top;
   }
 
@@ -127,7 +129,7 @@
     padding: var(--spacing-6) var(--spacing-10);
     color: var(--fd-text);
     background: var(--fd-card-bg);
-    border: 1px solid var(--fd-border);
+    border: var(--border-width-thin) solid var(--fd-border);
     border-radius: var(--radius-sm);
     font: inherit;
     cursor: pointer;
@@ -166,28 +168,30 @@
   color: var(--fd-text-muted);
   font-size: var(--font-size-11);
 }
+
 .project-tag {
   width: fit-content;
   font-size: var(--font-size-11);
   font-weight: var(--font-weight-semibold);
   color: var(--fd-primary);
   background: var(--fd-primary-soft);
-  padding: 1px 6px;
-  border-radius: 4px;
-  margin-left: 6px;
+  padding: var(--spacing-1) var(--spacing-6);
+  border-radius: var(--radius-sm);
+  margin-left: var(--spacing-6);
 }
+
 .activity-time {
-  font-size: 12px;
+  font-size: var(--font-size-12);
   color: var(--fd-text-muted);
 }
 
 .activity-footer {
   display: flex;
-  flex: 0 0 38px;
+  flex: 0 0 var(--spacing-38);
   align-items: center;
   justify-content: center;
   margin-top: var(--spacing-8);
-  border-top: 1px solid var(--fd-border);
+  border-top: var(--border-width-thin) solid var(--fd-border);
   color: var(--fd-text-muted);
   font-size: var(--font-size-12);
 
@@ -197,7 +201,7 @@
     background: transparent;
     border: 0;
     font: inherit;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     cursor: pointer;
   }
 }
@@ -206,10 +210,10 @@
   color: var(--fd-danger);
 }
 
-@media (max-width: 600px) {
+@media (max-width: breakpoints.$breakpoint-600) {
   .activity-card {
-    height: 500px;
-    min-height: 500px;
+    height: var(--spacing-500);
+    min-height: var(--spacing-500);
   }
 
   .activity-heading {
@@ -229,6 +233,6 @@
   }
 
   .activity-table {
-    min-width: 580px;
+    min-width: var(--spacing-580);
   }
 }

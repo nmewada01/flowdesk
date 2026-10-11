@@ -3,6 +3,7 @@
 
 html {
   color-scheme: light;
+  scroll-behavior: smooth;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -13,9 +14,10 @@ html {
 
 body {
   margin: 0;
+  background: var(--fd-bg);
   color: var(--fd-text);
-  font-family: 'Inter', sans-serif;
-  font-size: var(--font-size-14);
+  font-family: 'Inter', 'Segoe UI', sans-serif;
+  font-size: var(--font-size-md);
   font-weight: var(--font-weight-regular);
   line-height: var(--line-height-relaxed);
 }
@@ -62,7 +64,7 @@ textarea {
 .fd-section-title {
   margin: 0 0 var(--spacing-12);
   color: var(--fd-text);
-  font-size: var(--font-size-16);
+  font-size: var(--font-size-lg);
   font-weight: var(--font-weight-semibold);
 }
 
@@ -72,11 +74,11 @@ textarea {
   gap: var(--spacing-8);
   min-height: var(--control-height-md);
   padding: 0 var(--spacing-12);
-  border: 1px solid var(--fd-border);
+  border: var(--border-width-thin) solid var(--fd-border);
   border-radius: var(--radius-sm);
   background: var(--fd-surface);
   color: var(--fd-text);
-  font-size: var(--font-size-13);
+  font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);
   line-height: 1;
   text-decoration: none;
@@ -89,19 +91,19 @@ textarea {
 }
 
 .fd-back-link:focus-visible {
-  outline: 2px solid var(--fd-primary);
-  outline-offset: 2px;
+  outline: var(--border-width-medium) solid var(--fd-primary);
+  outline-offset: var(--spacing-2);
 }
 
 .fd-field {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-6);
+  gap: var(--spacing-8);
   margin-bottom: var(--spacing-16);
 }
 
 .fd-label {
-  font-size: var(--font-size-13);
+  font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);
   color: var(--fd-text);
 }
@@ -109,8 +111,8 @@ textarea {
 .fd-input,
 .fd-select,
 .fd-textarea {
-  padding: var(--spacing-10) var(--spacing-12);
-  border: 1px solid var(--fd-border);
+  padding: var(--spacing-12) var(--spacing-12);
+  border: var(--border-width-thin) solid var(--fd-border);
   border-radius: var(--radius-md);
   font: inherit;
   color: var(--fd-text);
@@ -137,7 +139,7 @@ textarea {
 .fd-textarea:focus {
   outline: none;
   border-color: var(--fd-primary);
-  box-shadow: 0 0 0 3px var(--fd-focus-ring);
+  box-shadow: 0 0 0 var(--spacing-3) var(--fd-focus-ring);
 }
 
 .fd-input.has-error,
@@ -149,8 +151,8 @@ textarea {
   appearance: none;
   background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%236b7280'%3E%3Cpath d='M6 8l4 4 4-4' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
-  background-position: right var(--spacing-10) center;
-  background-size: var(--font-size-16);
+  background-position: right var(--spacing-12) center;
+  background-size: var(--icon-size-md);
   padding-right: var(--spacing-32);
 }
 

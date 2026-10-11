@@ -9,7 +9,7 @@
   height: var(--control-height-md);
   padding: 0;
   background: transparent;
-  border: 1px solid transparent;
+  border: var(--border-width-thin) solid transparent;
   border-radius: var(--radius-md);
   color: var(--fd-text-soft);
   cursor: pointer;
@@ -22,7 +22,7 @@
   }
 
   &:focus-visible {
-    outline: 2px solid var(--fd-primary);
-    outline-offset: 2px;
+    outline: var(--border-width-medium) solid var(--fd-primary);
+    outline-offset: var(--spacing-2);
   }
 }

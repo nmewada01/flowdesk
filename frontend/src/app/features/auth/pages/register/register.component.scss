@@ -1,3 +1,5 @@
+@use "../../../../../styles/breakpoints" as breakpoints;
+
 .auth-wrapper {
   position: relative;
   display: flex;
@@ -6,7 +8,7 @@
   box-sizing: border-box;
   min-height: 100vh;
   min-height: 100svh;
-  padding: 24px;
+  padding: var(--spacing-24);
   background-color: var(--fd-bg);
   font-family: inherit;
 }
@@ -20,10 +22,10 @@
 .auth-panel {
   box-sizing: border-box;
   width: 100%;
-  max-width: 482px;
+  max-width: var(--auth-panel-max-width);
   padding: var(--spacing-40);
   background: var(--fd-card-bg);
-  border: 1px solid var(--fd-border);
+  border: var(--border-width-thin) solid var(--fd-border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-soft);
 
@@ -51,7 +53,7 @@
     box-sizing: border-box;
     width: 100%;
     padding: var(--spacing-10) var(--spacing-12);
-    border: 1px solid var(--fd-border-strong);
+    border: var(--border-width-thin) solid var(--fd-border-strong);
     border-radius: var(--radius-sm);
     font-size: var(--font-size-15);
     transition:
@@ -62,7 +64,7 @@
     &:focus {
       outline: none;
       border-color: var(--fd-blue-strong);
-      box-shadow: 0 0 0 3px var(--fd-blue-soft);
+      box-shadow: 0 0 0 var(--border-width-medium) var(--fd-blue-soft);
     }
 
     &.has-error {
@@ -78,7 +80,7 @@
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: breakpoints.$breakpoint-640) {
   .auth-panel {
     padding: var(--spacing-24);
   }
@@ -104,7 +106,7 @@
   margin-bottom: var(--spacing-16);
   padding: var(--spacing-10) var(--spacing-12);
   background: var(--fd-danger-soft);
-  border: 1px solid var(--fd-danger-border);
+  border: var(--border-width-thin) solid var(--fd-danger-border);
   border-radius: var(--radius-sm);
   color: var(--fd-danger);
   font-size: var(--font-size-14);
@@ -115,7 +117,7 @@
   margin-top: var(--spacing-12);
   padding: var(--spacing-12);
   background: var(--fd-card-bg);
-  border: 1px solid var(--fd-border-strong);
+  border: var(--border-width-thin) solid var(--fd-border-strong);
   border-radius: var(--radius-sm);
   font-size: var(--font-size-15);
   cursor: pointer;

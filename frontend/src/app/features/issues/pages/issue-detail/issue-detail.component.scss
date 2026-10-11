@@ -1,14 +1,16 @@
+@use "../../../../../styles/breakpoints" as breakpoints;
+
 .project-page.issue-page {
   box-sizing: border-box;
-  width: min(100%, 880px);
+  width: min(100%, var(--spacing-880));
   margin-inline: auto;
-  padding: 24px;
+  padding: var(--spacing-24);
 }
 
 .issue-summary {
   margin-top: var(--spacing-12);
   overflow: hidden;
-  border: 1px solid var(--fd-border);
+  border: var(--border-width-thin) solid var(--fd-border);
   border-radius: var(--radius-md);
   background: var(--fd-surface);
 }
@@ -18,7 +20,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--spacing-16);
-  min-height: 72px;
+  min-height: var(--spacing-72);
   padding: var(--spacing-16);
 }
 
@@ -49,7 +51,7 @@
 .issue-description {
   margin: 0;
   padding: var(--spacing-16);
-  border-top: 1px solid var(--fd-border);
+  border-top: var(--border-width-thin) solid var(--fd-border);
   color: var(--fd-text);
   font-size: var(--font-size-14);
   line-height: var(--line-height-relaxed);
@@ -59,10 +61,10 @@
 
 .issue-meta {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(var(--spacing-145), 1fr));
   gap: var(--spacing-16);
   padding: var(--spacing-14) var(--spacing-16);
-  border-top: 1px solid var(--fd-border);
+  border-top: var(--border-width-thin) solid var(--fd-border);
   background: var(--fd-surface-muted);
 }
 
@@ -87,7 +89,7 @@
   max-width: 100%;
   min-height: var(--control-height-md);
   padding: var(--spacing-4) var(--spacing-8);
-  border: 1px solid var(--fd-border-strong);
+  border: var(--border-width-thin) solid var(--fd-border-strong);
   border-radius: var(--radius-sm);
   background: var(--fd-surface);
   color: var(--fd-text);
@@ -115,7 +117,7 @@
   align-items: center;
   gap: var(--spacing-8);
   padding-bottom: var(--spacing-8);
-  border-bottom: 1px solid var(--fd-border);
+  border-bottom: var(--border-width-thin) solid var(--fd-border);
 
   h2 {
     margin: 0;
@@ -127,8 +129,8 @@
 
 .comment-count {
   display: inline-grid;
-  min-width: 22px;
-  height: 22px;
+  min-width: var(--spacing-22);
+  height: var(--spacing-22);
   place-items: center;
   padding-inline: var(--spacing-6);
   border-radius: var(--radius-pill);
@@ -139,20 +141,20 @@
 
 .comment-row {
   padding: var(--spacing-16) 0;
-  border-bottom: 1px solid var(--fd-border);
-  scroll-margin-top: 24px;
+  border-bottom: var(--border-width-thin) solid var(--fd-border);
+  scroll-margin-top: var(--spacing-24);
   transition: background-color var(--transition-fast);
 }
 
 .comment-row.comment-nested {
   padding-inline-start: var(--spacing-16);
-  border-inline-start: 2px solid var(--fd-border);
+  border-inline-start: var(--border-width-medium) solid var(--fd-border);
 }
 
 .comment-highlight {
   background: color-mix(in srgb, var(--fd-primary) 10%, transparent);
-  outline: 1px solid color-mix(in srgb, var(--fd-primary) 42%, transparent);
-  outline-offset: 4px;
+  outline: var(--border-width-thin) solid color-mix(in srgb, var(--fd-primary) 42%, transparent);
+  outline-offset: var(--spacing-4);
 }
 
 .comment-header {
@@ -163,9 +165,9 @@
 
 .comment-avatar {
   display: inline-grid;
-  flex: 0 0 32px;
-  width: 32px;
-  height: 32px;
+  flex: 0 0 var(--spacing-32);
+  width: var(--spacing-32);
+  height: var(--spacing-32);
   place-items: center;
   border-radius: 50%;
   font-size: var(--font-size-11);
@@ -198,7 +200,7 @@
 }
 
 .comment-body {
-  margin: var(--spacing-8) 0 0 42px;
+  margin: var(--spacing-8) 0 0 var(--spacing-42);
   color: var(--fd-text);
   font-size: var(--font-size-14);
   line-height: var(--line-height-relaxed);
@@ -207,14 +209,14 @@
 }
 
 .reply-context {
-  margin: var(--spacing-10) 0 0 42px;
+  margin: var(--spacing-10) 0 0 var(--spacing-42);
   color: var(--fd-text-muted);
   font-size: var(--font-size-12);
 
   blockquote {
     margin: var(--spacing-4) 0 0;
     padding-inline-start: var(--spacing-10);
-    border-inline-start: 2px solid var(--fd-border-strong);
+    border-inline-start: var(--border-width-medium) solid var(--fd-border-strong);
     color: var(--fd-text);
     white-space: pre-wrap;
     overflow-wrap: anywhere;
@@ -225,7 +227,7 @@
   display: flex;
   align-items: center;
   gap: var(--spacing-12);
-  margin: var(--spacing-8) 0 0 42px;
+  margin: var(--spacing-8) 0 0 var(--spacing-42);
 }
 
 .reply-button,
@@ -252,7 +254,7 @@
 }
 
 .comment-replies {
-  margin: var(--spacing-8) 0 0 42px;
+  margin: var(--spacing-8) 0 0 var(--spacing-42);
 }
 
 .reply-actions {
@@ -271,9 +273,9 @@
   textarea {
     box-sizing: border-box;
     width: 100%;
-    min-height: 88px;
+    min-height: var(--spacing-88);
     padding: var(--spacing-10) var(--spacing-12);
-    border: 1px solid var(--fd-border-strong);
+    border: var(--border-width-thin) solid var(--fd-border-strong);
     border-radius: var(--radius-sm);
     background: var(--fd-surface);
     color: var(--fd-text);
@@ -281,8 +283,8 @@
     resize: vertical;
 
     &:focus-visible {
-      outline: 2px solid var(--fd-primary);
-      outline-offset: 1px;
+      outline: var(--border-width-medium) solid var(--fd-primary);
+      outline-offset: var(--spacing-1);
     }
   }
 }
@@ -293,7 +295,7 @@
 }
 
 .reply-form {
-  margin: var(--spacing-12) 0 0 42px;
+  margin: var(--spacing-12) 0 0 var(--spacing-42);
 }
 
 .mention-anchor {
@@ -304,10 +306,10 @@
   position: absolute;
   z-index: var(--z-index-dropdown);
   display: grid;
-  width: min(100%, 320px);
-  max-height: 220px;
+  width: min(100%, var(--spacing-320));
+  max-height: var(--spacing-220);
   overflow-y: auto;
-  border: 1px solid var(--fd-border);
+  border: var(--border-width-thin) solid var(--fd-border);
   border-radius: var(--radius-sm);
   background: var(--fd-surface);
   box-shadow: var(--shadow-md);
@@ -318,7 +320,7 @@
     gap: var(--spacing-12);
     padding: var(--spacing-8) var(--spacing-10);
     border: 0;
-    border-bottom: 1px solid var(--fd-border);
+    border-bottom: var(--border-width-thin) solid var(--fd-border);
     background: transparent;
     color: var(--fd-text);
     text-align: start;
@@ -350,9 +352,9 @@
   gap: var(--spacing-16);
 }
 
-@media (max-width: 560px) {
+@media (max-width: breakpoints.$breakpoint-560) {
   .project-page.issue-page {
-    padding: 24px;
+    padding: var(--spacing-24);
   }
 
   .issue-heading {

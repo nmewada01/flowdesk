@@ -1,3 +1,5 @@
+@use "../../../../../styles/breakpoints" as breakpoints;
+
 :host {
   display: block;
   height: 100%;
@@ -11,49 +13,57 @@ app-card {
 .issue-list {
   display: flex;
   flex-direction: column;
-  margin-top: 8px;
+  margin-top: var(--spacing-8);
 }
+
 .issue-row {
   display: grid;
-  grid-template-columns: 70px minmax(0, 1fr) auto auto auto;
+  grid-template-columns: var(--spacing-70) minmax(0, 1fr) auto auto auto;
   align-items: center;
-  gap: 12px;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--fd-border);
+  gap: var(--spacing-12);
+  padding: var(--spacing-10) 0;
+  border-bottom: var(--border-width-thin) solid var(--fd-border);
   cursor: pointer;
 }
+
 .issue-row:last-child {
   border-bottom: none;
 }
+
 .issue-row:hover {
   background: var(--fd-bg);
 }
+
 .issue-key {
-  font-size: 12px;
-  font-weight: 600;
+  font-size: var(--font-size-12);
+  font-weight: var(--font-weight-semibold);
   color: var(--fd-text-muted);
 }
+
 .issue-title {
   min-width: 0;
   color: var(--fd-text);
-  font-size: 14px;
+  font-size: var(--font-size-md);
   overflow-wrap: anywhere;
 }
+
 .due {
-  font-size: 12px;
+  font-size: var(--font-size-12);
   color: var(--fd-text-muted);
-}
-.due.overdue {
-  color: var(--fd-danger);
-  font-weight: 600;
-}
-.empty {
-  padding: 16px 0;
-  color: var(--fd-text-muted);
-  font-size: 14px;
 }
 
-@media (max-width: 640px) {
+.due.overdue {
+  color: var(--fd-danger);
+  font-weight: var(--font-weight-semibold);
+}
+
+.empty {
+  padding: var(--spacing-16) 0;
+  color: var(--fd-text-muted);
+  font-size: var(--font-size-md);
+}
+
+@media (max-width: breakpoints.$breakpoint-640) {
   .issue-row {
     grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
     justify-items: start;
