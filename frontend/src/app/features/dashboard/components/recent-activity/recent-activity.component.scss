@@ -1,4 +1,4 @@
-@use "../../../../../styles/breakpoints" as breakpoints;
+@use '../../../../../styles/breakpoints' as breakpoints;
 
 .activity-card {
   display: flex;
@@ -139,7 +139,7 @@
 .activity-project-details,
 .activity-created-details {
   display: flex;
-  flex-direction: column;
+  align-items: center;
   gap: var(--spacing-4);
 }
 
