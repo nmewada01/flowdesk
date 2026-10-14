@@ -1,5 +1,9 @@
+jest.mock('bcrypt', () => ({ hash: jest.fn(), compare: jest.fn() }));
+
 import { BadRequestException } from '@nestjs/common';
 import { AuthProvider } from '@flowdesk/shared';
+import { UnauthorizedException, ConflictException } from '@nestjs/common';
+import * as bcrypt from 'bcrypt';
 import * as crypto from 'node:crypto';
 import { Transaction } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
@@ -18,7 +22,12 @@ jest.mock('@nestjs/sequelize', () => ({
 
 import { AuthService } from './auth.service';
 
-describe('AuthService password reset', () => {
+const bcryptMock = bcrypt as unknown as {
+  hash: jest.Mock;
+  compare: jest.Mock;
+};
+
+describe('AuthService', () => {
   const transaction = { LOCK: { UPDATE: 'UPDATE' } } as unknown as Transaction;
   const transactionRunner = jest.fn(
     (callback: (transaction: Transaction) => Promise<unknown>) =>
@@ -27,11 +36,25 @@ describe('AuthService password reset', () => {
   const sequelize = {
     transaction: transactionRunner,
   } as unknown as Sequelize;
-  const usersService = { findByEmail: jest.fn() };
-  const rolesService = {} as RolesService;
-  const jwtService = {} as never;
-  const googleClient = {} as never;
-  const refreshTokenModel = { update: jest.fn() };
+  const usersService = {
+    findByEmail: jest.fn(),
+    findByIdWithRoles: jest.fn(),
+    createLocalUser: jest.fn(),
+    findByGoogleId: jest.fn(),
+    linkGoogleId: jest.fn(),
+    createGoogleUser: jest.fn(),
+  };
+  const rolesService = {
+    getDefaultRole: jest.fn(),
+    getPermissionNamesForRoles: jest.fn(),
+  } as unknown as RolesService;
+  const jwtService = { sign: jest.fn() } as never;
+  const googleClient = { verifyIdToken: jest.fn() } as never;
+  const refreshTokenModel = {
+    update: jest.fn(),
+    create: jest.fn(),
+    findOne: jest.fn(),
+  };
   const passwordResetTokenModel = {
     create: jest.fn(),
     findOne: jest.fn(),
@@ -47,7 +70,14 @@ describe('AuthService password reset', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    bcryptMock.hash.mockResolvedValue('hashed-password');
+    bcryptMock.compare.mockResolvedValue(true);
     emailService.isConfigured.mockReturnValue(true);
+    usersService.findByGoogleId.mockResolvedValue(null);
+    usersService.findByEmail.mockResolvedValue(null);
+    rolesService.getPermissionNamesForRoles.mockResolvedValue([]);
+    jwtService.sign.mockReturnValue('signed-access-token');
+    refreshTokenModel.findOne.mockResolvedValue(null);
     emailService.sendPasswordReset.mockResolvedValue(undefined);
     passwordResetTokenModel.create.mockResolvedValue(undefined);
     passwordResetTokenModel.update.mockResolvedValue([1]);
@@ -63,6 +93,184 @@ describe('AuthService password reset', () => {
       userModel as unknown as typeof UserModel,
       sequelize,
       emailService as unknown as EmailNotificationService,
+    );
+  });
+
+  function makeUser(overrides: Record<string, unknown> = {}) {
+    return {
+      userId: 7,
+      email: 'jane@example.com',
+      name: 'Jane',
+      username: 'jane_doe',
+      provider: AuthProvider.LOCAL,
+      passwordHash: 'password-hash',
+      isActive: true,
+      roles: [{ name: 'member' }],
+      ...overrides,
+    };
+  }
+
+  it('registers a local user with a hashed password and safe profile', async () => {
+    const user = makeUser();
+    const role = { roleId: 2 };
+    bcryptMock.hash.mockResolvedValue('new-hash');
+    rolesService.getDefaultRole.mockResolvedValue(role);
+    usersService.createLocalUser.mockResolvedValue(user);
+    rolesService.getPermissionNamesForRoles.mockResolvedValue(['issues:view']);
+
+    await expect(
+      service.register({
+        email: user.email,
+        password: 'new-password',
+        name: user.name,
+        username: user.username,
+      }),
+    ).resolves.toEqual({
+      userId: 7,
+      email: user.email,
+      name: user.name,
+      username: user.username,
+      provider: AuthProvider.LOCAL,
+      roles: ['member'],
+      permissions: ['issues:view'],
+    });
+    expect(usersService.createLocalUser).toHaveBeenCalledWith(
+      user.email,
+      'new-hash',
+      user.name,
+      user.username,
+      role,
+    );
+  });
+
+  it('uses the same unauthorized response for missing accounts and wrong passwords', async () => {
+    usersService.findByEmail
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce(makeUser());
+    bcryptMock.compare.mockResolvedValue(false);
+
+    await expect(
+      service.validateUser('missing@example.com', 'pw'),
+    ).rejects.toThrow(UnauthorizedException);
+    await expect(
+      service.validateUser('jane@example.com', 'wrong'),
+    ).rejects.toThrow(UnauthorizedException);
+  });
+
+  it('rejects disabled users even when they have a local password', async () => {
+    usersService.findByEmail.mockResolvedValue(makeUser({ isActive: false }));
+
+    await expect(
+      service.validateUser('jane@example.com', 'pw'),
+    ).rejects.toThrow(UnauthorizedException);
+  });
+
+  it('issues short-lived access claims and stores only a hashed refresh token', async () => {
+    const user = makeUser();
+    const before = Date.now();
+
+    const result = await service.issueTokens(user as never);
+
+    expect(result.accessToken).toBe('signed-access-token');
+    expect(result.refreshToken).toMatch(/^[a-f0-9]{128}$/);
+    expect(jwtService.sign).toHaveBeenCalledWith(
+      { sub: 7, email: user.email, roles: ['member'] },
+      { expiresIn: '15m' },
+    );
+    expect(refreshTokenModel.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        userId: 7,
+        tokenHash: crypto
+          .createHash('sha256')
+          .update(result.refreshToken)
+          .digest('hex'),
+        expiresAt: expect.any(Date),
+      }),
+    );
+    const saved = refreshTokenModel.create.mock.calls[0][0] as {
+      expiresAt: Date;
+    };
+    expect(saved.expiresAt.getTime()).toBeGreaterThan(before);
+  });
+
+  it('rejects missing refresh tokens without a database lookup', async () => {
+    await expect(service.refresh('')).rejects.toThrow(UnauthorizedException);
+    expect(refreshTokenModel.findOne).not.toHaveBeenCalled();
+  });
+
+  it('revokes all active tokens when a previously rotated token is reused', async () => {
+    refreshTokenModel.findOne.mockResolvedValue({ userId: 7, revoked: true });
+
+    await expect(service.refresh('replayed-token')).rejects.toThrow(
+      UnauthorizedException,
+    );
+    expect(refreshTokenModel.update).toHaveBeenCalledWith(
+      { revoked: true },
+      { where: { userId: 7, revoked: false } },
+    );
+  });
+
+  it('rotates a valid refresh token and revokes the consumed row', async () => {
+    const tokenRow = {
+      userId: 7,
+      revoked: false,
+      expiresAt: new Date(Date.now() + 60_000),
+      save: jest.fn().mockResolvedValue(undefined),
+    };
+    const user = makeUser();
+    refreshTokenModel.findOne.mockResolvedValue(tokenRow);
+    usersService.findByIdWithRoles.mockResolvedValue(user);
+
+    const result = await service.refresh('valid-refresh-token');
+
+    expect(tokenRow.revoked).toBe(true);
+    expect(tokenRow.save).toHaveBeenCalledTimes(1);
+    expect(result.accessToken).toBe('signed-access-token');
+    expect(result.user.userId).toBe(7);
+    expect(refreshTokenModel.create).toHaveBeenCalledTimes(1);
+  });
+
+  it('refuses to link an existing email when Google has not verified it', async () => {
+    googleClient.verifyIdToken.mockResolvedValue({
+      getPayload: () => ({
+        sub: 'google-1',
+        email: 'jane@example.com',
+        email_verified: false,
+      }),
+    });
+    usersService.findByEmail.mockResolvedValue(makeUser());
+
+    await expect(service.loginWithGoogle('id-token')).rejects.toThrow(
+      ConflictException,
+    );
+    expect(usersService.linkGoogleId).not.toHaveBeenCalled();
+  });
+
+  it('creates a Google user when no matching Google ID or email exists', async () => {
+    const user = makeUser({
+      provider: AuthProvider.GOOGLE,
+      passwordHash: null,
+    });
+    googleClient.verifyIdToken.mockResolvedValue({
+      getPayload: () => ({
+        sub: 'google-2',
+        email: 'jane@example.com',
+        email_verified: true,
+        name: 'Jane Google',
+      }),
+    });
+    rolesService.getDefaultRole.mockResolvedValue({ roleId: 2 });
+    usersService.createGoogleUser.mockResolvedValue(user);
+
+    await expect(service.loginWithGoogle('id-token')).resolves.toMatchObject({
+      accessToken: 'signed-access-token',
+      user: { userId: 7, provider: AuthProvider.GOOGLE },
+    });
+    expect(usersService.createGoogleUser).toHaveBeenCalledWith(
+      'jane@example.com',
+      'google-2',
+      'Jane Google',
+      { roleId: 2 },
     );
   });
 

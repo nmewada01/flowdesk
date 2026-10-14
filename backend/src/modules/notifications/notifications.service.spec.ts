@@ -3,6 +3,8 @@ import { Sequelize } from 'sequelize-typescript';
 import { UserModel } from '../users/models/user.model';
 import { EmailOutboxModel } from './models/email-outbox.model';
 import { NotificationModel } from './models/notification.model';
+import { SettingsService } from '../settings/settings.service';
+import { ForbiddenException } from '@nestjs/common';
 
 jest.mock('@nestjs/sequelize', () => ({
   InjectConnection: () => () => undefined,
@@ -26,8 +28,13 @@ describe('NotificationsService activity emails', () => {
   };
   const notificationModel = {
     create: jest.fn().mockResolvedValue({ notificationId: 91 }),
+    findAll: jest.fn(),
+    count: jest.fn(),
+    findByPk: jest.fn(),
+    update: jest.fn(),
   };
   const emailOutboxModel = { create: jest.fn().mockResolvedValue(undefined) };
+  const settingsService = { isEmailNotificationEnabled: jest.fn() };
   const sequelize = {
     transaction: jest.fn(
       (callback: (activeTransaction: Transaction) => Promise<void>) =>
@@ -39,12 +46,14 @@ describe('NotificationsService activity emails', () => {
     userModel as unknown as typeof UserModel,
     notificationModel as unknown as typeof NotificationModel,
     emailOutboxModel as unknown as typeof EmailOutboxModel,
+    settingsService as unknown as SettingsService,
   );
 
   beforeEach(() => {
     jest.clearAllMocks();
     notificationModel.create.mockResolvedValue({ notificationId: 91 });
     emailOutboxModel.create.mockResolvedValue(undefined);
+    settingsService.isEmailNotificationEnabled.mockResolvedValue(true);
     userModel.findByPk.mockImplementation((userId: number) =>
       Promise.resolve(userId === recipient.userId ? recipient : actor),
     );
@@ -110,5 +119,151 @@ describe('NotificationsService activity emails', () => {
     expect(sequelize.transaction).not.toHaveBeenCalled();
     expect(notificationModel.create).not.toHaveBeenCalled();
     expect(emailOutboxModel.create).not.toHaveBeenCalled();
+  });
+
+  it('creates in-app comment notifications without email when comment email is disabled', async () => {
+    settingsService.isEmailNotificationEnabled.mockResolvedValue(false);
+    const event = {
+      actorId: 1,
+      actorName: 'Morgan Actor',
+      projectId: 7,
+      issue: { issueId: 12, issueKey: 'FD-12', title: 'Review', reporterId: 2 },
+      comment: {
+        commentId: 91,
+        body: 'Thanks',
+        createdAt: new Date('2026-01-01T00:00:00.000Z'),
+      },
+      parentComment: null,
+      mentionedUsers: [],
+      recipients: [
+        {
+          userId: 2,
+          name: 'Taylor Member',
+          email: 'taylor@example.com',
+          type: 'comment_created',
+        },
+      ],
+    };
+
+    await service.createCommentNotifications(event as never, transaction);
+
+    expect(notificationModel.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        recipientId: 2,
+        message: 'Morgan Actor commented on your issue FD-12',
+        commentId: 91,
+      }),
+      { transaction },
+    );
+    expect(emailOutboxModel.create).not.toHaveBeenCalled();
+  });
+
+  it('creates comment email payloads with mention names and reporter-specific content', async () => {
+    const event = {
+      actorId: 1,
+      actorName: 'Morgan Actor',
+      projectId: 7,
+      issue: { issueId: 12, issueKey: 'FD-12', title: 'Review', reporterId: 2 },
+      comment: {
+        commentId: 91,
+        body: 'Please see @taylor',
+        createdAt: new Date('2026-01-01T00:00:00.000Z'),
+      },
+      parentComment: { body: 'Original question' },
+      mentionedUsers: [{ username: 'Taylor', name: 'Taylor Member' }],
+      recipients: [
+        {
+          userId: 2,
+          name: 'Taylor Member',
+          email: 'taylor@example.com',
+          type: 'user_mentioned',
+        },
+      ],
+    };
+
+    await service.createCommentNotifications(event as never, transaction);
+
+    expect(notificationModel.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'user_mentioned',
+        message: 'Morgan Actor mentioned you in a comment on FD-12',
+      }),
+      { transaction },
+    );
+    expect(emailOutboxModel.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        recipientEmail: 'taylor@example.com',
+        payload: expect.objectContaining({
+          issueTitle: 'Review',
+          parentCommentContent: 'Original question',
+          mentionNames: { taylor: 'Taylor Member' },
+          isIssueReporter: true,
+        }),
+      }),
+      { transaction },
+    );
+  });
+
+  it('maps recent notifications and unread counts for one user', async () => {
+    const createdAt = new Date('2026-01-02T00:00:00.000Z');
+    notificationModel.findAll.mockResolvedValue([
+      {
+        notificationId: 5,
+        message: 'You were mentioned',
+        type: 'user_mentioned',
+        actor: { name: 'Morgan' },
+        isRead: false,
+        createdAt,
+        projectId: 7,
+        issueId: 12,
+        commentId: 91,
+      },
+    ]);
+    notificationModel.count.mockResolvedValue(1);
+
+    await expect(service.findRecentForUser(2)).resolves.toEqual([
+      {
+        notificationId: 5,
+        message: 'You were mentioned',
+        type: 'user_mentioned',
+        actorName: 'Morgan',
+        isRead: false,
+        timestamp: createdAt.toISOString(),
+        projectId: 7,
+        issueId: 12,
+        commentId: 91,
+      },
+    ]);
+    await expect(service.getUnreadCount(2)).resolves.toBe(1);
+    expect(notificationModel.count).toHaveBeenCalledWith({
+      where: { recipientId: 2, isRead: false },
+    });
+  });
+
+  it('allows only the recipient to mark a notification as read', async () => {
+    const notification = {
+      recipientId: 2,
+      isRead: false,
+      save: jest.fn().mockResolvedValue(undefined),
+    };
+    notificationModel.findByPk
+      .mockResolvedValueOnce(notification)
+      .mockResolvedValueOnce({ recipientId: 3 });
+
+    await service.markAsRead(5, 2);
+    expect(notification.isRead).toBe(true);
+    expect(notification.save).toHaveBeenCalledTimes(1);
+    await expect(service.markAsRead(5, 2)).rejects.toBeInstanceOf(
+      ForbiddenException,
+    );
+  });
+
+  it('marks all unread notifications for the requested recipient only', async () => {
+    await service.markAllAsRead(2);
+
+    expect(notificationModel.update).toHaveBeenCalledWith(
+      { isRead: true },
+      { where: { recipientId: 2, isRead: false } },
+    );
   });
 });
