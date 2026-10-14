@@ -31,6 +31,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Build shared package
+        run: npm run build --workspace=shared
+
       - name: Lint backend
         run: npm run lint --workspace=backend
 
@@ -57,6 +60,9 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Build shared package
+        run: npm run build --workspace=shared
 
       - name: Lint frontend
         run: npm run lint --workspace=frontend
