@@ -15,7 +15,7 @@ describe('MyActivityController', () => {
       activityLogService as unknown as ActivityLogService,
     );
 
-    controller.findMine(
+    void controller.findMine(
       { sub: 5 } as never,
       { type: 'comment_added' } as never,
       'cursor-1',

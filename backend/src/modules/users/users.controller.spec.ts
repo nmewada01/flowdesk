@@ -17,7 +17,7 @@ describe('UsersController', () => {
     );
     const dto = { isActive: false };
 
-    controller.updateForAdmin(12, dto, { sub: 4 } as never);
+    void controller.updateForAdmin(12, dto, { sub: 4 } as never);
 
     expect(usersService.updateAdminUser).toHaveBeenCalledWith(12, dto, 4);
   });

@@ -56,7 +56,7 @@
             <input
               type="search"
               [value]="search()"
-              (input)="search.set($any($event.target).value)"
+              (input)="onSearchInput($event)"
               placeholder="Name, email, or role"
             />
           </label>
@@ -104,9 +104,7 @@
                                 [disabled]="
                                   isCurrentUser(user) || saving() === 'user-' + user.userId
                                 "
-                                (change)="
-                                  toggleUserRole(user, role.roleId, $any($event.target).checked)
-                                "
+                                (change)="onUserRoleChange($event, user, role.roleId)"
                               />
                               <span>{{ role.name }}</span>
                             </label>
@@ -137,7 +135,7 @@
                         [checked]="user.isActive"
                         [disabled]="isCurrentUser(user) || saving() === 'user-' + user.userId"
                         [attr.aria-label]="'Active account for ' + user.name"
-                        (change)="toggleUserStatus(user, $any($event.target).checked)"
+                        (change)="onUserStatusChange($event, user)"
                       />
                       <span [class.inactive]="!user.isActive">
                         {{ user.isActive ? 'Active' : 'Disabled' }}
@@ -188,13 +186,7 @@
                         type="checkbox"
                         [checked]="hasPermission(role, permission.permissionId)"
                         [disabled]="saving() === 'role-' + role.roleId"
-                        (change)="
-                          toggleRolePermission(
-                            role,
-                            permission.permissionId,
-                            $any($event.target).checked
-                          )
-                        "
+                        (change)="onRolePermissionChange($event, role, permission.permissionId)"
                       />
                       <span>
                         <strong>{{ permission.name }}</strong>

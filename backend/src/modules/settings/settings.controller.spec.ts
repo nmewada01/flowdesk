@@ -19,7 +19,7 @@ describe('SettingsController', () => {
     );
     const dto = { emailEnabled: false };
 
-    controller.update('issue', dto, { sub: 31 } as never);
+    void controller.update('issue', dto, { sub: 31 } as never);
 
     expect(settingsService.updateSettingForCategory).toHaveBeenCalledWith(
       'issue',

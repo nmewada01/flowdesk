@@ -21,8 +21,8 @@ describe('MyNotificationsController', () => {
     );
     const user = { sub: 7 } as never;
 
-    controller.findMine(user);
-    controller.getUnreadCount(user);
+    void controller.findMine(user);
+    void controller.getUnreadCount(user);
     await controller.markAsRead(9, user);
     await controller.markAllAsRead(user);
 

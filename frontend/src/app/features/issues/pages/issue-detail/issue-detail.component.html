@@ -19,7 +19,7 @@
             <span>Status</span>
             <select
               [value]="i.status"
-              (change)="onStatusChange($any($event.target).value)"
+              (change)="onStatusChange($event)"
               [disabled]="isUpdating() || !canManageIssues()"
               class="fd-select"
             >

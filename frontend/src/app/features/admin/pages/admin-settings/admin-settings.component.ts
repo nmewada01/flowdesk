@@ -43,6 +43,13 @@ export class AdminSettingsComponent implements OnInit {
     this.selectedCategory.set(category);
   }
 
+  onToggleChange(event: Event, field: 'emailEnabled' | 'activityEnabled'): Promise<void> {
+    if (event.target instanceof HTMLInputElement) {
+      return this.onToggle(field, event.target.checked);
+    }
+    return Promise.resolve();
+  }
+
   async onToggle(field: 'emailEnabled' | 'activityEnabled', value: boolean): Promise<void> {
     const current = this.selectedSetting();
     if (!current) return;

@@ -39,7 +39,7 @@ describe('MyIssuesController', () => {
   });
 
   it('uses UTC by default and rejects an invalid timezone before querying', () => {
-    controller.findMyIssueTrend(user);
+    void controller.findMyIssueTrend(user);
     expect(issuesService.findIssueTrendForUser).toHaveBeenCalledWith(21, 'UTC');
 
     expect(() => controller.findMyIssueTrend(user, 'Not/A_Timezone')).toThrow(

@@ -97,7 +97,7 @@ export class RolesService {
       (assignedRole) => assignedRole.roleId === roleId,
     );
     const roleManagePermission = actorRole?.permissions?.find(
-      (permission) => permission.name === PermissionKey.ROLES_MANAGE,
+      (permission) => permission.name === String(PermissionKey.ROLES_MANAGE),
     );
     if (
       roleManagePermission &&

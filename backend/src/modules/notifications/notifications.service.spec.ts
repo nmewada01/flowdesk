@@ -13,6 +13,13 @@ jest.mock('@nestjs/sequelize', () => ({
 
 import { NotificationsService } from './notifications.service';
 
+function asRecord(value: unknown): Record<string, unknown> {
+  if (typeof value !== 'object' || value === null) {
+    throw new Error('Expected a record argument');
+  }
+  return value as Record<string, unknown>;
+}
+
 describe('NotificationsService activity emails', () => {
   const transaction = {} as Transaction;
   const recipient = {
@@ -33,7 +40,13 @@ describe('NotificationsService activity emails', () => {
     findByPk: jest.fn(),
     update: jest.fn(),
   };
-  const emailOutboxModel = { create: jest.fn().mockResolvedValue(undefined) };
+  const emailOutboxCalls: Array<{ values: unknown; options: unknown }> = [];
+  const emailOutboxModel = {
+    create: jest.fn((values: unknown, options: unknown) => {
+      emailOutboxCalls.push({ values, options });
+      return Promise.resolve(undefined);
+    }),
+  };
   const settingsService = { isEmailNotificationEnabled: jest.fn() };
   const sequelize = {
     transaction: jest.fn(
@@ -51,8 +64,8 @@ describe('NotificationsService activity emails', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    emailOutboxCalls.length = 0;
     notificationModel.create.mockResolvedValue({ notificationId: 91 });
-    emailOutboxModel.create.mockResolvedValue(undefined);
     settingsService.isEmailNotificationEnabled.mockResolvedValue(true);
     userModel.findByPk.mockImplementation((userId: number) =>
       Promise.resolve(userId === recipient.userId ? recipient : actor),
@@ -75,21 +88,20 @@ describe('NotificationsService activity emails', () => {
       });
 
       expect(notificationModel.create).toHaveBeenCalledTimes(1);
-      expect(emailOutboxModel.create).toHaveBeenCalledWith(
-        expect.objectContaining({
-          notificationId: 91,
-          recipientEmail: recipient.email,
-          // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-          payload: expect.objectContaining({
-            kind: 'activity',
-            action,
-            recipientName: recipient.name,
-            actorName: actor.name,
-            projectId: 7,
-          }),
-        }),
-        { transaction },
-      );
+      const emailOutboxValues = asRecord(emailOutboxCalls[0].values);
+      const emailPayload = asRecord(emailOutboxValues.payload);
+      expect(emailOutboxValues).toMatchObject({
+        notificationId: 91,
+        recipientEmail: recipient.email,
+      });
+      expect(emailPayload).toMatchObject({
+        kind: 'activity',
+        action,
+        recipientName: recipient.name,
+        actorName: actor.name,
+        projectId: 7,
+      });
+      expect(emailOutboxCalls[0].options).toEqual({ transaction });
       expect(sequelize.transaction).toHaveBeenCalledTimes(1);
     },
   );
@@ -190,18 +202,16 @@ describe('NotificationsService activity emails', () => {
       }),
       { transaction },
     );
-    expect(emailOutboxModel.create).toHaveBeenCalledWith(
-      expect.objectContaining({
-        recipientEmail: 'taylor@example.com',
-        payload: expect.objectContaining({
-          issueTitle: 'Review',
-          parentCommentContent: 'Original question',
-          mentionNames: { taylor: 'Taylor Member' },
-          isIssueReporter: true,
-        }),
-      }),
-      { transaction },
-    );
+    const emailOutboxValues = asRecord(emailOutboxCalls[0].values);
+    const emailPayload = asRecord(emailOutboxValues.payload);
+    expect(emailOutboxValues.recipientEmail).toBe('taylor@example.com');
+    expect(emailPayload).toMatchObject({
+      issueTitle: 'Review',
+      parentCommentContent: 'Original question',
+      mentionNames: { taylor: 'Taylor Member' },
+      isIssueReporter: true,
+    });
+    expect(emailOutboxCalls[0].options).toEqual({ transaction });
   });
 
   it('maps recent notifications and unread counts for one user', async () => {

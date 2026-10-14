@@ -22,10 +22,34 @@ jest.mock('@nestjs/sequelize', () => ({
 
 import { AuthService } from './auth.service';
 
-const bcryptMock = bcrypt as unknown as {
-  hash: jest.Mock;
-  compare: jest.Mock;
+type AsyncFunctionMock<Arguments extends unknown[], Result> = ((
+  ...args: Arguments
+) => Promise<Result>) & { mockResolvedValue: (value: Result) => unknown };
+
+const bcryptMock = {
+  hash: bcrypt.hash as unknown as AsyncFunctionMock<
+    Parameters<typeof bcrypt.hash>,
+    string
+  >,
+  compare: bcrypt.compare as unknown as AsyncFunctionMock<
+    Parameters<typeof bcrypt.compare>,
+    boolean
+  >,
 };
+
+function mockAsync() {
+  return jest.fn((...args: unknown[]): Promise<unknown> => {
+    void args;
+    return Promise.resolve(undefined);
+  });
+}
+
+function asRecord(value: unknown): Record<string, unknown> {
+  if (typeof value !== 'object' || value === null) {
+    throw new Error('Expected a record argument');
+  }
+  return value as Record<string, unknown>;
+}
 
 describe('AuthService', () => {
   const transaction = { LOCK: { UPDATE: 'UPDATE' } } as unknown as Transaction;
@@ -37,33 +61,45 @@ describe('AuthService', () => {
     transaction: transactionRunner,
   } as unknown as Sequelize;
   const usersService = {
-    findByEmail: jest.fn(),
-    findByIdWithRoles: jest.fn(),
-    createLocalUser: jest.fn(),
-    findByGoogleId: jest.fn(),
-    linkGoogleId: jest.fn(),
-    createGoogleUser: jest.fn(),
+    findByEmail: mockAsync(),
+    findByIdWithRoles: mockAsync(),
+    createLocalUser: mockAsync(),
+    findByGoogleId: mockAsync(),
+    linkGoogleId: mockAsync(),
+    createGoogleUser: mockAsync(),
   };
   const rolesService = {
-    getDefaultRole: jest.fn(),
-    getPermissionNamesForRoles: jest.fn(),
-  } as unknown as RolesService;
-  const jwtService = { sign: jest.fn() } as never;
-  const googleClient = { verifyIdToken: jest.fn() } as never;
+    getDefaultRole: mockAsync(),
+    getPermissionNamesForRoles: mockAsync(),
+  };
+  const jwtService = {
+    sign: jest.fn((...args: unknown[]) => {
+      void args;
+      return 'signed-access-token';
+    }),
+  };
+  const googleClient = { verifyIdToken: mockAsync() };
   const refreshTokenModel = {
-    update: jest.fn(),
-    create: jest.fn(),
-    findOne: jest.fn(),
+    update: mockAsync(),
+    create: mockAsync(),
+    findOne: mockAsync(),
   };
   const passwordResetTokenModel = {
-    create: jest.fn(),
-    findOne: jest.fn(),
-    update: jest.fn(),
+    create: mockAsync(),
+    findOne: mockAsync(),
+    update: mockAsync(),
   };
-  const userModel = { findByPk: jest.fn() };
+  const userModel = { findByPk: mockAsync() };
   const emailService = {
-    isConfigured: jest.fn(),
-    sendPasswordReset: jest.fn(),
+    isConfigured: jest.fn(() => true),
+    sendPasswordReset: jest.fn(
+      (
+        ...args: [email: string, name: string, resetUrl: string]
+      ): Promise<void> => {
+        void args;
+        return Promise.resolve();
+      },
+    ),
   };
 
   let service: AuthService;
@@ -72,11 +108,9 @@ describe('AuthService', () => {
     jest.clearAllMocks();
     bcryptMock.hash.mockResolvedValue('hashed-password');
     bcryptMock.compare.mockResolvedValue(true);
-    emailService.isConfigured.mockReturnValue(true);
     usersService.findByGoogleId.mockResolvedValue(null);
     usersService.findByEmail.mockResolvedValue(null);
     rolesService.getPermissionNamesForRoles.mockResolvedValue([]);
-    jwtService.sign.mockReturnValue('signed-access-token');
     refreshTokenModel.findOne.mockResolvedValue(null);
     emailService.sendPasswordReset.mockResolvedValue(undefined);
     passwordResetTokenModel.create.mockResolvedValue(undefined);
@@ -85,9 +119,9 @@ describe('AuthService', () => {
     transactionRunner.mockImplementation((callback) => callback(transaction));
     service = new AuthService(
       usersService as unknown as UsersService,
-      rolesService,
-      jwtService,
-      googleClient,
+      rolesService as unknown as RolesService,
+      jwtService as never,
+      googleClient as never,
       refreshTokenModel as unknown as typeof RefreshToken,
       passwordResetTokenModel as unknown as typeof PasswordResetToken,
       userModel as unknown as typeof UserModel,
@@ -184,12 +218,13 @@ describe('AuthService', () => {
           .createHash('sha256')
           .update(result.refreshToken)
           .digest('hex'),
-        expiresAt: expect.any(Date),
       }),
     );
-    const saved = refreshTokenModel.create.mock.calls[0][0] as {
-      expiresAt: Date;
-    };
+    const saved = asRecord(refreshTokenModel.create.mock.calls[0]?.[0]);
+    expect(saved.expiresAt).toBeInstanceOf(Date);
+    if (!(saved.expiresAt instanceof Date)) {
+      throw new Error('Expected the refresh token expiry to be a date');
+    }
     expect(saved.expiresAt.getTime()).toBeGreaterThan(before);
   });
 
@@ -311,21 +346,17 @@ describe('AuthService', () => {
 
     await service.requestPasswordReset('jane@example.com');
 
-    expect(passwordResetTokenModel.update).toHaveBeenCalledWith(
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-      { usedAt: expect.any(Date) },
-      { where: { userId: 7, usedAt: null } },
+    const [usedTokenUpdate, usedTokenOptions] =
+      passwordResetTokenModel.update.mock.calls[0] ?? [];
+    const usedTokenUpdateRecord = asRecord(usedTokenUpdate);
+    expect(usedTokenUpdateRecord.usedAt).toBeInstanceOf(Date);
+    expect(usedTokenOptions).toEqual({ where: { userId: 7, usedAt: null } });
+    const savedToken = asRecord(
+      passwordResetTokenModel.create.mock.calls[0]?.[0],
     );
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-    const savedToken = passwordResetTokenModel.create.mock.calls[0][0] as {
-      tokenHash: string;
-      expiresAt: Date;
-    };
-    const [, , resetUrl] = emailService.sendPasswordReset.mock.calls[0] as [
-      string,
-      string,
-      string,
-    ];
+    expect(typeof savedToken.tokenHash).toBe('string');
+    expect(savedToken.expiresAt).toBeInstanceOf(Date);
+    const [, , resetUrl] = emailService.sendPasswordReset.mock.calls[0];
     const rawToken = new URL(resetUrl).searchParams.get('token');
 
     expect(emailService.sendPasswordReset).toHaveBeenCalledWith(
@@ -337,6 +368,9 @@ describe('AuthService', () => {
     expect(savedToken.tokenHash).toBe(
       crypto.createHash('sha256').update(rawToken!).digest('hex'),
     );
+    if (!(savedToken.expiresAt instanceof Date)) {
+      throw new Error('Expected the reset token expiry to be a date');
+    }
     expect(savedToken.expiresAt.getTime()).toBeGreaterThan(Date.now());
   });
 

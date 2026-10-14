@@ -83,8 +83,35 @@ export class AdminAccessComponent implements OnInit {
     return role.permissionIds.includes(permissionId);
   }
 
+  onSearchInput(event: Event): void {
+    if (event.target instanceof HTMLInputElement) {
+      this.search.set(event.target.value);
+    }
+  }
+
   permissionLabel(name: string): string {
     return name.replaceAll('_', ' ');
+  }
+
+  onUserRoleChange(event: Event, user: IAdminUser, roleId: number): Promise<void> {
+    if (event.target instanceof HTMLInputElement) {
+      return this.toggleUserRole(user, roleId, event.target.checked);
+    }
+    return Promise.resolve();
+  }
+
+  onUserStatusChange(event: Event, user: IAdminUser): Promise<void> {
+    if (event.target instanceof HTMLInputElement) {
+      return this.toggleUserStatus(user, event.target.checked);
+    }
+    return Promise.resolve();
+  }
+
+  onRolePermissionChange(event: Event, role: IAdminRole, permissionId: number): Promise<void> {
+    if (event.target instanceof HTMLInputElement) {
+      return this.toggleRolePermission(role, permissionId, event.target.checked);
+    }
+    return Promise.resolve();
   }
 
   async toggleUserRole(user: IAdminUser, roleId: number, checked: boolean): Promise<void> {

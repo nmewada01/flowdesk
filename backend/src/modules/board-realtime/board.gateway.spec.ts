@@ -10,6 +10,7 @@ import { JwtService } from '@nestjs/jwt';
 import { ProjectsService } from '../projects/projects.service';
 import { BoardGateway } from './board.gateway';
 import type { BoardIssueStatusChanged } from './board-realtime.events';
+import type { BoardSocketData } from './interface/board-gateway.interface';
 import { Subject } from 'rxjs';
 
 type BoardNamespace = Parameters<BoardGateway['afterInit']>[0];
@@ -84,7 +85,10 @@ describe('BoardGateway', () => {
     const next = jest.fn((error?: Error): void => {
       if (error) return;
     });
-    const client = { handshake: { auth: { token: 'valid-token' } }, data: {} };
+    const client: {
+      handshake: { auth: { token: string } };
+      data: BoardSocketData;
+    } = { handshake: { auth: { token: 'valid-token' } }, data: {} };
 
     registerMiddleware()(client as never, next);
     await new Promise((resolve) => setImmediate(resolve));

@@ -10,8 +10,32 @@ import { EmailOutboxService } from './email-outbox.service';
 import { ClaimedEmail } from './interface/email-outbox.interface';
 
 describe('EmailOutboxService', () => {
-  const outboxModel = { update: jest.fn() };
-  const sequelize = { query: jest.fn() };
+  type OutboxUpdate = {
+    sentAt?: Date;
+    attempts?: number;
+    availableAt?: Date;
+    lockedAt: null;
+    lastError: string | null;
+  };
+  type OutboxUpdateCall = {
+    values: OutboxUpdate;
+    options: { where: { emailOutboxId: number } };
+  };
+  const updateCalls: OutboxUpdateCall[] = [];
+  const outboxModel = {
+    update: jest.fn(
+      (values: OutboxUpdate, options: OutboxUpdateCall['options']) => {
+        updateCalls.push({ values, options });
+        return Promise.resolve(undefined);
+      },
+    ),
+  };
+  const sequelize = {
+    query: jest.fn((...args: unknown[]): Promise<unknown> => {
+      void args;
+      return Promise.resolve([[], undefined]);
+    }),
+  };
   const emailService = {
     isConfigured: jest.fn(),
     send: jest.fn(),
@@ -20,7 +44,8 @@ describe('EmailOutboxService', () => {
   let service: EmailOutboxService;
 
   beforeEach(() => {
-    jest.resetAllMocks();
+    jest.clearAllMocks();
+    updateCalls.length = 0;
     emailService.isConfigured.mockReturnValue(true);
     emailService.send.mockResolvedValue(undefined);
     sequelize.query.mockResolvedValue([[], undefined]);
@@ -68,10 +93,10 @@ describe('EmailOutboxService', () => {
       email.payload,
       '<flowdesk-outbox-23@flowdesk>',
     );
-    expect(outboxModel.update).toHaveBeenCalledWith(
-      { sentAt: expect.any(Date), lockedAt: null, lastError: null },
-      { where: { emailOutboxId: 23 } },
-    );
+    const { values: sentUpdate, options: sentOptions } = updateCalls[0];
+    expect(sentUpdate).toMatchObject({ lockedAt: null, lastError: null });
+    expect(sentUpdate.sentAt).toBeInstanceOf(Date);
+    expect(sentOptions).toEqual({ where: { emailOutboxId: 23 } });
   });
 
   it('records bounded error text and exponential retry state after delivery fails', async () => {
@@ -97,14 +122,13 @@ describe('EmailOutboxService', () => {
     await service.dispatchBatch();
 
     expect(emailService.logDeliveryFailure).toHaveBeenCalledWith(24, error);
-    expect(outboxModel.update).toHaveBeenCalledWith(
-      expect.objectContaining({
-        attempts: 3,
-        availableAt: expect.any(Date),
-        lockedAt: null,
-        lastError: 'x'.repeat(2000),
-      }),
-      { where: { emailOutboxId: 24 } },
-    );
+    const { values: retryUpdate, options: retryOptions } = updateCalls[0];
+    expect(retryUpdate).toMatchObject({
+      attempts: 3,
+      lockedAt: null,
+      lastError: 'x'.repeat(2000),
+    });
+    expect(retryUpdate.availableAt).toBeInstanceOf(Date);
+    expect(retryOptions).toEqual({ where: { emailOutboxId: 24 } });
   });
 });

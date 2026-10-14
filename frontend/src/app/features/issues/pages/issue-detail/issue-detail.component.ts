@@ -95,7 +95,11 @@ export class IssueDetailComponent implements OnInit {
     }
   }
 
-  async onStatusChange(status: string): Promise<void> {
+  async onStatusChange(event: Event): Promise<void> {
+    const target = event.target;
+    if (!(target instanceof HTMLSelectElement)) return;
+    const status = this.statuses.find((candidate) => candidate === target.value);
+    if (!status) return;
     const current = this.issue();
     if (!current) return;
     this.isUpdating.set(true);
@@ -103,7 +107,7 @@ export class IssueDetailComponent implements OnInit {
     try {
       this.issue.set(
         await this.issuesApi.update(this.projectId, current.issueId, {
-          status: status as IssueStatus,
+          status,
         }),
       );
     } catch (error) {

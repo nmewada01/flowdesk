@@ -35,7 +35,7 @@
               [attr.aria-label]="'Activity logging for ' + categoryLabels[setting.category]"
               [checked]="setting.activityEnabled"
               [disabled]="isSaving()"
-              (change)="onToggle('activityEnabled', $any($event.target).checked)"
+              (change)="onToggleChange($event, 'activityEnabled')"
             />
             <span class="slider"></span>
           </label>
@@ -52,7 +52,7 @@
               [attr.aria-label]="'Email notifications for ' + categoryLabels[setting.category]"
               [checked]="setting.emailEnabled"
               [disabled]="isSaving()"
-              (change)="onToggle('emailEnabled', $any($event.target).checked)"
+              (change)="onToggleChange($event, 'emailEnabled')"
             />
             <span class="slider"></span>
           </label>
