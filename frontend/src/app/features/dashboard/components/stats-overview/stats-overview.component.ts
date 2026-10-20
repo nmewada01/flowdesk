@@ -1,54 +1,56 @@
 import { Component, computed, input } from '@angular/core';
 import { IDashboardStats } from '@flowdesk/shared';
 import { CardComponent } from '../../../../shared/atoms/card/card.component';
+import { IconComponent } from '../../../../shared/atoms/icon/icon.component';
+import { AppIconName } from '../../../../shared/icons/app-icons';
 
 @Component({
   selector: 'app-stats-overview',
-  imports: [CardComponent],
+  imports: [CardComponent, IconComponent],
   templateUrl: './stats-overview.component.html',
   styleUrl: './stats-overview.component.scss',
 })
 export class StatsOverviewComponent {
   stats = input.required<IDashboardStats>();
 
-  statList = computed(() => {
+  statList = computed((): { label: string; value: number; icon: AppIconName; tone: string }[] => {
     const s = this.stats();
     return [
       {
         label: 'My Projects',
         value: s.totalProjects,
-        icon: 'fa-solid fa-diagram-project',
+        icon: 'project',
         tone: 'primary',
       },
       {
         label: 'Open Issues',
         value: s.openIssues,
-        icon: 'fa-solid fa-list-check',
+        icon: 'openIssues',
         tone: 'info',
       },
       {
         label: 'In Progress',
         value: s.inProgressIssues,
-        icon: 'fa-solid fa-spinner',
+        icon: 'inProgress',
         tone: 'info',
       },
-      { label: 'In QA', value: s.inQaIssues, icon: 'fa-solid fa-vial', tone: 'warning' },
+      { label: 'In QA', value: s.inQaIssues, icon: 'inQa', tone: 'warning' },
       {
         label: 'Completed',
         value: s.completedIssues,
-        icon: 'fa-solid fa-circle-check',
+        icon: 'completed',
         tone: 'success',
       },
       {
         label: 'Assigned to Me',
         value: s.assignedToMe,
-        icon: 'fa-solid fa-user-check',
+        icon: 'assignedToMe',
         tone: 'primary',
       },
       {
         label: 'Overdue',
         value: s.overdueIssues,
-        icon: 'fa-solid fa-triangle-exclamation',
+        icon: 'overdue',
         tone: 'danger',
       },
     ];

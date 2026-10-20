@@ -16,15 +16,19 @@
 >
   @if (loading()) {
     <app-loading-spinner [size]="14" />
-  } @else if (icon() && iconPosition() === 'start') {
-    <span class="button-icon" aria-hidden="true">{{ icon() }}</span>
+  } @else if (icon(); as iconName) {
+    @if (iconPosition() === 'start') {
+      <span class="button-icon"><app-icon [name]="iconName" /></span>
+    }
   }
   @if (label(); as buttonLabel) {
     <span>{{ buttonLabel }}</span>
   } @else if (!iconOnly()) {
     <ng-content />
   }
-  @if (!loading() && icon() && iconPosition() === 'end') {
-    <span class="button-icon" aria-hidden="true">{{ icon() }}</span>
+  @if (!loading() && icon(); as iconName) {
+    @if (iconPosition() === 'end') {
+      <span class="button-icon"><app-icon [name]="iconName" /></span>
+    }
   }
 </button>

@@ -5,20 +5,36 @@ import { IIssueDetail, IssueStatus } from '@flowdesk/shared';
 import { BadgeComponent } from '../../../../shared/atoms/badge/badge.component';
 import { getAvatarColorIndex, getInitials } from '../../../../shared/utils/get-initials';
 import { AssigneeOption } from '../../interface/issues-table.interface';
+import { IconComponent } from '../../../../shared/atoms/icon/icon.component';
+import {
+  AppIconName,
+  ISSUE_PRIORITY_ICONS,
+  ISSUE_STATUS_ICONS,
+} from '../../../../shared/icons/app-icons';
 
 type IssueSortField = 'key' | 'title' | 'status' | 'priority' | 'assignee' | 'dueDate';
 
 @Component({
   selector: 'app-issues-table',
-  imports: [CommonModule, RouterModule, BadgeComponent],
+  imports: [CommonModule, RouterModule, BadgeComponent, IconComponent],
   templateUrl: './issues-table.component.html',
   styleUrl: './issues-table.component.scss',
 })
 export class IssuesTableComponent {
+  readonly ISSUE_PRIORITY_ICONS = ISSUE_PRIORITY_ICONS;
+  readonly ISSUE_STATUS_ICONS = ISSUE_STATUS_ICONS;
   issues = input.required<IIssueDetail[]>();
   searchText = signal('');
   statusFilter = signal<IssueStatus | 'all'>('all');
   priorityFilter = signal<IIssueDetail['priority'] | 'all'>('all');
+  statusFilterIcon = computed(() => {
+    const status = this.statusFilter();
+    return status === 'all' ? null : ISSUE_STATUS_ICONS[status];
+  });
+  priorityFilterIcon = computed(() => {
+    const priority = this.priorityFilter();
+    return priority === 'all' ? null : ISSUE_PRIORITY_ICONS[priority];
+  });
   assigneeFilter = signal('all');
   sortField = signal<IssueSortField>('key');
   sortDirection = signal<'asc' | 'desc'>('asc');
@@ -91,9 +107,9 @@ export class IssuesTableComponent {
     this.sortDirection.set('asc');
   }
 
-  sortIndicator(field: IssueSortField): string {
-    if (this.sortField() !== field) return '↕';
-    return this.sortDirection() === 'asc' ? '↑' : '↓';
+  sortIndicator(field: IssueSortField): AppIconName {
+    if (this.sortField() !== field) return 'sort';
+    return this.sortDirection() === 'asc' ? 'sortAscending' : 'sortDescending';
   }
 
   sortAriaValue(field: IssueSortField): 'ascending' | 'descending' | 'none' {

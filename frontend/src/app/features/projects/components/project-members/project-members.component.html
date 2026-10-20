@@ -100,6 +100,7 @@
         @if (canManage() && !member.isOwner && member.userId !== currentUserId()) {
           <app-button
             [label]="removingUserId() === member.userId ? 'Removing…' : 'Remove'"
+            ariaLabel="Remove member"
             size="compact"
             variant="danger"
             [loading]="removingUserId() === member.userId"
@@ -110,7 +111,7 @@
       </li>
     } @empty {
       <app-empty-state
-        icon="♙"
+        icon="members"
         title="No members yet"
         description="Add a teammate by email to collaborate on this project."
         [compact]="true"

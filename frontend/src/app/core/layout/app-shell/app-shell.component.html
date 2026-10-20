@@ -1,7 +1,7 @@
 <header class="topbar">
   <div class="topbar-left">
     <app-button
-      icon="☰"
+      icon="menu"
       title="Open menu"
       ariaLabel="Open menu"
       size="compact"
@@ -21,7 +21,7 @@
         title="Admin access control"
         (click)="isUserMenuOpen.set(false)"
       >
-        <i class="fa-solid fa-gear" aria-hidden="true"></i>
+        <app-icon name="adminSettings" />
       </a>
     }
     <app-theme-toggle />
@@ -37,6 +37,7 @@
           <div class="user-dropdown-email">{{ authService.currentUser()?.email }}</div>
           <app-button
             label="Log out"
+            ariaLabel="Log out"
             size="compact"
             variant="secondary"
             [fullWidth]="true"

@@ -7,7 +7,7 @@
   [attr.aria-expanded]="isOpen()"
   (click)="toggleNotifications($event)"
 >
-  <span aria-hidden="true">🔔</span>
+  <app-icon name="notifications" />
   @if (unreadCount() > 0) {
     <span class="bell-badge">{{ unreadCount() > 9 ? '9+' : unreadCount() }}</span>
   }

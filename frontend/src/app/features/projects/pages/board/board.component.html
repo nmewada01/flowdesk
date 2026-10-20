@@ -1,6 +1,8 @@
 <div class="board-page">
   <header class="board-page-header">
-    <a class="fd-back-link" [routerLink]="['/projects', projectId]">&larr; Back to project</a>
+    <a class="fd-back-link" [routerLink]="['/projects', projectId]"
+      ><app-icon name="back" /> Back to project</a
+    >
     <div class="board-titlebar">
       <h1>Issues</h1>
       <app-issue-view-toggle [value]="view()" (valueChange)="view.set($event)" />
@@ -23,6 +25,7 @@
             [class.status-done]="column.status === 'done'"
           >
             <div class="column-header">
+              <app-icon class="column-icon" [name]="ISSUE_STATUS_ICONS[column.status]" />
               <span class="column-title">{{ column.title }}</span>
               <span class="column-count">{{ column.issues.length }}</span>
             </div>
@@ -44,7 +47,10 @@
                   <span class="issue-key">{{ issue.key }}</span>
                   <div class="issue-title" [title]="issue.title">{{ issue.title }}</div>
                   <div class="card-footer">
-                    <app-badge [variant]="issue.priority">{{ issue.priority }}</app-badge>
+                    <app-badge [variant]="issue.priority">
+                      <app-icon [name]="ISSUE_PRIORITY_ICONS[issue.priority]" />
+                      {{ issue.priority }}
+                    </app-badge>
                     <span
                       class="assignee-chip"
                       [class.assignee-chip-empty]="!issue.assigneeName"
@@ -79,7 +85,7 @@
                 [title]="'Create issue in ' + column.title"
                 (click)="openCreateIssueDrawer(column.status)"
               >
-                +
+                <app-icon name="add" />
               </button>
             }
           </div>

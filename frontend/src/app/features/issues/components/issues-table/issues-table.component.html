@@ -5,7 +5,12 @@
       <input type="search" placeholder="Search issues" (input)="onSearch($event)" />
     </label>
     <label>
-      <span>Status</span>
+      <span>
+        Status
+        @if (statusFilterIcon(); as statusIcon) {
+          <app-icon [name]="statusIcon" />
+        }
+      </span>
       <select (change)="onStatusChange($event)">
         <option value="all">All statuses</option>
         <option value="todo">Todo</option>
@@ -15,7 +20,12 @@
       </select>
     </label>
     <label>
-      <span>Priority</span>
+      <span>
+        Priority
+        @if (priorityFilterIcon(); as priorityIcon) {
+          <app-icon [name]="priorityIcon" />
+        }
+      </span>
       <select (change)="onPriorityChange($event)">
         <option value="all">All priorities</option>
         <option value="low">Low</option>
@@ -40,32 +50,32 @@
         <tr>
           <th scope="col" [attr.aria-sort]="sortAriaValue('key')">
             <button type="button" (click)="sortBy('key')">
-              Issue Key <span>{{ sortIndicator('key') }}</span>
+              Issue Key <span><app-icon [name]="sortIndicator('key')" /></span>
             </button>
           </th>
           <th scope="col" [attr.aria-sort]="sortAriaValue('title')">
             <button type="button" (click)="sortBy('title')">
-              Title <span>{{ sortIndicator('title') }}</span>
+              Title <span><app-icon [name]="sortIndicator('title')" /></span>
             </button>
           </th>
           <th scope="col" [attr.aria-sort]="sortAriaValue('status')">
             <button type="button" (click)="sortBy('status')">
-              Status <span>{{ sortIndicator('status') }}</span>
+              Status <span><app-icon [name]="sortIndicator('status')" /></span>
             </button>
           </th>
           <th scope="col" [attr.aria-sort]="sortAriaValue('priority')">
             <button type="button" (click)="sortBy('priority')">
-              Priority <span>{{ sortIndicator('priority') }}</span>
+              Priority <span><app-icon [name]="sortIndicator('priority')" /></span>
             </button>
           </th>
           <th scope="col" [attr.aria-sort]="sortAriaValue('assignee')">
             <button type="button" (click)="sortBy('assignee')">
-              Assignee <span>{{ sortIndicator('assignee') }}</span>
+              Assignee <span><app-icon [name]="sortIndicator('assignee')" /></span>
             </button>
           </th>
           <th scope="col" [attr.aria-sort]="sortAriaValue('dueDate')">
             <button type="button" (click)="sortBy('dueDate')">
-              Due Date <span>{{ sortIndicator('dueDate') }}</span>
+              Due Date <span><app-icon [name]="sortIndicator('dueDate')" /></span>
             </button>
           </th>
         </tr>
@@ -82,10 +92,16 @@
               >
             </td>
             <td>
-              <app-badge [variant]="issue.status">{{ issue.status }}</app-badge>
+              <app-badge [variant]="issue.status">
+                <app-icon [name]="ISSUE_STATUS_ICONS[issue.status]" />
+                {{ issue.status }}
+              </app-badge>
             </td>
             <td>
-              <app-badge [variant]="issue.priority">{{ issue.priority }}</app-badge>
+              <app-badge [variant]="issue.priority">
+                <app-icon [name]="ISSUE_PRIORITY_ICONS[issue.priority]" />
+                {{ issue.priority }}
+              </app-badge>
             </td>
             <td>
               <span class="table-assignee">

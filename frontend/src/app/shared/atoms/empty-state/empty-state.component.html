@@ -1,5 +1,5 @@
 <section class="empty-state" [class.is-compact]="compact()" aria-live="polite">
-  <span class="empty-icon" aria-hidden="true">{{ icon() }}</span>
+  <app-icon class="empty-icon" [name]="icon()" />
   <h4>{{ title() }}</h4>
   @if (description()) {
     <p>{{ description() }}</p>
@@ -7,6 +7,7 @@
   @if (actionLabel()) {
     <app-button
       [label]="actionLabel()"
+      [ariaLabel]="actionLabel() ?? 'Action'"
       size="compact"
       variant="secondary"
       (clicked)="actionClicked.emit()"

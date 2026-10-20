@@ -13,9 +13,11 @@ import { AuthService } from '../../../../core/auth/auth.service';
 import { BadgeComponent } from '../../../../shared/atoms/badge/badge.component';
 import { ButtonComponent } from '../../../../shared/atoms/button/button.component';
 import { EmptyStateComponent } from '../../../../shared/atoms/empty-state/empty-state.component';
+import { IconComponent } from '../../../../shared/atoms/icon/icon.component';
 import { SkeletonComponent } from '../../../../shared/atoms/skeleton/skeleton.component';
 import { WorkloadChartComponent } from '../../components/workload-chart/workload-chart.component';
 import { getAvatarColorIndex, getInitials } from '../../../../shared/utils/get-initials';
+import { ISSUE_PRIORITY_ICONS, ISSUE_STATUS_ICONS } from '../../../../shared/icons/app-icons';
 @Component({
   selector: 'app-project-overview',
   imports: [
@@ -28,6 +30,7 @@ import { getAvatarColorIndex, getInitials } from '../../../../shared/utils/get-i
     BadgeComponent,
     ButtonComponent,
     EmptyStateComponent,
+    IconComponent,
     SkeletonComponent,
     WorkloadChartComponent,
   ],
@@ -35,6 +38,8 @@ import { getAvatarColorIndex, getInitials } from '../../../../shared/utils/get-i
   styleUrl: './project-overview.component.scss',
 })
 export class ProjectOverviewComponent {
+  readonly ISSUE_PRIORITY_ICONS = ISSUE_PRIORITY_ICONS;
+  readonly ISSUE_STATUS_ICONS = ISSUE_STATUS_ICONS;
   readonly getInitials = getInitials;
   readonly getAvatarColorIndex = getAvatarColorIndex;
   private readonly createIssueForm = viewChild.required(CreateIssueComponent);

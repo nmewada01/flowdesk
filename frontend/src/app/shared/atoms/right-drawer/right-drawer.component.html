@@ -17,7 +17,7 @@
   <header class="drawer-header">
     <h3 class="drawer-title">{{ headerTitle() }}</h3>
     <app-button
-      icon="✕"
+      icon="close"
       title="Close"
       ariaLabel="Close"
       size="compact"
@@ -35,12 +35,18 @@
     @if (showAction()) {
       <app-button
         [label]="isActionLoading() ? actionLoadingLabel() : actionLabel()"
+        [ariaLabel]="isActionLoading() ? actionLoadingLabel() : actionLabel()"
         [loading]="isActionLoading()"
         [disabled]="isActionDisabled()"
         variant="primary"
         (clicked)="actionClicked.emit()"
       />
     }
-    <app-button [label]="cancelLabel()" variant="secondary" (clicked)="closed.emit()" />
+    <app-button
+      [label]="cancelLabel()"
+      [ariaLabel]="cancelLabel()"
+      variant="secondary"
+      (clicked)="closed.emit()"
+    />
   </footer>
 </aside>

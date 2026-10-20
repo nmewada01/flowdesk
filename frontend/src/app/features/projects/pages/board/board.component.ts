@@ -34,6 +34,8 @@ import { RightDrawerComponent } from '../../../../shared/atoms/right-drawer/righ
 import { BoardSocketService } from '../../services/board-socket.service';
 import { BoardColumn, BoardColumnDefinition } from '../../interface/board.interface';
 import { IssueStatusChangedEvent } from '../../interface/board-socket.interface';
+import { IconComponent } from '../../../../shared/atoms/icon/icon.component';
+import { ISSUE_PRIORITY_ICONS, ISSUE_STATUS_ICONS } from '../../../../shared/icons/app-icons';
 
 const COLUMN_DEFINITIONS: BoardColumnDefinition[] = [
   { status: 'todo', title: 'To Do' },
@@ -49,6 +51,7 @@ const COLUMN_DEFINITIONS: BoardColumnDefinition[] = [
     RouterModule,
     DragDropModule,
     BadgeComponent,
+    IconComponent,
     SkeletonComponent,
     IssuesTableComponent,
     IssueViewToggleComponent,
@@ -60,6 +63,8 @@ const COLUMN_DEFINITIONS: BoardColumnDefinition[] = [
   styleUrl: './board.component.scss',
 })
 export class BoardComponent implements OnInit, OnDestroy {
+  readonly ISSUE_PRIORITY_ICONS = ISSUE_PRIORITY_ICONS;
+  readonly ISSUE_STATUS_ICONS = ISSUE_STATUS_ICONS;
   private readonly createIssueForm = viewChild.required(CreateIssueComponent);
 
   canManageIssues = computed(() => this.authService.hasPermission(Permission.ISSUES_MANAGE));

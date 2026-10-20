@@ -1,10 +1,12 @@
 import { Component, input, output } from '@angular/core';
+import { AppIconName } from '../../icons/app-icons';
+import { IconComponent } from '../icon/icon.component';
 import { LoadingSpinnerComponent } from '../loading-spinner/loading-spinner.component';
 
 @Component({
   selector: 'app-button',
   standalone: true,
-  imports: [LoadingSpinnerComponent],
+  imports: [IconComponent, LoadingSpinnerComponent],
   templateUrl: './button.component.html',
   styleUrl: './button.component.scss',
   host: { '[class.is-full-width]': 'fullWidth() || size() === "block"' },
@@ -15,8 +17,8 @@ export class ButtonComponent {
   loading = input(false);
   label = input<string | null>(null);
   title = input<string | null>(null);
-  ariaLabel = input<string | null>(null);
-  icon = input<string | null>(null);
+  ariaLabel = input.required<string>();
+  icon = input<AppIconName | null>(null);
   iconPosition = input<'start' | 'end'>('start');
   iconOnly = input(false);
   fullWidth = input(false);

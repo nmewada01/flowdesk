@@ -10,6 +10,7 @@ import { MainMenuDrawerComponent } from '../main-menu-drawer/main-menu-drawer.co
 import { RightDrawerComponent } from '../../../shared/atoms/right-drawer/right-drawer.component';
 import { DrawerContainerComponent } from '../../../shared/atoms/drawer-container/drawer-container.component';
 import { ButtonComponent } from '../../../shared/atoms/button/button.component';
+import { IconComponent } from '../../../shared/atoms/icon/icon.component';
 import { ThemeToggleComponent } from '../../../shared/atoms/theme-toggle/theme-toggle.component';
 import { ThemeService } from '../../services/theme.service';
 
@@ -23,6 +24,7 @@ import { ThemeService } from '../../services/theme.service';
     DrawerContainerComponent,
     CreateProjectComponent,
     ButtonComponent,
+    IconComponent,
     ThemeToggleComponent,
   ],
   templateUrl: './app-shell.component.html',

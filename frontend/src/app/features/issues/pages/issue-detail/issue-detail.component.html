@@ -1,6 +1,8 @@
 @if (!isLoading()) {
   <main class="project-page issue-page">
-    <a class="fd-back-link" [routerLink]="['/projects', projectId]">&larr; Back to project</a>
+    <a class="fd-back-link" [routerLink]="['/projects', projectId]"
+      ><app-icon name="back" /> Back to project</a
+    >
 
     @if (issue(); as i) {
       <section class="issue-summary" aria-labelledby="issue-title">
@@ -9,14 +11,17 @@
             <span class="issue-key">{{ i.key }}</span>
             <h1 id="issue-title">{{ i.title }}</h1>
           </div>
-          <app-badge [variant]="i.priority">{{ i.priority }}</app-badge>
+          <app-badge [variant]="i.priority">
+            <app-icon [name]="ISSUE_PRIORITY_ICONS[i.priority]" />
+            {{ i.priority }}
+          </app-badge>
         </div>
 
         <p class="issue-description">{{ i.description || 'No description.' }}</p>
 
         <div class="issue-meta">
           <label class="meta-field">
-            <span>Status</span>
+            <span>Status <app-icon [name]="ISSUE_STATUS_ICONS[i.status]" /></span>
             <select
               [value]="i.status"
               (change)="onStatusChange($event)"
@@ -78,7 +83,7 @@
           />
         } @empty {
           <app-empty-state
-            icon="▤"
+            icon="comment"
             title="No comments yet"
             description="Start the conversation with a question or update."
             [compact]="true"
@@ -123,6 +128,7 @@
             </div>
             <app-button
               type="submit"
+              ariaLabel="Post comment"
               [loading]="isPostingComment()"
               [disabled]="commentForm.invalid"
             >
@@ -235,6 +241,7 @@
                 <div class="reply-actions">
                   <app-button
                     type="submit"
+                    ariaLabel="Post reply"
                     [loading]="isPostingReply()"
                     [disabled]="replyForm.invalid"
                   >

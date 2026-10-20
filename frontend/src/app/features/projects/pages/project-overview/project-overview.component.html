@@ -1,5 +1,5 @@
 <main class="project-page project-overview">
-  <a class="fd-back-link" routerLink="/dashboard">&larr; Back to dashboard</a>
+  <a class="fd-back-link" routerLink="/dashboard"><app-icon name="back" /> Back to dashboard</a>
 
   @if (isLoading()) {
     <output class="project-loading" aria-label="Loading project">
@@ -28,17 +28,17 @@
       >
         <span class="metric-value">{{ p.memberCount }}</span>
         <span class="metric-label">members</span>
-        <span class="metric-icon" aria-hidden="true">♙</span>
+        <app-icon class="metric-icon" name="members" />
       </button>
       <div class="metric-card">
         <span class="metric-value">{{ p.openIssues }}</span>
         <span class="metric-label">open issues</span>
-        <span class="metric-icon" aria-hidden="true">▤</span>
+        <app-icon class="metric-icon" name="openIssues" />
       </div>
       <div class="metric-card">
         <span class="metric-value">{{ p.completedIssues }}</span>
         <span class="metric-label">completed</span>
-        <span class="metric-icon" aria-hidden="true">✓</span>
+        <app-icon class="metric-icon" name="completed" />
       </div>
     </section>
 
@@ -56,8 +56,14 @@
         <div class="header-actions">
           <a [routerLink]="['/projects', projectId(), 'board']" class="board-link">View Board</a>
           @if (canManageIssues()) {
-            <app-button size="compact" variant="primary" (clicked)="onCreateIssue()">
-              + New Issue
+            <app-button
+              ariaLabel="Create issue"
+              icon="add"
+              size="compact"
+              variant="primary"
+              (clicked)="onCreateIssue()"
+            >
+              New Issue
             </app-button>
           }
         </div>
@@ -69,8 +75,14 @@
             <button type="button" class="issue-row" (click)="openIssue(issue.issueId)">
               <span class="issue-key">{{ issue.key }}</span>
               <span class="issue-title">{{ issue.title }}</span>
-              <app-badge [variant]="issue.status">{{ issue.status }}</app-badge>
-              <app-badge [variant]="issue.priority">{{ issue.priority }}</app-badge>
+              <app-badge [variant]="issue.status">
+                <app-icon [name]="ISSUE_STATUS_ICONS[issue.status]" />
+                {{ issue.status }}
+              </app-badge>
+              <app-badge [variant]="issue.priority">
+                <app-icon [name]="ISSUE_PRIORITY_ICONS[issue.priority]" />
+                {{ issue.priority }}
+              </app-badge>
               <span class="assignee">
                 @if (issue.assigneeName) {
                   <span
@@ -93,7 +105,7 @@
         </div>
       } @else {
         <app-empty-state
-          icon="▤"
+          icon="list"
           title="No issues yet"
           description="Create the first issue to start tracking work in this project."
           [actionLabel]="canManageIssues() ? 'Create issue' : null"

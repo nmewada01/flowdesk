@@ -14,6 +14,8 @@ import { EmptyStateComponent } from '../../../../shared/atoms/empty-state/empty-
 import { SkeletonComponent } from '../../../../shared/atoms/skeleton/skeleton.component';
 import { getAvatarColorIndex, getInitials } from '../../../../shared/utils/get-initials';
 import { CommentThread, MentionState } from '../../interface/issue-detail.interface';
+import { IconComponent } from '../../../../shared/atoms/icon/icon.component';
+import { ISSUE_PRIORITY_ICONS, ISSUE_STATUS_ICONS } from '../../../../shared/icons/app-icons';
 
 @Component({
   selector: 'app-issue-detail',
@@ -22,6 +24,7 @@ import { CommentThread, MentionState } from '../../interface/issue-detail.interf
     RouterModule,
     ReactiveFormsModule,
     BadgeComponent,
+    IconComponent,
     ButtonComponent,
     EmptyStateComponent,
     SkeletonComponent,
@@ -30,6 +33,8 @@ import { CommentThread, MentionState } from '../../interface/issue-detail.interf
   styleUrl: './issue-detail.component.scss',
 })
 export class IssueDetailComponent implements OnInit {
+  readonly ISSUE_PRIORITY_ICONS = ISSUE_PRIORITY_ICONS;
+  readonly ISSUE_STATUS_ICONS = ISSUE_STATUS_ICONS;
   readonly getInitials = getInitials;
   readonly getAvatarColorIndex = getAvatarColorIndex;
   canManageIssues = computed(() => this.authService.hasPermission(Permission.ISSUES_MANAGE));

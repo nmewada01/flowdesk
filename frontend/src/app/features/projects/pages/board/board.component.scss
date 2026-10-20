@@ -1,11 +1,14 @@
-@use "../../../../../styles/breakpoints" as breakpoints;
+@use '../../../../../styles/breakpoints' as breakpoints;
 
 .board-page {
   box-sizing: border-box;
   padding: var(--spacing-24);
   background-color: var(--fd-bg);
   background-image:
-    linear-gradient(color-mix(in srgb, var(--fd-border) 18%, transparent) var(--spacing-1), transparent var(--spacing-1)),
+    linear-gradient(
+      color-mix(in srgb, var(--fd-border) 18%, transparent) var(--spacing-1),
+      transparent var(--spacing-1)
+    ),
     linear-gradient(
       90deg,
       color-mix(in srgb, var(--fd-border) 18%, transparent) var(--spacing-1),
@@ -95,19 +98,14 @@
   font-size: var(--font-size-15);
   font-weight: var(--font-weight-medium);
 
-  &::before {
-    box-sizing: border-box;
-    width: var(--spacing-15);
-    height: var(--spacing-15);
-    flex: 0 0 var(--spacing-15);
-    border: var(--border-width-medium) solid var(--column-accent);
-    border-radius: 50%;
-    content: '';
-  }
-
   .column-title {
     flex: 1;
   }
+}
+
+.column-icon {
+  flex: 0 0 auto;
+  color: var(--column-accent);
 }
 
 .column-count {

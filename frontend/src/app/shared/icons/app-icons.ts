@@ -1,0 +1,68 @@
+import { IssuePriority, IssueStatus } from '@flowdesk/shared';
+
+export const APP_ICONS = {
+  project: 'fa-solid fa-diagram-project',
+  members: 'fa-solid fa-users',
+  openIssues: 'fa-solid fa-list-check',
+  inProgress: 'fa-solid fa-bars-progress',
+  inQa: 'fa-solid fa-vial',
+  completed: 'fa-solid fa-circle-check',
+  done: 'fa-solid fa-circle-check',
+  todo: 'fa-regular fa-circle',
+  assignedToMe: 'fa-solid fa-user-check',
+  overdue: 'fa-solid fa-triangle-exclamation',
+  dueDate: 'fa-solid fa-calendar',
+  low: 'fa-solid fa-angle-down',
+  medium: 'fa-solid fa-equals',
+  high: 'fa-solid fa-angle-up',
+  urgent: 'fa-solid fa-angles-up',
+  menu: 'fa-solid fa-bars',
+  close: 'fa-solid fa-xmark',
+  settings: 'fa-solid fa-gear',
+  adminSettings: 'fa-solid fa-sliders',
+  notifications: 'fa-solid fa-bell',
+  markRead: 'fa-solid fa-check',
+  markAllRead: 'fa-solid fa-check-double',
+  themeLight: 'fa-solid fa-sun',
+  themeDark: 'fa-solid fa-moon',
+  logout: 'fa-solid fa-right-from-bracket',
+  add: 'fa-solid fa-plus',
+  edit: 'fa-solid fa-pen',
+  delete: 'fa-solid fa-trash',
+  search: 'fa-solid fa-magnifying-glass',
+  filter: 'fa-solid fa-filter',
+  comment: 'fa-solid fa-comment',
+  reply: 'fa-solid fa-reply',
+  mention: 'fa-solid fa-at',
+  email: 'fa-solid fa-envelope',
+  addMember: 'fa-solid fa-user-plus',
+  removeMember: 'fa-solid fa-user-minus',
+  assignee: 'fa-solid fa-user',
+  activity: 'fa-solid fa-clock-rotate-left',
+  board: 'fa-solid fa-table-columns',
+  list: 'fa-solid fa-list',
+  chart: 'fa-solid fa-chart-column',
+  showPassword: 'fa-solid fa-eye',
+  hidePassword: 'fa-solid fa-eye-slash',
+  loading: 'fa-solid fa-spinner fa-spin',
+  back: 'fa-solid fa-arrow-left',
+  sort: 'fa-solid fa-sort',
+  sortAscending: 'fa-solid fa-sort-up',
+  sortDescending: 'fa-solid fa-sort-down',
+} as const;
+
+export type AppIconName = keyof typeof APP_ICONS;
+
+export const ISSUE_STATUS_ICONS: Record<IssueStatus, AppIconName> = {
+  todo: 'todo',
+  'in-progress': 'inProgress',
+  qa: 'inQa',
+  done: 'done',
+};
+
+export const ISSUE_PRIORITY_ICONS: Record<IssuePriority, AppIconName> = {
+  low: 'low',
+  medium: 'medium',
+  high: 'high',
+  urgent: 'urgent',
+};

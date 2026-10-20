@@ -2,8 +2,14 @@
   <div class="section-header">
     <h3 class="fd-section-title">My Projects</h3>
     @if (canCreate()) {
-      <app-button size="compact" variant="primary" (clicked)="onCreateProject()">
-        + Create Project
+      <app-button
+        ariaLabel="Create project"
+        icon="add"
+        size="compact"
+        variant="primary"
+        (clicked)="onCreateProject()"
+      >
+        Create Project
       </app-button>
     }
   </div>
@@ -38,7 +44,7 @@
       </div>
     } @empty {
       <app-empty-state
-        icon="▦"
+        icon="project"
         title="No projects yet"
         description="Projects you can access will appear here."
         [actionLabel]="canCreate() ? 'Create project' : null"

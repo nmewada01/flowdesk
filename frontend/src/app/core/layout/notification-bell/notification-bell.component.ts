@@ -4,10 +4,11 @@ import { Router } from '@angular/router';
 import { INotificationItem } from '@flowdesk/shared';
 import { NotificationsApiService } from '../../../features/notifications/services/notification-api.service';
 import { NotificationsStateService } from '../../notifications/notifications-state.service';
+import { IconComponent } from '../../../shared/atoms/icon/icon.component';
 
 @Component({
   selector: 'app-notification-bell',
-  imports: [CommonModule],
+  imports: [CommonModule, IconComponent],
   templateUrl: './notification-bell.component.html',
   styleUrl: './notification-bell.component.scss',
 })

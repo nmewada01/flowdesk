@@ -6,5 +6,5 @@
   [attr.aria-pressed]="theme.isDarkMode()"
   (click)="theme.toggle()"
 >
-  <span aria-hidden="true">{{ theme.isDarkMode() ? '☀' : '☾' }}</span>
+  <app-icon [name]="theme.isDarkMode() ? 'themeLight' : 'themeDark'" />
 </button>

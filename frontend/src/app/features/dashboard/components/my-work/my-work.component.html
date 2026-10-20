@@ -11,8 +11,14 @@
       >
         <span class="issue-key">{{ issue.key }}</span>
         <span class="issue-title">{{ issue.title }}</span>
-        <app-badge [variant]="issue.status">{{ issue.status.replace('-', ' ') }}</app-badge>
-        <app-badge [variant]="issue.priority">{{ issue.priority }}</app-badge>
+        <app-badge [variant]="issue.status">
+          <app-icon [name]="ISSUE_STATUS_ICONS[issue.status]" />
+          {{ issue.status.replace('-', ' ') }}
+        </app-badge>
+        <app-badge [variant]="issue.priority">
+          <app-icon [name]="ISSUE_PRIORITY_ICONS[issue.priority]" />
+          {{ issue.priority }}
+        </app-badge>
 
         @if (issue.dueDate) {
           <span class="due" [class.overdue]="issue.isOverdue">{{
@@ -24,7 +30,7 @@
 
     @if (issues().length === 0) {
       <app-empty-state
-        icon="✓"
+        icon="assignedToMe"
         title="Nothing assigned right now"
         description="New work assigned to you will show up here."
         [compact]="true"
