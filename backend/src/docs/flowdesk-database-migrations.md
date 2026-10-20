@@ -35,9 +35,15 @@ Example:
 ```text
 backend/
 └── migrations/
-    ├── 001_create_user.sql
-    ├── 002_add_user_role.sql
-    └── 003_create_projects.sql
+  ├── 001_create_users_and_roles.sql
+  ├── 002_create_auth_tokens.sql
+  ├── 003_create_projects_and_members.sql
+  ├── 004_create_issues.sql
+  ├── 005_create_comments_and_mentions.sql
+  ├── 006_create_activity_log.sql
+  ├── 007_create_notifications_and_email_outbox.sql
+  ├── 008_create_feature_settings.sql
+  └── 009_seed_roles_and_permissions.sql
 ```
 
 Each migration is executed in order and recorded by `node-pg-migrate`.
@@ -51,19 +57,21 @@ Migration commands are defined in `backend/package.json`:
 ```json
 {
   "scripts": {
-    "migration:up": "node-pg-migrate up --envPath .env --schema flowdesk --migrations-schema flowdesk",
-    "migration:down": "node-pg-migrate down --envPath .env --schema flowdesk --migrations-schema flowdesk"
+    "migration:up": "node-pg-migrate up --envPath .env --schema flowdesk --migrations-schema flowdesk --create-schema --create-migrations-schema",
+    "migration:down": "node-pg-migrate down --envPath .env --schema flowdesk --migrations-schema flowdesk --create-schema --create-migrations-schema"
   }
 }
 ```
 
 ### Options
 
-| Option | Purpose |
-|---|---|
-| `--envPath .env` | Loads environment variables from `backend/.env` |
-| `--schema flowdesk` | Uses the `flowdesk` PostgreSQL schema |
+| Option                         | Purpose                                           |
+| ------------------------------ | ------------------------------------------------- |
+| `--envPath .env`               | Loads environment variables from `backend/.env`   |
+| `--schema flowdesk`            | Uses the `flowdesk` PostgreSQL schema             |
 | `--migrations-schema flowdesk` | Stores the migration tracking table in `flowdesk` |
+| `--create-schema`              | Creates `flowdesk` if it does not exist           |
+| `--create-migrations-schema`   | Creates the migration-tracking schema if needed   |
 
 Therefore the database structure is:
 
@@ -106,24 +114,21 @@ Location:
 backend/migrations/
 ```
 
-Use sequential and descriptive names:
+The initial baseline is split into these topic files:
 
 ```text
-001_create_user.sql
-002_add_user_role.sql
-003_create_projects.sql
+001_create_users_and_roles.sql
+002_create_auth_tokens.sql
+003_create_projects_and_members.sql
+004_create_issues.sql
+005_create_comments_and_mentions.sql
+006_create_activity_log.sql
+007_create_notifications_and_email_outbox.sql
+008_create_feature_settings.sql
+009_seed_roles_and_permissions.sql
 ```
 
-Example:
-
-```sql
-CREATE TABLE flowdesk.projects (
-    id UUID PRIMARY KEY,
-    name VARCHAR(150) NOT NULL,
-    created_at TIMESTAMP NOT NULL DEFAULT NOW(),
-    updated_at TIMESTAMP NOT NULL DEFAULT NOW()
-);
-```
+After launch, never edit an applied migration; add a new numbered file instead.
 
 ---
 
@@ -162,8 +167,8 @@ Conceptually:
 ```text
 name                  run_on
 --------------------  -------------------
-001_create_user       2026-09-05 ...
-002_add_user_role     2026-09-05 ...
+001_create_users_and_roles       2026-09-05 ...
+002_create_auth_tokens           2026-09-05 ...
 ```
 
 This table tells `node-pg-migrate` which migrations have already been executed.
@@ -174,41 +179,9 @@ This table tells `node-pg-migrate` which migrations have already been executed.
 
 Once a migration has successfully run, treat it as **immutable**.
 
-### Wrong
-
-```text
-001_create_user.sql
-        ↓
-already executed
-        ↓
-modify the SQL
-```
-
-### Correct
-
-```text
-001_create_user.sql       ← keep unchanged
-002_add_user_role.sql     ← create a new migration
-```
-
-For example, if `001_create_user.sql` already created the `users` table and later we need a `role` column, create:
-
-```text
-002_add_user_role.sql
-```
-
-```sql
-ALTER TABLE flowdesk.users
-ADD COLUMN role VARCHAR(50) NOT NULL DEFAULT 'user';
-```
-
-Then run:
-
-```bash
-npm run migration:up
-```
-
-Only the new migration will be executed.
+The initial nine migrations are a pre-launch baseline. Once the application has
+launched, preserve every applied file and add a new numbered SQL file for each
+schema change. Demo and test data must come from a seed script, not migrations.
 
 ---
 
@@ -229,7 +202,7 @@ Use rollback carefully, especially when migrations contain destructive operation
 Sequelize is configured with:
 
 ```ts
-synchronize: false
+synchronize: false;
 ```
 
 This is intentional.
@@ -266,15 +239,6 @@ When a database change is required:
 5. Commit the migration file to Git
 ```
 
-Example:
-
-```text
-migrations/
-├── 001_create_user.sql
-├── 002_add_user_role.sql
-└── 003_create_projects.sql
-```
-
 ---
 
 ## Project Structure
@@ -284,7 +248,7 @@ Relevant backend structure:
 ```text
 backend/
 ├── migrations/
-│   ├── 001_create_user.sql
+│   ├── 001_create_users_and_roles.sql
 │   └── ...
 │
 ├── src/

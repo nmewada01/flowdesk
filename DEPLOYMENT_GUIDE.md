@@ -75,32 +75,47 @@ DB_NAME=<Neon database name>
 DB_SSL=true
 ```
 
-`DATABASE_URL` is also needed when running `node-pg-migrate`.
+`DATABASE_URL` is used by `node-pg-migrate`. Use the Neon-provided connection
+string with TLS enabled (`sslmode=require`); keep it private and do not commit it.
 
 ## 3. Initialize the database
 
 Run migrations once against Neon before the API serves real traffic. The
-migrations use the `flowdesk` schema, so create it first. From the repository root,
-with your Neon URL available only in your local shell:
+migration commands create the `flowdesk` schema and its migration-tracking schema.
+From the repository root, export the Neon connection string in your local shell,
+then run the command from `backend`:
 
 ```bash
-psql "$DATABASE_URL" -c 'CREATE SCHEMA IF NOT EXISTS flowdesk;'
-DATABASE_URL="$DATABASE_URL" npm run migration:up --workspace=backend
+cd backend
+npm run migration:up
 ```
 
-### This also needed to run the migrations from the root project folder
+The nine baseline migrations create:
+
+| File                                            | Builds                                           |
+| ----------------------------------------------- | ------------------------------------------------ |
+| `001_create_users_and_roles.sql`                | Users, roles, permissions, and their link tables |
+| `002_create_auth_tokens.sql`                    | Refresh and password-reset tokens                |
+| `003_create_projects_and_members.sql`           | Projects and project members                     |
+| `004_create_issues.sql`                         | Issues                                           |
+| `005_create_comments_and_mentions.sql`          | Comments, replies, and mentions                  |
+| `006_create_activity_log.sql`                   | Project activity log                             |
+| `007_create_notifications_and_email_outbox.sql` | Notifications and email outbox                   |
+| `008_create_feature_settings.sql`               | Feature settings and four defaults               |
+| `009_seed_roles_and_permissions.sql`            | Built-in roles, permissions, and grants          |
+
+To reset the database, drop the schema and apply the migrations again. This
+deletes all data in `flowdesk`:
 
 ```bash
-read -rs 'DATABASE_URL?Paste Neon connection string: '
-printf '\n'
-export DATABASE_URL
-node -e 'console.log(new URL(process.env.DATABASE_URL).hostname)'
-npm run migration:up --workspace=backend
-unset DATABASE_URL
+psql "$DATABASE_URL" -c 'DROP SCHEMA flowdesk CASCADE;'
+cd backend
+npm run migration:up
 ```
 
-Do not commit `DATABASE_URL`. Migrations create the schema objects and seed the
-default roles/permissions; they do not create demo users or copy local data.
+After launch, never edit an applied migration; add a new numbered file instead.
+Demo and test data belongs in a seed script, not in migrations. The migrations
+only seed the built-in roles, permissions, grants, and default feature settings.
 
 ## 4. Deploy the API to Render
 
