@@ -13,6 +13,8 @@ INSERT INTO flowdesk.permissions (name, description) VALUES
   ('PROJECTS_MANAGE', 'Create, update, delete projects'),
   ('ISSUES_VIEW', 'View issues'),
   ('ISSUES_MANAGE', 'Create, update, assign, delete issues'),
+  ('ADMIN_VIEW', 'view admin page'),
+  ('ROLES_MANAGE','mange roles and permissions'),
   ('ADMIN_MANAGE', 'View and change system feature toggles (email/activity per category)');
 
 INSERT INTO flowdesk.role_permissions (role_id, permission_id)
@@ -47,5 +49,5 @@ DELETE FROM flowdesk.roles WHERE name IN ('admin', 'member', 'viewer');
 DELETE FROM flowdesk.permissions
 WHERE name IN (
   'USERS_VIEW', 'USERS_MANAGE', 'PROJECTS_VIEW', 'PROJECTS_MANAGE',
-  'ISSUES_VIEW', 'ISSUES_MANAGE', 'ADMIN_MANAGE'
+  'ISSUES_VIEW', 'ISSUES_MANAGE', 'ADMIN_MANAGE','ROLES_MANAGE','ADMIN_VIEW'
 );
