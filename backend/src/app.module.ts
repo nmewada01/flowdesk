@@ -13,9 +13,12 @@ import { CommentsModule } from './modules/comments/comments.module';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { APP_GUARD } from '@nestjs/core';
 import { SettingsModule } from './modules/settings/settings.module';
+import { ScheduleModule } from '@nestjs/schedule';
+import { MaintenanceModule } from './modules/maintenance/maintenance.module';
 
 @Module({
   imports: [
+    ScheduleModule.forRoot(),
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 200 }]),
     SequelizeModule.forRoot({
       ...databaseConfig,
@@ -31,6 +34,7 @@ import { SettingsModule } from './modules/settings/settings.module';
     IssuesModule,
     CommentsModule,
     SettingsModule,
+    MaintenanceModule,
   ],
   controllers: [AppController],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }, AppService],
