@@ -89,6 +89,6 @@ export class AppShellComponent implements OnInit {
   }
 
   private async loadProjects(): Promise<void> {
-    this.projects.set(await this.projectsApi.findAll());
+    this.projects.set(await this.projectsApi.findAllProject());
   }
 }

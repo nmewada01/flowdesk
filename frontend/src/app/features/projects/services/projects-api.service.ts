@@ -28,7 +28,7 @@ export class ProjectsApiService {
     }
   }
 
-  async findAll(): Promise<IProjectSummary[]> {
+  async findAllProject(): Promise<IProjectSummary[]> {
     try {
       const response = await this.httpService.getRequest<IResponse<IProjectSummary[]>>(
         PROJECTS_API.BASE,
@@ -39,7 +39,7 @@ export class ProjectsApiService {
     }
   }
 
-  async findOne(id: number): Promise<IProjectDetail> {
+  async findProjectById(id: number): Promise<IProjectDetail> {
     try {
       const response = await this.httpService.getRequest<IResponse<IProjectDetail>>(
         PROJECTS_API.GET_PROJECT_BY_ID(id),

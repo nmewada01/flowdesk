@@ -10,7 +10,7 @@ export class DashboardService {
 
   async getOverview(): Promise<IDashboardOverview> {
     const [projects, myIssues, issueStats, activityTrend] = await Promise.all([
-      this.projectsApi.findAll(),
+      this.projectsApi.findAllProject(),
       this.issuesApi.findMine(),
       this.issuesApi.findMyIssueStats(),
       this.issuesApi.findMyIssueTrend(),

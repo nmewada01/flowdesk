@@ -99,7 +99,7 @@ export class ProjectOverviewComponent {
 
     try {
       const [project, issues] = await Promise.all([
-        this.projectsApi.findOne(projectId),
+        this.projectsApi.findProjectById(projectId),
         this.issuesApi.findAllForProject(projectId),
       ]);
       // Ignore a slow response if the user has already switched projects.
