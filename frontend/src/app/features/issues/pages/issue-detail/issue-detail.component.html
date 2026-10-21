@@ -9,15 +9,57 @@
         <div class="issue-heading">
           <div class="issue-title-group">
             <span class="issue-key">{{ i.key }}</span>
-            <h1 id="issue-title">{{ i.title }}</h1>
+            @if (canManageIssues()) {
+              <input
+                id="issue-title"
+                class="issue-title-input"
+                aria-label="Issue title"
+                [value]="i.title"
+                [disabled]="isUpdating()"
+                (change)="onTextFieldChange('title', $event)"
+              />
+            } @else {
+              <h1 id="issue-title">{{ i.title }}</h1>
+            }
           </div>
-          <app-badge [variant]="i.priority">
-            <app-icon [name]="ISSUE_PRIORITY_ICONS[i.priority]" />
-            {{ i.priority }}
-          </app-badge>
+          @if (canManageIssues()) {
+            <label class="priority-control">
+              <span class="visually-hidden">Priority</span>
+
+              <select
+                [value]="i.priority"
+                (change)="onPriorityChange($event)"
+                [disabled]="isUpdating()"
+                class="fd-select"
+              >
+                @for (priority of priorities; track priority) {
+                  <option [value]="priority" [selected]="priority === i.priority">
+                    {{ priority }}
+                  </option>
+                }
+              </select>
+            </label>
+          } @else {
+            <app-badge [variant]="i.priority">
+              <app-icon [name]="ISSUE_PRIORITY_ICONS[i.priority]" />
+              {{ i.priority }}
+            </app-badge>
+          }
         </div>
 
-        <p class="issue-description">{{ i.description || 'No description.' }}</p>
+        @if (canManageIssues()) {
+          <textarea
+            class="issue-description issue-description-input"
+            aria-label="Issue description"
+            [value]="i.description || ''"
+            [disabled]="isUpdating()"
+            rows="2"
+            placeholder="Add a description"
+            (change)="onTextFieldChange('description', $event)"
+          ></textarea>
+        } @else {
+          <p class="issue-description">{{ i.description || 'No description.' }}</p>
+        }
 
         <div class="issue-meta">
           <label class="meta-field">
@@ -60,12 +102,21 @@
             <span class="meta-label">Reporter</span>
             <span>{{ i.reporterName }}</span>
           </div>
-          @if (i.dueDate) {
-            <div class="meta-person due-date" [class.overdue]="i.isOverdue">
-              <span class="meta-label">Due date</span>
-              <span>{{ i.dueDate | date: 'mediumDate' }}</span>
-            </div>
-          }
+          <label class="meta-field due-date" for="issueDueDate" [class.overdue]="i.isOverdue">
+            <span class="meta-label">Due date</span>
+            @if (canManageIssues()) {
+              <input
+                id="issueDueDate"
+                type="date"
+                class="fd-input"
+                [value]="i.dueDate?.slice(0, 10) ?? ''"
+                [disabled]="isUpdating()"
+                (change)="onDueDateChange($event)"
+              />
+            } @else {
+              <span>{{ i.dueDate ? (i.dueDate | date: 'mediumDate') : 'Not set' }}</span>
+            }
+          </label>
         </div>
       </section>
       @if (updateError()) {
@@ -129,6 +180,7 @@
             <app-button
               type="submit"
               ariaLabel="Post comment"
+              [fullWidth]="true"
               [loading]="isPostingComment()"
               [disabled]="commentForm.invalid"
             >
@@ -272,10 +324,12 @@
     }
   </main>
 } @else {
-  <output class="project-page issue-loading" aria-label="Loading issue">
-    <app-skeleton width="35%" height="16px" />
-    <app-skeleton width="55%" height="30px" />
-    <app-skeleton height="68px" />
-    <app-skeleton height="160px" radius="var(--radius-lg)" />
-  </output>
+  <main class="project-page issue-page">
+    <output class="issue-skeleton" aria-label="Loading issue">
+      <app-skeleton width="140px" height="36px" />
+      <app-skeleton height="88px" radius="var(--radius-md)" />
+      <app-skeleton height="72px" radius="var(--radius-md)" />
+      <app-skeleton height="200px" radius="var(--radius-md)" />
+    </output>
+  </main>
 }

@@ -1,1 +1,10 @@
-<router-outlet />
+<div appOverflowTooltip>
+  <router-outlet />
+</div>
+<div
+  class="route-progress"
+  [class.is-active]="isNavigating()"
+  role="progressbar"
+  aria-label="Loading page"
+  [attr.aria-hidden]="!isNavigating()"
+></div>

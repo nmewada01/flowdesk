@@ -1,5 +1,12 @@
 <section class="empty-state" [class.is-compact]="compact()" aria-live="polite">
-  <app-icon class="empty-icon" [name]="icon()" />
+  @if (imageSrc()) {
+    <img class="empty-image" [src]="imageSrc()" [alt]="imageAlt()" />
+  } @else {
+    <div class="empty-illustration" aria-hidden="true">
+      <span class="empty-orbit"></span>
+      <app-icon class="empty-icon" [name]="icon()" />
+    </div>
+  }
   <h4>{{ title() }}</h4>
   @if (description()) {
     <p>{{ description() }}</p>

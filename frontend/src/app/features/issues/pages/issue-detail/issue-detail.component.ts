@@ -3,7 +3,15 @@ import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angula
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { IComment, IIssueDetail, IProjectMember, IssueStatus, Permission } from '@flowdesk/shared';
+import {
+  IComment,
+  IIssueDetail,
+  IProjectMember,
+  IssuePriority,
+  IssueStatus,
+  IUpdateIssueRequest,
+  Permission,
+} from '@flowdesk/shared';
 import { CommentsApiService } from '../../comments-api.service';
 import { IssuesApiService } from '../../services/issues-api.service';
 import { ProjectsApiService } from '../../../projects/services/projects-api.service';
@@ -56,6 +64,7 @@ export class IssueDetailComponent implements OnInit {
   private pendingCommentFragment: string | null = null;
   projectId = 0;
   statuses: IssueStatus[] = ['todo', 'in-progress', 'qa', 'done'];
+  priorities: IssuePriority[] = ['low', 'medium', 'high', 'urgent'];
 
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
@@ -89,6 +98,7 @@ export class IssueDetailComponent implements OnInit {
         this.commentsApi.findAllForIssue(this.projectId, issueId),
         this.projectsApi.findProjectMembers(this.projectId),
       ]);
+
       this.issue.set(issue);
       this.comments.set(comments);
       this.members.set(members);
@@ -137,6 +147,73 @@ export class IssueDetailComponent implements OnInit {
     } catch (error) {
       select.value = current.assigneeId?.toString() ?? '';
       this.updateError.set(error instanceof Error ? error.message : 'Could not update assignee');
+    } finally {
+      this.isUpdating.set(false);
+    }
+  }
+
+  async onPriorityChange(event: Event): Promise<void> {
+    const target = event.target;
+    if (!(target instanceof HTMLSelectElement)) return;
+    const priority = this.priorities.find((candidate) => candidate === target.value);
+
+    const current = this.issue();
+    if (!priority || !current) return;
+    this.isUpdating.set(true);
+    this.updateError.set(null);
+    try {
+      this.issue.set(await this.issuesApi.update(this.projectId, current.issueId, { priority }));
+    } catch (error) {
+      target.value = current.priority;
+      this.updateError.set(error instanceof Error ? error.message : 'Could not update priority');
+    } finally {
+      this.isUpdating.set(false);
+    }
+  }
+
+  async onDueDateChange(event: Event): Promise<void> {
+    const target = event.target;
+    if (!(target instanceof HTMLInputElement)) return;
+    await this.updateIssueField(
+      { dueDate: target.value || null },
+      target,
+      this.issue()?.dueDate ?? '',
+    );
+  }
+
+  async onTextFieldChange(field: 'title' | 'description', event: Event): Promise<void> {
+    const target = event.target;
+    if (!(target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement)) return;
+    const value = target.value.trim();
+    const current = this.issue();
+    if (!current) return;
+    if (field === 'title' && !value) {
+      target.value = current.title;
+      return;
+    }
+    const payload: Partial<IUpdateIssueRequest> =
+      field === 'title' ? { title: value } : { description: value };
+    await this.updateIssueField(
+      payload,
+      target,
+      field === 'title' ? current.title : (current.description ?? ''),
+    );
+  }
+
+  private async updateIssueField(
+    payload: Partial<IUpdateIssueRequest>,
+    target: HTMLInputElement | HTMLTextAreaElement,
+    previousValue: string,
+  ): Promise<void> {
+    const current = this.issue();
+    if (!current) return;
+    this.isUpdating.set(true);
+    this.updateError.set(null);
+    try {
+      this.issue.set(await this.issuesApi.update(this.projectId, current.issueId, payload));
+    } catch (error) {
+      target.value = previousValue;
+      this.updateError.set(error instanceof Error ? error.message : 'Could not update issue');
     } finally {
       this.isUpdating.set(false);
     }

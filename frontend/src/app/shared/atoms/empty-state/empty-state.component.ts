@@ -12,6 +12,8 @@ import { IconComponent } from '../icon/icon.component';
 })
 export class EmptyStateComponent {
   icon = input<AppIconName>('list');
+  imageSrc = input<string | null>(null);
+  imageAlt = input('');
   title = input.required<string>();
   description = input<string | null>(null);
   actionLabel = input<string | null>(null);

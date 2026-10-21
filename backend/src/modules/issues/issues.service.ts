@@ -168,6 +168,7 @@ export class IssuesService {
       const membership = await this.projectMemberModel.findOne({
         where: { projectId, userId: dto.assigneeId },
       });
+      console.log('membership: ', membership);
       if (!membership)
         throw new BadRequestException('Assignee must be a project member');
     }

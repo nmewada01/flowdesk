@@ -1,8 +1,9 @@
-@use "../../../../../styles/breakpoints" as breakpoints;
+@use '../../../../../styles/breakpoints' as breakpoints;
 
 .project-page.issue-page {
   box-sizing: border-box;
-  width: min(100%, var(--spacing-880));
+  width: 100%;
+  max-width: none;
   margin-inline: auto;
   padding: var(--spacing-24);
 }
@@ -226,6 +227,7 @@
 .comment-actions {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: var(--spacing-12);
   margin: var(--spacing-8) 0 0 var(--spacing-42);
 }
@@ -260,6 +262,7 @@
 .reply-actions {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: var(--spacing-12);
 }
 
@@ -339,17 +342,6 @@
 
 .comment-error {
   margin: var(--spacing-10) 0;
-}
-
-.empty {
-  color: var(--fd-text-muted);
-  font-size: var(--font-size-14);
-}
-
-.issue-loading {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-16);
 }
 
 @media (max-width: breakpoints.$breakpoint-560) {
