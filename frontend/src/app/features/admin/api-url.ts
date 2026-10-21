@@ -1,12 +1,14 @@
+import { apiUrl } from '../../core/api-url';
+
 export const SETTINGS_API = {
-  BASE: '/api/settings',
-  BY_CATEGORY: (category: string) => `/api/settings/${category}`,
+  BASE: apiUrl('/api/settings'),
+  BY_CATEGORY: (category: string) => apiUrl(`/api/settings/${category}`),
 };
 
 export const ADMIN_ACCESS_API = {
-  USERS: '/api/users/admin',
-  USER: (userId: number) => `/api/users/${userId}/admin`,
-  ROLES: '/api/roles/admin',
-  PERMISSIONS: '/api/roles/admin/permissions',
-  ROLE_PERMISSIONS: (roleId: number) => `/api/roles/${roleId}/permissions`,
+  USERS: apiUrl('/api/users/admin'),
+  USER: (userId: number) => apiUrl(`/api/users/${userId}/admin`),
+  ROLES: apiUrl('/api/roles/admin'),
+  PERMISSIONS: apiUrl('/api/roles/admin/permissions'),
+  ROLE_PERMISSIONS: (roleId: number) => apiUrl(`/api/roles/${roleId}/permissions`),
 };
