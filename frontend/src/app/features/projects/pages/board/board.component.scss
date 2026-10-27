@@ -6,13 +6,13 @@
   background-color: var(--fd-bg);
   background-image:
     linear-gradient(
-      color-mix(in srgb, var(--fd-border) 18%, transparent) var(--spacing-1),
-      transparent var(--spacing-1)
+      color-mix(in srgb, var(--fd-border) 18%, var(--fd-transparent)) var(--spacing-1),
+      var(--fd-transparent) var(--spacing-1)
     ),
     linear-gradient(
       90deg,
-      color-mix(in srgb, var(--fd-border) 18%, transparent) var(--spacing-1),
-      transparent var(--spacing-1)
+      color-mix(in srgb, var(--fd-border) 18%, var(--fd-transparent)) var(--spacing-1),
+      var(--fd-transparent) var(--spacing-1)
     );
   background-size: var(--spacing-36) var(--spacing-36);
 }
@@ -140,7 +140,7 @@
   transition: background-color var(--transition-fast);
 
   &.cdk-drop-list-receiving {
-    background: color-mix(in srgb, var(--column-tint) 70%, transparent);
+    background: color-mix(in srgb, var(--column-tint) 70%, var(--fd-transparent));
   }
 }
 

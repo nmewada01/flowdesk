@@ -135,7 +135,7 @@
   left: var(--spacing-3);
   width: var(--spacing-18);
   height: var(--spacing-18);
-  background: #fff;
+  background: var(--fd-surface);
   border-radius: 50%;
   transition: transform var(--transition-fast);
 }

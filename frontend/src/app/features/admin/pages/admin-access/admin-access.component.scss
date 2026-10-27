@@ -72,9 +72,9 @@ h1 {
   gap: var(--spacing-8);
   padding: var(--spacing-14) var(--spacing-2) var(--spacing-12);
   color: var(--fd-text-muted);
-  background: transparent;
+  background: var(--fd-transparent);
   border: 0;
-  border-bottom: var(--border-width-medium) solid transparent;
+  border-bottom: var(--border-width-medium) solid var(--fd-transparent);
   font: inherit;
   font-size: var(--font-size-14);
   cursor: pointer;
@@ -193,7 +193,7 @@ h1 {
 
 .permission-summary span {
   color: var(--fd-text-muted);
-  background: transparent;
+  background: var(--fd-transparent);
   border: var(--border-width-thin) solid var(--fd-border);
   text-transform: lowercase;
 }

@@ -1,10 +1,11 @@
 @if (workloadMembers().length) {
-  <div
-    class="workload-chart"
-    echarts
-    [options]="workloadOptions()"
-    [style.height.px]="chartHeight()"
-  ></div>
-} @else {
-  <p class="workload-empty">No open assigned issues.</p>
+  <section class="workload-section" aria-labelledby="workload-title">
+    <h2 id="workload-title">Team Workload</h2>
+    <div
+      class="workload-chart"
+      echarts
+      [options]="workloadOptions()"
+      [style.height.px]="chartHeight()"
+    ></div>
+  </section>
 }

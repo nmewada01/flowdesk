@@ -1,5 +1,8 @@
 /* The supplied palette is the only source of color values used by product tokens. */
 :root {
+  --fd-transparent: transparent;
+  --fd-shadow-color: #272b3e;
+
   /* Primary A: indigo actions; Primary B: white surface; Primary C: slate structure. */
   --primary-a: #4f46e5;
   --primary-b: #ffffff;
@@ -144,16 +147,43 @@
   --fd-avatar-fg-7: var(--secondary-a-v1);
 
   /* Focus, overlay, and legacy aliases are derived from supplied palette colors. */
-  --fd-overlay: color-mix(in srgb, var(--secondary-a-v1) 40%, transparent);
-  --fd-shadow-soft: color-mix(in srgb, var(--secondary-a-v1) 8%, transparent);
-  --fd-shadow-md: color-mix(in srgb, var(--secondary-a-v1) 12%, transparent);
-  --fd-focus-ring: color-mix(in srgb, var(--primary-a-v1) 16%, transparent);
-  --fd-focus-ring-strong: color-mix(in srgb, var(--primary-a-v1) 24%, transparent);
+  --fd-overlay: color-mix(in srgb, var(--secondary-a-v1) 40%, var(--fd-transparent));
+  --fd-shadow-soft: color-mix(in srgb, var(--secondary-a-v1) 8%, var(--fd-transparent));
+  --fd-shadow-md: color-mix(in srgb, var(--secondary-a-v1) 12%, var(--fd-transparent));
+  --fd-focus-ring: color-mix(in srgb, var(--primary-a-v1) 16%, var(--fd-transparent));
+  --fd-focus-ring-strong: color-mix(in srgb, var(--primary-a-v1) 24%, var(--fd-transparent));
   --fd-blue-strong: var(--primary-c-v1);
   --fd-blue-soft: var(--primary-c-v6);
+
+  --fd-chart-user-0: #4f46e5;
+  --fd-chart-user-1: #0891b2;
+  --fd-chart-user-2: #16a34a;
+  --fd-chart-user-3: #d97706;
+  --fd-chart-user-4: #e11d48;
+  --fd-chart-user-5: #7c3aed;
+  --fd-chart-user-6: #0284c7;
+  --fd-chart-user-7: #c026d3;
+  --fd-chart-user-8: #65a30d;
+  --fd-chart-user-9: #ea580c;
+  --fd-chart-user-10: #0d9488;
+  --fd-chart-user-11: #475569;
+
+  --shadow-xs: 0 1px 2px color-mix(in srgb, var(--fd-shadow-color) 8%, var(--fd-transparent));
+  --shadow-sm: 0 4px 12px color-mix(in srgb, var(--fd-shadow-color) 8%, var(--fd-transparent));
+  --shadow-md: 0 8px 24px color-mix(in srgb, var(--fd-shadow-color) 12%, var(--fd-transparent));
+  --shadow-lg: 0 12px 28px color-mix(in srgb, var(--fd-shadow-color) 18%, var(--fd-transparent));
+  --shadow-panel-left: 8px 0 24px color-mix(in srgb, var(--fd-shadow-color) 14%, var(--fd-transparent));
+  --shadow-panel-right: -8px 0 24px color-mix(in srgb, var(--fd-shadow-color) 14%, var(--fd-transparent));
+  --shadow-card: var(--shadow-xs);
+  --shadow-hover: var(--shadow-sm);
+  --shadow-drag: var(--shadow-lg);
+  --shadow-soft: var(--shadow-sm);
 }
 
 :root[data-theme='dark'] {
+  --fd-transparent: transparent;
+  --fd-shadow-color: #000000;
+
   --fd-bg: #11151b;
   --fd-surface: #1a2028;
   --fd-surface-alt: #222c32;
@@ -218,11 +248,31 @@
   --fd-avatar-bg-7: #303740;
   --fd-avatar-fg-7: #d1d9e3;
 
-  --fd-overlay: color-mix(in srgb, #000000 64%, transparent);
-  --fd-shadow-soft: color-mix(in srgb, #000000 28%, transparent);
-  --fd-shadow-md: color-mix(in srgb, #000000 38%, transparent);
-  --fd-focus-ring: color-mix(in srgb, var(--fd-primary) 30%, transparent);
-  --fd-focus-ring-strong: color-mix(in srgb, var(--fd-primary) 42%, transparent);
+  --fd-overlay: color-mix(in srgb, var(--fd-shadow-color) 64%, var(--fd-transparent));
+  --fd-shadow-soft: color-mix(in srgb, var(--fd-shadow-color) 28%, var(--fd-transparent));
+  --fd-shadow-md: color-mix(in srgb, var(--fd-shadow-color) 38%, var(--fd-transparent));
+  --fd-focus-ring: color-mix(in srgb, var(--fd-primary) 30%, var(--fd-transparent));
+  --fd-focus-ring-strong: color-mix(in srgb, var(--fd-primary) 42%, var(--fd-transparent));
   --fd-blue-strong: #a5b4fc;
   --fd-blue-soft: #312e81;
+
+  --fd-chart-user-0: #a5b4fc;
+  --fd-chart-user-1: #67e8f9;
+  --fd-chart-user-2: #86efac;
+  --fd-chart-user-3: #fcd34d;
+  --fd-chart-user-4: #fda4af;
+  --fd-chart-user-5: #c4b5fd;
+  --fd-chart-user-6: #7dd3fc;
+  --fd-chart-user-7: #f0abfc;
+  --fd-chart-user-8: #bef264;
+  --fd-chart-user-9: #fdba74;
+  --fd-chart-user-10: #5eead4;
+  --fd-chart-user-11: #cbd5e1;
+
+  --shadow-xs: 0 1px 2px color-mix(in srgb, var(--fd-shadow-color) 28%, var(--fd-transparent));
+  --shadow-sm: 0 4px 12px color-mix(in srgb, var(--fd-shadow-color) 28%, var(--fd-transparent));
+  --shadow-md: 0 8px 24px color-mix(in srgb, var(--fd-shadow-color) 38%, var(--fd-transparent));
+  --shadow-lg: 0 12px 28px color-mix(in srgb, var(--fd-shadow-color) 48%, var(--fd-transparent));
+  --shadow-panel-left: 8px 0 24px color-mix(in srgb, var(--fd-shadow-color) 38%, var(--fd-transparent));
+  --shadow-panel-right: -8px 0 24px color-mix(in srgb, var(--fd-shadow-color) 38%, var(--fd-transparent));
 }

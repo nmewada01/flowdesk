@@ -8,8 +8,8 @@
   width: var(--control-height-md);
   height: var(--control-height-md);
   padding: 0;
-  background: transparent;
-  border: var(--border-width-thin) solid transparent;
+  background: var(--fd-transparent);
+  border: var(--border-width-thin) solid var(--fd-transparent);
   border-radius: var(--radius-md);
   color: var(--fd-text-soft);
   cursor: pointer;

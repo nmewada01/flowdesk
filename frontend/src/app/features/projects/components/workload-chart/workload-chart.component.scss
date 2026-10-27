@@ -1,11 +1,20 @@
+.workload-section {
+  margin-top: var(--spacing-12);
+  padding: var(--spacing-16);
+  border: var(--border-width-thin) solid var(--fd-border);
+  border-radius: var(--radius-md);
+  background: var(--fd-surface);
+
+  h2 {
+    margin: 0;
+    color: var(--fd-text);
+    font-size: var(--font-size-15);
+    font-weight: var(--font-weight-semibold);
+  }
+}
+
 .workload-chart {
   width: 100%;
   min-width: 0;
   height: var(--spacing-220);
-}
-
-.workload-empty {
-  margin: var(--spacing-16) 0 0;
-  color: var(--fd-text-muted);
-  font-size: var(--font-size-13);
 }

@@ -1,26 +1,32 @@
-<div class="chart-grid">
-  <app-card>
-    <section class="chart-panel">
-      <div class="chart-heading">
-        <h3 class="fd-section-title">Issue Status</h3>
-        <span>Across your projects</span>
-      </div>
-      <div class="donut-wrap">
-        <div echarts [options]="statusOptions()" class="chart-canvas donut-chart"></div>
-        <div class="donut-total" aria-hidden="true">
-          <strong>{{ statusTotal() }}</strong>
-          <span>Issues</span>
-        </div>
-      </div>
-    </section>
-  </app-card>
-  <app-card>
-    <section class="chart-panel">
-      <div class="chart-heading">
-        <h3 class="fd-section-title">Activity Trend</h3>
-        <span>Last 14 days</span>
-      </div>
-      <div echarts [options]="activityOptions()" class="chart-canvas trend-chart"></div>
-    </section>
-  </app-card>
-</div>
+@if (statusSlices().length || activitySeries().length) {
+  <div class="chart-grid">
+    @if (statusSlices().length) {
+      <app-card>
+        <section class="chart-panel">
+          <div class="chart-heading">
+            <h3 class="fd-section-title">Issue Status</h3>
+            <span>Across your projects</span>
+          </div>
+          <div class="donut-wrap">
+            <div echarts [options]="statusOptions()" class="chart-canvas donut-chart"></div>
+            <div class="donut-total" aria-hidden="true">
+              <strong>{{ statusTotal() }}</strong>
+              <span>Issues</span>
+            </div>
+          </div>
+        </section>
+      </app-card>
+    }
+    @if (activitySeries().length) {
+      <app-card>
+        <section class="chart-panel">
+          <div class="chart-heading">
+            <h3 class="fd-section-title">Activity Trend</h3>
+            <span>Last 14 days</span>
+          </div>
+          <div echarts [options]="activityOptions()" class="chart-canvas trend-chart"></div>
+        </section>
+      </app-card>
+    }
+  </div>
+}

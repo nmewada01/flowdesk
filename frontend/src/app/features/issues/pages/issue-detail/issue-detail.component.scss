@@ -147,8 +147,8 @@
 }
 
 .comment-highlight {
-  background: color-mix(in srgb, var(--fd-primary) 10%, transparent);
-  outline: var(--border-width-thin) solid color-mix(in srgb, var(--fd-primary) 42%, transparent);
+  background: color-mix(in srgb, var(--fd-primary) 10%, var(--fd-transparent));
+  outline: var(--border-width-thin) solid color-mix(in srgb, var(--fd-primary) 42%, var(--fd-transparent));
   outline-offset: var(--spacing-4);
 }
 
@@ -230,7 +230,7 @@
 .delete-comment-button {
   padding: 0;
   border: 0;
-  background: transparent;
+  background: var(--fd-transparent);
   font: inherit;
   font-size: var(--font-size-12);
   cursor: pointer;
@@ -318,7 +318,7 @@
     padding: var(--spacing-8) var(--spacing-10);
     border: 0;
     border-bottom: var(--border-width-thin) solid var(--fd-border);
-    background: transparent;
+    background: var(--fd-transparent);
     color: var(--fd-text);
     text-align: start;
     cursor: pointer;

@@ -150,7 +150,7 @@
   gap: var(--spacing-8);
   min-height: var(--control-height-md);
   padding: var(--spacing-8) var(--spacing-14);
-  border: var(--border-width-thin) solid transparent;
+  border: var(--border-width-thin) solid var(--fd-transparent);
   border-radius: var(--radius-sm);
   font: inherit;
   font-size: var(--font-size-14);
@@ -194,24 +194,24 @@
 }
 
 .fd-button.cancel-suggestion {
-  border-color: color-mix(in srgb, var(--fd-warning) 45%, var(--fd-border));
-  background: var(--fd-warning-soft);
-  color: var(--fd-warning);
+  border-color: var(--fd-border-strong);
+  background: var(--fd-surface);
+  color: var(--fd-text);
 }
 
 .fd-button.cancel-suggestion:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--fd-warning) 18%, var(--fd-surface));
+  background: var(--fd-surface-muted);
 }
-
 .suggestions-button {
   font-weight: var(--font-weight-bold);
-  box-shadow: 0 0 0 0 color-mix(in srgb, var(--fd-primary) 30%, transparent);
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--fd-primary) 30%, var(--fd-transparent));
   animation: suggestions-glow 2.8s ease-in-out infinite;
 }
 
 @keyframes suggestions-glow {
   50% {
-    box-shadow: 0 0 0 var(--spacing-6) color-mix(in srgb, var(--fd-primary) 10%, transparent);
+    box-shadow: 0 0 0 var(--spacing-6)
+      color-mix(in srgb, var(--fd-primary) 10%, var(--fd-transparent));
   }
 }
 
@@ -267,8 +267,8 @@
   display: inline-block;
   width: 12px;
   height: 12px;
-  border: 2px solid rgba(255, 255, 255, 0.3);
-  border-top-color: rgba(255, 255, 255, 0.9);
+  border: 2px solid color-mix(in srgb, var(--fd-primary-contrast) 30%, var(--fd-transparent));
+  border-top-color: color-mix(in srgb, var(--fd-primary-contrast) 90%, var(--fd-transparent));
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
