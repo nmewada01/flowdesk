@@ -82,6 +82,7 @@ export class ProjectOverviewComponent {
   }
 
   closeCreateIssueDrawer(): void {
+    this.createIssueForm().cancelAiDraftRequest();
     this.isCreateIssueDrawerOpen.set(false);
   }
 

@@ -161,6 +161,14 @@ URL; it is public configuration, not a secret. Free Render APIs sleep while idle
 and may take about a minute to wake. Review the current
 [Render free-tier limits](https://render.com/docs/free).
 
+### AI issue drafting
+
+Flowdesk can suggest a cleaner issue title, description, and priority from a rough note entered in the create-issue drawer. This is only a draft: the user reviews it and clicks a button to fill the form; the AI never saves or updates an issue.
+
+Set these environment variables in Render only (never in frontend code or committed files): `AI_PROVIDER=gemini`, `AI_API_KEY=<Google AI Studio key>`, `AI_MODEL=<verified Gemini model ID>`, `AI_TIMEOUT_MS=10000`, `AI_MAX_OUTPUT_TOKENS=500`, `AI_THINKING_LEVEL=<model-supported minimum>`, `AI_RETRY_BACKOFF_MS=250`, `AI_TIMING_LOG=false`, and `AI_DAILY_LIMIT_PER_USER=30`. The measured lightweight choice was `gemini-3.5-flash-lite` with `AI_THINKING_LEVEL=MINIMAL`; verify `AI_MODEL` against Google's current `models.list` response before deployment. Keep the model ID in `AI_MODEL`, not in the frontend. The admin kill switch lives under the Issues category in the admin settings, and the feature automatically turns off if the provider is not Gemini or the API key or model is not configured. The daily limit is a rolling 24-hour cap per user, defaulting to 30 requests.
+
+Privacy note: the rough note and the project name are transmitted to the AI provider, and nothing else. Emails, member names, assignees, and other record data are not sent. The AI response is not stored in the issue record or any user-visible log, and the model output is only used to populate the draft preview.
+
 ## 5. Deploy Angular to Cloudflare Pages
 
 Create a Pages project connected to the same GitHub repo:

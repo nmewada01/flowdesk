@@ -1,4 +1,4 @@
-@use "../../../../../styles/breakpoints" as breakpoints;
+@use '../../../../../styles/breakpoints' as breakpoints;
 
 .form-section {
   min-width: 0;
@@ -104,6 +104,101 @@
   flex: 0 0 auto;
   border-radius: 50%;
   background: var(--priority-color);
+}
+
+.ai-section {
+  margin-bottom: var(--spacing-20);
+
+  > summary {
+    cursor: pointer;
+    font-weight: var(--font-weight-semibold);
+    color: var(--fd-text);
+    margin-bottom: var(--spacing-12);
+  }
+}
+
+.ai-field {
+  margin-bottom: var(--spacing-12);
+}
+
+.ai-textarea {
+  min-height: 100px;
+}
+
+.helper-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--spacing-8);
+  margin-top: var(--spacing-8);
+  color: var(--fd-text-muted);
+  font-size: var(--font-size-12);
+}
+
+.ai-actions,
+.ai-preview-actions {
+  display: flex;
+  gap: var(--spacing-8);
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.ai-error,
+.api-error {
+  margin-top: var(--spacing-12);
+  padding: var(--spacing-8) var(--spacing-10);
+  border-radius: var(--radius-md);
+  background: rgba(var(--fd-danger-rgb, 220, 53, 69), 0.08);
+  color: var(--fd-error, #b42318);
+  font-size: var(--font-size-12);
+}
+
+.ai-slow-hint {
+  margin-top: var(--spacing-8);
+  color: var(--fd-text-muted);
+  font-size: var(--font-size-12);
+}
+
+.ai-preview-card {
+  margin-top: var(--spacing-16);
+  padding: var(--spacing-16);
+  border: var(--border-width-thin) solid var(--fd-border);
+  border-radius: var(--radius-lg);
+  background: var(--fd-surface-alt);
+}
+
+.ai-preview-header {
+  margin-bottom: var(--spacing-12);
+  font-weight: var(--font-weight-semibold);
+  color: var(--fd-text);
+}
+
+.ai-preview-meta,
+.ai-preview-description {
+  display: grid;
+  gap: var(--spacing-4);
+  margin-bottom: var(--spacing-10);
+  color: var(--fd-text);
+}
+
+.ai-preview-description div {
+  white-space: pre-wrap;
+}
+
+.spinner-inline {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top-color: rgba(255, 255, 255, 0.9);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @media (max-width: breakpoints.$breakpoint-720) {

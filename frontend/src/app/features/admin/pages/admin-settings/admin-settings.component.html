@@ -57,6 +57,25 @@
             <span class="slider"></span>
           </label>
         </div>
+
+        @if (hasAiFeature(setting.category)) {
+          <div class="toggle-row">
+            <div>
+              <div class="toggle-label">AI Features</div>
+              <div class="toggle-sub">Allow issue drafting and other AI helpers in this category</div>
+            </div>
+            <label class="switch">
+              <input
+                type="checkbox"
+                [attr.aria-label]="'AI features for ' + categoryLabels[setting.category]"
+                [checked]="setting.aiEnabled"
+                [disabled]="isSaving()"
+                (change)="onToggleChange($event, 'aiEnabled')"
+              />
+              <span class="slider"></span>
+            </label>
+          </div>
+        }
       }
     } @else {
       <p>Loading settings…</p>

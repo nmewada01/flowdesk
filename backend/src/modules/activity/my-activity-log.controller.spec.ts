@@ -17,7 +17,7 @@ describe('MyActivityController', () => {
 
     void controller.findMine(
       { sub: 5 } as never,
-      { type: 'comment_added' } as never,
+      { type: 'comment_added' },
       'cursor-1',
       20,
       'release',

@@ -40,6 +40,7 @@ export class SettingsService {
     if (dto.emailEnabled !== undefined) row.emailEnabled = dto.emailEnabled;
     if (dto.activityEnabled !== undefined)
       row.activityEnabled = dto.activityEnabled;
+    if (dto.aiEnabled !== undefined) row.aiEnabled = dto.aiEnabled;
     row.updatedBy = actorId;
     row.updatedAt = new Date();
     await row.save();
@@ -69,6 +70,14 @@ export class SettingsService {
     return row?.emailEnabled ?? true;
   }
 
+  async isAiEnabledForCategory(category: SettingCategory): Promise<boolean> {
+    const row = await this.featureSettingModel.findOne({
+      where: { category },
+      attributes: ['aiEnabled'],
+    });
+    return row?.aiEnabled ?? true;
+  }
+
   private assertValidCategory(
     category: string,
   ): asserts category is SettingCategory {
@@ -82,6 +91,7 @@ export class SettingsService {
       category: row.category,
       emailEnabled: row.emailEnabled,
       activityEnabled: row.activityEnabled,
+      aiEnabled: row.aiEnabled ?? true,
       updatedAt: row.updatedAt.toISOString(),
     };
   }

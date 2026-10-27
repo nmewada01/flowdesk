@@ -12,4 +12,9 @@ export class UpdateFeatureSettingDto implements IUpdateFeatureSettingRequest {
   @IsOptional()
   @IsBoolean()
   declare activityEnabled?: boolean;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsBoolean()
+  declare aiEnabled?: boolean;
 }

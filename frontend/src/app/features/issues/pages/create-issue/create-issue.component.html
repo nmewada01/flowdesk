@@ -3,6 +3,92 @@
 }
 
 <form [formGroup]="form" (ngSubmit)="onSubmit()">
+  @if (aiSectionVisible) {
+    <details class="form-section ai-section" open>
+      <summary>Draft with AI</summary>
+      <div class="fd-field ai-field">
+        <label class="fd-label" for="issueDraftText">Describe the problem roughly</label>
+        <textarea
+          id="issueDraftText"
+          class="fd-textarea ai-textarea"
+          rows="4"
+          [value]="aiDraftText()"
+          (input)="aiDraftText.set($any($event.target).value)"
+          placeholder="Example: login page sends people back to the dashboard after sign out"
+        ></textarea>
+        <div class="helper-row">
+          <span>{{ aiDraftLength }} / 1000</span>
+          @if (
+            aiDraftText().trim().length > 0 && (!isAiDraftValid || aiDraftText().trim().length < 10)
+          ) {
+            <span class="validation-message">Describe the problem in 10 to 1000 characters.</span>
+          }
+        </div>
+      </div>
+
+      <div class="ai-actions">
+        <button
+          type="button"
+          class="fd-button secondary"
+          [disabled]="isAiLoading() || !isAiDraftValid"
+          (click)="onSuggestIssueDraft()"
+        >
+          @if (isAiLoading()) {
+            <span class="spinner-inline" aria-hidden="true"></span>
+          } @else {
+            <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>
+          }
+          Suggest title and description
+        </button>
+        @if (isAiLoading()) {
+          <button type="button" class="fd-button secondary" (click)="cancelAiDraftRequest(true)">
+            Cancel
+          </button>
+        }
+      </div>
+
+      @if (showAiSlowHint()) {
+        <div class="ai-slow-hint" aria-live="polite">
+          Still working, you can keep typing your issue.
+        </div>
+      }
+
+      @if (aiErrorMessage()) {
+        <div class="ai-error" aria-live="polite">{{ aiErrorMessage() }}</div>
+      }
+
+      @if (aiSuggestion(); as suggestion) {
+        <div class="ai-preview-card" aria-live="polite">
+          <div class="ai-preview-header">AI suggestion, review before using</div>
+          <div class="ai-preview-meta">
+            <strong>Title:</strong>
+            <span>{{ suggestion.title }}</span>
+          </div>
+          <div class="ai-preview-meta">
+            <strong>Priority:</strong>
+            <span>{{ suggestion.priority | titlecase }}</span>
+          </div>
+          <div class="ai-preview-meta">
+            <strong>Reason:</strong>
+            <span>{{ suggestion.priorityReason }}</span>
+          </div>
+          <div class="ai-preview-description">
+            <strong>Description:</strong>
+            <div>{{ suggestion.description }}</div>
+          </div>
+          <div class="ai-preview-actions">
+            <button type="button" class="fd-button primary" (click)="applySuggestion()">
+              {{ hasExistingText ? 'Replace my text with suggestion' : 'Use suggestion' }}
+            </button>
+            <button type="button" class="fd-button secondary" (click)="dismissSuggestion()">
+              Dismiss
+            </button>
+          </div>
+        </div>
+      }
+    </details>
+  }
+
   <fieldset class="form-section main-issue-section">
     <legend>Main Issue</legend>
     <div class="fd-field">

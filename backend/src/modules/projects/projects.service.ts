@@ -154,7 +154,6 @@ export class ProjectsService {
     const membership = await this.projectMemberModel.findOne({
       where: { projectId, userId },
     });
-    console.log('membership: ', membership);
     if (!membership)
       throw new ForbiddenException('You are not a member of this project');
   }

@@ -35,6 +35,14 @@ export class FeatureSettingModel extends Model<FeatureSettingModel> {
   })
   declare activityEnabled: boolean;
 
+  @Column({
+    field: 'ai_enabled',
+    type: DataType.BOOLEAN,
+    allowNull: false,
+    defaultValue: true,
+  })
+  declare aiEnabled: boolean;
+
   @Column({ field: 'updated_by', type: DataType.INTEGER, allowNull: true })
   declare updatedBy: number | null;
 

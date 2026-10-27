@@ -116,7 +116,7 @@ describe('ActivityLogService', () => {
     });
     expect(page.nextCursor).not.toBeNull();
     expect(
-      JSON.parse(Buffer.from(page.nextCursor!, 'base64url').toString()),
+      JSON.parse(Buffer.from(page.nextCursor, 'base64url').toString()),
     ).toEqual({
       createdAt: rows[14].createdAt.toISOString(),
       activityId: rows[14].activityId,

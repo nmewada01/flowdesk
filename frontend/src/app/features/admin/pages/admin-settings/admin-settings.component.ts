@@ -10,6 +10,10 @@ const CATEGORY_LABELS: Record<SettingCategory, string> = {
   comment: 'Comments',
 };
 
+const AI_FEATURE_CATEGORIES: SettingCategory[] = ['issue'];
+
+type ToggleField = 'emailEnabled' | 'activityEnabled' | 'aiEnabled';
+
 @Component({
   selector: 'app-admin-settings',
   imports: [RouterLink],
@@ -34,6 +38,10 @@ export class AdminSettingsComponent implements OnInit {
     void this.loadSettings();
   }
 
+  hasAiFeature(category: SettingCategory): boolean {
+    return AI_FEATURE_CATEGORIES.includes(category);
+  }
+
   private async loadSettings(): Promise<void> {
     this.settings.set(await this.settingsApi.findAllSettings());
     this.isLoading.set(false);
@@ -43,14 +51,14 @@ export class AdminSettingsComponent implements OnInit {
     this.selectedCategory.set(category);
   }
 
-  onToggleChange(event: Event, field: 'emailEnabled' | 'activityEnabled'): Promise<void> {
+  onToggleChange(event: Event, field: ToggleField): Promise<void> {
     if (event.target instanceof HTMLInputElement) {
       return this.onToggle(field, event.target.checked);
     }
     return Promise.resolve();
   }
 
-  async onToggle(field: 'emailEnabled' | 'activityEnabled', value: boolean): Promise<void> {
+  async onToggle(field: ToggleField, value: boolean): Promise<void> {
     const current = this.selectedSetting();
     if (!current) return;
     this.isSaving.set(true);

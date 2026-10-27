@@ -27,12 +27,14 @@ describe('SettingsService', () => {
     await expect(service.isEmailNotificationEnabled('comment')).resolves.toBe(
       true,
     );
+    await expect(service.isAiEnabledForCategory('issue')).resolves.toBe(true);
   });
 
   it('returns the persisted setting state', async () => {
     featureSettingModel.findOne
       .mockResolvedValueOnce({ activityEnabled: false })
-      .mockResolvedValueOnce({ emailEnabled: false });
+      .mockResolvedValueOnce({ emailEnabled: false })
+      .mockResolvedValueOnce({ aiEnabled: false });
 
     await expect(service.isActivityLoggingEnabled('project')).resolves.toBe(
       false,
@@ -40,11 +42,14 @@ describe('SettingsService', () => {
     await expect(service.isEmailNotificationEnabled('project')).resolves.toBe(
       false,
     );
+    await expect(service.isAiEnabledForCategory('project')).resolves.toBe(
+      false,
+    );
   });
 
   it('rejects an unknown category before querying storage', async () => {
     await expect(
-      service.updateSettingForCategory('unknown' as never, {}, 7),
+      service.updateSettingForCategory('unknown', {}, 7),
     ).rejects.toBeInstanceOf(NotFoundException);
     expect(featureSettingModel.findOne).not.toHaveBeenCalled();
   });
@@ -54,6 +59,7 @@ describe('SettingsService', () => {
       category: 'issue',
       emailEnabled: true,
       activityEnabled: true,
+      aiEnabled: true,
       updatedAt: new Date('2025-01-01T00:00:00.000Z'),
       save: jest.fn().mockResolvedValue(undefined),
     };
@@ -61,18 +67,20 @@ describe('SettingsService', () => {
 
     const result = await service.updateSettingForCategory(
       'issue',
-      { emailEnabled: false },
+      { emailEnabled: false, aiEnabled: false },
       42,
     );
 
     expect(row.emailEnabled).toBe(false);
     expect(row.activityEnabled).toBe(true);
+    expect(row.aiEnabled).toBe(false);
     expect(row.updatedBy).toBe(42);
     expect(row.save).toHaveBeenCalledTimes(1);
     expect(result).toMatchObject({
       category: 'issue',
       emailEnabled: false,
       activityEnabled: true,
+      aiEnabled: false,
     });
   });
 });
@@ -84,6 +92,7 @@ describe('UpdateFeatureSettingDto validation', () => {
         plainToInstance(UpdateFeatureSettingDto, {
           emailEnabled: false,
           activityEnabled: true,
+          aiEnabled: true,
         }),
       ),
     ).resolves.toHaveLength(0);

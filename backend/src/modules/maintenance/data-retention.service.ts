@@ -5,10 +5,11 @@ import { Op } from 'sequelize';
 import { EmailOutboxModel } from '../notifications/models/email-outbox.model';
 import { PasswordResetToken } from '../auth/models/password-reset-token.model';
 import { RefreshToken } from '../auth/models/refresh-token.model';
-
-const REVOKED_REFRESH_TOKEN_RETENTION_DAYS = 7;
-const SENT_EMAIL_RETENTION_DAYS = 30;
-const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000;
+import { AiUsageLogModel } from '../ai/models/ai-usage-log.model';
+import {
+  DATA_RETENTION_DAYS,
+  MILLISECONDS_PER_DAY,
+} from '../../common/interface/ai.interface';
 
 @Injectable()
 export class DataRetentionService implements OnApplicationBootstrap {
@@ -21,6 +22,8 @@ export class DataRetentionService implements OnApplicationBootstrap {
     private readonly passwordResetTokenModel: typeof PasswordResetToken,
     @InjectModel(EmailOutboxModel)
     private readonly emailOutboxModel: typeof EmailOutboxModel,
+    @InjectModel(AiUsageLogModel)
+    private readonly aiUsageLogModel: typeof AiUsageLogModel,
   ) {}
 
   async onApplicationBootstrap(): Promise<void> {
@@ -36,10 +39,13 @@ export class DataRetentionService implements OnApplicationBootstrap {
     const now = new Date();
     const revokedRefreshTokenCutoff = new Date(
       now.getTime() -
-        REVOKED_REFRESH_TOKEN_RETENTION_DAYS * MILLISECONDS_PER_DAY,
+        DATA_RETENTION_DAYS.REVOKED_REFRESH_TOKEN * MILLISECONDS_PER_DAY,
     );
     const sentEmailCutoff = new Date(
-      now.getTime() - SENT_EMAIL_RETENTION_DAYS * MILLISECONDS_PER_DAY,
+      now.getTime() - DATA_RETENTION_DAYS.SENT_EMAIL * MILLISECONDS_PER_DAY,
+    );
+    const aiUsageCutoff = new Date(
+      now.getTime() - DATA_RETENTION_DAYS.AI_USAGE * MILLISECONDS_PER_DAY,
     );
 
     const cleanupTasks = [
@@ -71,10 +77,17 @@ export class DataRetentionService implements OnApplicationBootstrap {
           }),
       },
       {
-        description: 'sent email outbox rows older than 30 days',
+        description: `sent email outbox rows older than ${DATA_RETENTION_DAYS.SENT_EMAIL} days`,
         cleanup: () =>
           this.emailOutboxModel.destroy({
             where: { sentAt: { [Op.lt]: sentEmailCutoff } },
+          }),
+      },
+      {
+        description: `AI usage rows older than ${DATA_RETENTION_DAYS.AI_USAGE} days`,
+        cleanup: () =>
+          this.aiUsageLogModel.destroy({
+            where: { createdAt: { [Op.lt]: aiUsageCutoff } },
           }),
       },
     ];

@@ -8,3 +8,4 @@ export * from "./issue.interface";
 export * from "./comment.interface";
 export * from "./settings.interface";
 export * from "./counter.interface";
+export * from "./ai.interface";

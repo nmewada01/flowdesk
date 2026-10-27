@@ -32,17 +32,10 @@ import { CreateIssueComponent } from '../../../issues/pages/create-issue/create-
 import { DrawerContainerComponent } from '../../../../shared/atoms/drawer-container/drawer-container.component';
 import { RightDrawerComponent } from '../../../../shared/atoms/right-drawer/right-drawer.component';
 import { BoardSocketService } from '../../services/board-socket.service';
-import { BoardColumn, BoardColumnDefinition } from '../../interface/board.interface';
+import { BoardColumn } from '../../interface/board.interface';
 import { IssueStatusChangedEvent } from '../../interface/board-socket.interface';
 import { IconComponent } from '../../../../shared/atoms/icon/icon.component';
 import { ISSUE_PRIORITY_ICONS, ISSUE_STATUS_ICONS } from '../../../../shared/icons/app-icons';
-
-const COLUMN_DEFINITIONS: BoardColumnDefinition[] = [
-  { status: 'todo', title: 'To Do' },
-  { status: 'in-progress', title: 'In Progress' },
-  { status: 'qa', title: 'QA' },
-  { status: 'done', title: 'Done' },
-];
 
 @Component({
   selector: 'app-board',
@@ -63,6 +56,12 @@ const COLUMN_DEFINITIONS: BoardColumnDefinition[] = [
   styleUrl: './board.component.scss',
 })
 export class BoardComponent implements OnInit, OnDestroy {
+  private readonly BOARD_COLUMN_DEFINITIONS = [
+    { status: 'todo', title: 'To Do' },
+    { status: 'in-progress', title: 'In Progress' },
+    { status: 'qa', title: 'QA' },
+    { status: 'done', title: 'Done' },
+  ] as const;
   readonly ISSUE_PRIORITY_ICONS = ISSUE_PRIORITY_ICONS;
   readonly ISSUE_STATUS_ICONS = ISSUE_STATUS_ICONS;
   private readonly createIssueForm = viewChild.required(CreateIssueComponent);
@@ -77,7 +76,9 @@ export class BoardComponent implements OnInit, OnDestroy {
   createIssueStatus = signal<IssueStatus>('todo');
   readonly getInitials = getInitials;
   readonly getAvatarColorIndex = getAvatarColorIndex;
-  columns = signal<BoardColumn[]>(COLUMN_DEFINITIONS.map((c) => ({ ...c, issues: [] })));
+  columns = signal<BoardColumn[]>(
+    this.BOARD_COLUMN_DEFINITIONS.map((column) => ({ ...column, issues: [] })),
+  );
 
   private readonly route = inject(ActivatedRoute);
   private readonly issuesApi = inject(IssuesApiService);
@@ -128,7 +129,7 @@ export class BoardComponent implements OnInit, OnDestroy {
 
   private handleRemoteStatusChange(event: IssueStatusChangedEvent): void {
     if (event.updatedBy === this.authService.currentUser()?.userId) return;
-    if (!COLUMN_DEFINITIONS.some((column) => column.status === event.status)) return;
+    if (!this.BOARD_COLUMN_DEFINITIONS.some((column) => column.status === event.status)) return;
 
     let foundIssue = false;
     this.issues.update((issues) =>
@@ -185,6 +186,7 @@ export class BoardComponent implements OnInit, OnDestroy {
   }
 
   closeCreateIssueDrawer(): void {
+    this.createIssueForm().cancelAiDraftRequest();
     this.isCreateIssueDrawerOpen.set(false);
   }
 
@@ -208,7 +210,7 @@ export class BoardComponent implements OnInit, OnDestroy {
   }
 
   private groupIssuesByStatus(issues: IIssueDetail[]): BoardColumn[] {
-    return COLUMN_DEFINITIONS.map((definition) => ({
+    return this.BOARD_COLUMN_DEFINITIONS.map((definition) => ({
       ...definition,
       issues: issues.filter((issue) => issue.status === definition.status),
     }));

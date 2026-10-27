@@ -59,7 +59,7 @@ describe('IssuesController', () => {
     issuesService.update.mockResolvedValue(issue);
 
     await expect(
-      controller.update(8, 3, { status: 'done' } as never, user),
+      controller.update(8, 3, { status: 'done' }, user),
     ).resolves.toBe(issue);
     expect(issuesService.update).toHaveBeenCalledWith(
       8,

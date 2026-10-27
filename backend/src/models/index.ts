@@ -10,6 +10,7 @@ import { ProjectModel } from '../modules/projects/models/project.model';
 import { IssueModel } from '../modules/issues/model/issue.model';
 import { ActivityLogModel } from '../modules/activity/models/activity-log.model';
 import { FeatureSettingModel } from '../modules/settings/models/feature-setting.model';
+import { AiUsageLogModel } from '../modules/ai/models/ai-usage-log.model';
 
 export const modelsList = [
   UserModel,
@@ -24,4 +25,5 @@ export const modelsList = [
   IssueModel,
   ActivityLogModel,
   FeatureSettingModel,
+  AiUsageLogModel,
 ];
