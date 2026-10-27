@@ -5,9 +5,17 @@
       <h1>Access control</h1>
       <p class="page-subtitle">Users, roles, and effective permissions</p>
     </div>
-    @if (canManageSettings()) {
-      <a class="settings-link" routerLink="/admin/settings">Feature settings</a>
-    }
+    <div class="header-actions">
+      <app-anchor routerLink="/dashboard">
+        <app-icon name="dashboard" />
+        Go to Dashboard
+      </app-anchor>
+      @if (canManageSettings()) {
+        <app-anchor routerLink="/admin/settings">
+          <app-icon name="key" /> Feature settings
+        </app-anchor>
+      }
+    </div>
   </header>
 
   @if (errorMessage()) {

@@ -6,10 +6,18 @@ import { getError } from '@flowdesk/shared';
 import { ButtonComponent } from '../../../../shared/atoms/button/button.component';
 import { ThemeToggleComponent } from '../../../../shared/atoms/theme-toggle/theme-toggle.component';
 import { AuthApiService } from '../../services/auth-api.service';
+import { AnchorTagComponent } from '../../../../shared/atoms/anchor-tag/anchor-tag.component';
 
 @Component({
   selector: 'app-password-reset',
-  imports: [CommonModule, ReactiveFormsModule, RouterModule, ButtonComponent, ThemeToggleComponent],
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    RouterModule,
+    ButtonComponent,
+    ThemeToggleComponent,
+    AnchorTagComponent,
+  ],
   templateUrl: './password-reset.component.html',
   styleUrl: './password-reset.component.scss',
 })

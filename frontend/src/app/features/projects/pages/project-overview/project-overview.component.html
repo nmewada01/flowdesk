@@ -1,5 +1,5 @@
 <main class="project-page project-overview">
-  <a class="fd-back-link" routerLink="/dashboard"><app-icon name="back" /> Back to dashboard</a>
+  <app-anchor routerLink="/dashboard"><app-icon name="back" /> Back to dashboard</app-anchor>
 
   @if (isLoading()) {
     <output class="project-loading" aria-label="Loading project">
@@ -54,7 +54,7 @@
           <span class="issue-count">{{ issues().length }}</span>
         </div>
         <div class="header-actions">
-          <a [routerLink]="['/projects', projectId(), 'board']" class="board-link">View Board</a>
+          <app-anchor [routerLink]="['/projects', projectId(), 'board']">View Board</app-anchor>
           @if (canManageIssues()) {
             <app-button
               ariaLabel="Create issue"

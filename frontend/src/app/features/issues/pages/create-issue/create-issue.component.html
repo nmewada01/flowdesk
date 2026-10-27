@@ -29,8 +29,10 @@
       <div class="ai-actions">
         <button
           type="button"
-          class="fd-button secondary"
+          class="fd-button suggestions-button"
           [disabled]="isAiLoading() || !isAiDraftValid"
+          title="Suggest an issue title and description from your problem description"
+          aria-label="Suggestions: suggest an issue title and description"
           (click)="onSuggestIssueDraft()"
         >
           @if (isAiLoading()) {
@@ -38,11 +40,11 @@
           } @else {
             <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>
           }
-          Suggest title and description
+          Suggestions
         </button>
         @if (isAiLoading()) {
           <button type="button" class="fd-button secondary" (click)="cancelAiDraftRequest(true)">
-            Cancel
+            Stop generating
           </button>
         }
       </div>
@@ -78,10 +80,14 @@
           </div>
           <div class="ai-preview-actions">
             <button type="button" class="fd-button primary" (click)="applySuggestion()">
-              {{ hasExistingText ? 'Replace my text with suggestion' : 'Use suggestion' }}
+              Use Suggestions
             </button>
-            <button type="button" class="fd-button secondary" (click)="dismissSuggestion()">
-              Dismiss
+            <button
+              type="button"
+              class="fd-button cancel-suggestion"
+              (click)="dismissSuggestion()"
+            >
+              Cancel
             </button>
           </div>
         </div>
@@ -121,6 +127,17 @@
   <fieldset class="form-section details-section">
     <legend>Details</legend>
     <div class="details-grid">
+      @if (issueToEdit()) {
+        <div class="fd-field">
+          <label class="fd-label" for="issueStatus">Status</label>
+          <select id="issueStatus" class="fd-select" formControlName="status">
+            @for (status of statuses; track status.value) {
+              <option [value]="status.value">{{ status.label }}</option>
+            }
+          </select>
+        </div>
+      }
+
       <fieldset class="priority-field fd-field">
         <legend class="fd-label">Priority</legend>
         <div class="priority-options">

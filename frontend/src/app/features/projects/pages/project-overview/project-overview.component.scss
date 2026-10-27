@@ -160,12 +160,6 @@ button.metric-card:focus-visible {
   gap: var(--spacing-14);
 }
 
-.board-link {
-  color: var(--fd-primary);
-  font-size: var(--font-size-13);
-  text-decoration: none;
-}
-
 .issue-row {
   display: grid;
   grid-template-columns: var(--spacing-72) minmax(0, 1fr) auto auto minmax(var(--spacing-130), var(--spacing-180));

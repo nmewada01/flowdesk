@@ -34,6 +34,17 @@
   }
 }
 
+.board-toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-24);
+  margin-left: auto;
+}
+
+.board-toolbar app-issue-view-toggle {
+  margin-left: 0;
+}
+
 .board-columns {
   display: grid;
   grid-template-columns: repeat(4, minmax(var(--spacing-220), 1fr));
@@ -191,32 +202,6 @@
   text-align: center;
 }
 
-.add-issue-button {
-  display: grid;
-  flex: 0 0 var(--spacing-34);
-  width: 100%;
-  place-items: center;
-  margin-top: var(--spacing-4);
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--fd-text-muted);
-  font-size: var(--font-size-22);
-  line-height: 1;
-  cursor: pointer;
-}
-
-.add-issue-button:hover,
-.add-issue-button:focus-visible {
-  background: color-mix(in srgb, var(--column-accent) 12%, transparent);
-  color: var(--fd-text);
-}
-
-.add-issue-button:focus-visible {
-  outline: var(--border-width-medium) solid var(--column-accent);
-  outline-offset: var(--spacing-1);
-}
-
 .board-skeleton-card {
   display: flex;
   flex-direction: column;
@@ -261,6 +246,16 @@
 
   .board-titlebar h1 {
     flex: 1 0 100%;
+  }
+
+  .board-toolbar {
+    width: 100%;
+    justify-content: flex-start;
+    margin-left: 0;
+  }
+
+  .board-toolbar app-issue-view-toggle {
+    flex: 1;
   }
 }
 

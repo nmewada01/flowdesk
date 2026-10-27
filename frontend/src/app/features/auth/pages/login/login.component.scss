@@ -92,14 +92,6 @@
   font-size: var(--font-size-md);
   text-align: center;
 
-  a {
-    color: var(--fd-blue-strong);
-    text-decoration: none;
-
-    &:hover {
-      text-decoration: underline;
-    }
-  }
 }
 
 .api-error {
@@ -118,14 +110,6 @@
   font-size: var(--font-size-sm);
   text-align: right;
 
-  a {
-    color: var(--fd-blue-strong);
-    text-decoration: none;
-
-    &:hover {
-      text-decoration: underline;
-    }
-  }
 }
 
 .google-btn {

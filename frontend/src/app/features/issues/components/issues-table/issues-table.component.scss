@@ -90,15 +90,6 @@
   font-weight: var(--font-weight-semibold);
 }
 
-.table-issue-title {
-  color: var(--fd-text);
-  text-decoration: none;
-
-  &:hover {
-    color: var(--fd-primary);
-  }
-}
-
 .table-assignee {
   display: inline-flex;
   align-items: center;

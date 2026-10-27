@@ -1,84 +1,97 @@
-<div class="admin-page">
-  <aside class="admin-nav">
-    <h3>Admin</h3>
-    <a class="admin-nav-link" routerLink="/admin/access">Access control</a>
-    <h3>Feature settings</h3>
-    @for (category of categories; track category) {
-      <button
-        type="button"
-        class="admin-nav-link"
-        [class.active]="selectedCategory() === category"
-        (click)="selectCategory(category)"
-      >
-        {{ categoryLabels[category] }}
-      </button>
-    }
-  </aside>
+<main class="admin-page">
+  <header class="admin-header">
+    <h1>Admin</h1>
+    <nav class="admin-header-actions" aria-label="Admin navigation">
+      <app-anchor routerLink="/admin/access">Access Control</app-anchor>
+      <app-anchor routerLink="/dashboard">
+        <app-icon name="dashboard" />
+        Go to Dashboard
+      </app-anchor>
+    </nav>
+  </header>
 
-  <section class="admin-panel">
-    @if (!isLoading()) {
-      @if (selectedSetting(); as setting) {
-        <h2>{{ categoryLabels[setting.category] }}</h2>
-        <p class="admin-desc">
-          Control what FlowDesk does automatically for
-          {{ categoryLabels[setting.category].toLowerCase() }}.
-        </p>
+  <div class="admin-content">
+    <aside class="admin-nav" aria-label="Feature settings categories">
+      <h2>Feature settings</h2>
+      @for (category of categories; track category) {
+        <button
+          type="button"
+          class="admin-nav-link"
+          [class.active]="selectedCategory() === category"
+          (click)="selectCategory(category)"
+        >
+          {{ categoryLabels[category] }}
+        </button>
+      }
+    </aside>
 
-        <div class="toggle-row">
-          <div>
-            <div class="toggle-label">Activity Logging</div>
-            <div class="toggle-sub">Record entries in the Recent Activity feed</div>
-          </div>
-          <label class="switch">
-            <input
-              type="checkbox"
-              [attr.aria-label]="'Activity logging for ' + categoryLabels[setting.category]"
-              [checked]="setting.activityEnabled"
-              [disabled]="isSaving()"
-              (change)="onToggleChange($event, 'activityEnabled')"
-            />
-            <span class="slider"></span>
-          </label>
-        </div>
+    <section class="admin-panel">
+      @if (!isLoading()) {
+        @if (selectedSetting(); as setting) {
+          <h2>{{ categoryLabels[setting.category] }}</h2>
+          <p class="admin-desc">
+            Control what FlowDesk does automatically for
+            {{ categoryLabels[setting.category].toLowerCase() }}.
+          </p>
 
-        <div class="toggle-row">
-          <div>
-            <div class="toggle-label">Email Notifications</div>
-            <div class="toggle-sub">Send emails for this category's events</div>
-          </div>
-          <label class="switch">
-            <input
-              type="checkbox"
-              [attr.aria-label]="'Email notifications for ' + categoryLabels[setting.category]"
-              [checked]="setting.emailEnabled"
-              [disabled]="isSaving()"
-              (change)="onToggleChange($event, 'emailEnabled')"
-            />
-            <span class="slider"></span>
-          </label>
-        </div>
-
-        @if (hasAiFeature(setting.category)) {
           <div class="toggle-row">
             <div>
-              <div class="toggle-label">AI Features</div>
-              <div class="toggle-sub">Allow issue drafting and other AI helpers in this category</div>
+              <div class="toggle-label">Activity Logging</div>
+              <div class="toggle-sub">Record entries in the Recent Activity feed</div>
             </div>
             <label class="switch">
               <input
                 type="checkbox"
-                [attr.aria-label]="'AI features for ' + categoryLabels[setting.category]"
-                [checked]="setting.aiEnabled"
+                [attr.aria-label]="'Activity logging for ' + categoryLabels[setting.category]"
+                [checked]="setting.activityEnabled"
                 [disabled]="isSaving()"
-                (change)="onToggleChange($event, 'aiEnabled')"
+                (change)="onToggleChange($event, 'activityEnabled')"
               />
               <span class="slider"></span>
             </label>
           </div>
+
+          <div class="toggle-row">
+            <div>
+              <div class="toggle-label">Email Notifications</div>
+              <div class="toggle-sub">Send emails for this category's events</div>
+            </div>
+            <label class="switch">
+              <input
+                type="checkbox"
+                [attr.aria-label]="'Email notifications for ' + categoryLabels[setting.category]"
+                [checked]="setting.emailEnabled"
+                [disabled]="isSaving()"
+                (change)="onToggleChange($event, 'emailEnabled')"
+              />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          @if (hasAiFeature(setting.category)) {
+            <div class="toggle-row">
+              <div>
+                <div class="toggle-label">AI Features</div>
+                <div class="toggle-sub">
+                  Allow issue drafting and other AI helpers in this category
+                </div>
+              </div>
+              <label class="switch">
+                <input
+                  type="checkbox"
+                  [attr.aria-label]="'AI features for ' + categoryLabels[setting.category]"
+                  [checked]="setting.aiEnabled"
+                  [disabled]="isSaving()"
+                  (change)="onToggleChange($event, 'aiEnabled')"
+                />
+                <span class="slider"></span>
+              </label>
+            </div>
+          }
         }
+      } @else {
+        <p>Loading settings…</p>
       }
-    } @else {
-      <p>Loading settings…</p>
-    }
-  </section>
-</div>
+    </section>
+  </div>
+</main>

@@ -25,13 +25,6 @@
   }
 }
 
-.topbar-brand {
-  color: var(--fd-primary);
-  font-size: var(--font-size-xl);
-  font-weight: var(--font-weight-bold);
-  text-decoration: none;
-}
-
 .user-menu {
   position: relative;
 }
@@ -78,25 +71,6 @@
   min-height: calc(100svh - var(--header-height));
 }
 
-.admin-link {
-  display: inline-grid;
-  width: var(--spacing-32);
-  height: var(--spacing-32);
-  place-items: center;
-  border-radius: var(--radius-sm);
-  color: var(--fd-text);
-  text-decoration: none;
-}
-
-.admin-link:hover {
-  background: var(--fd-bg);
-  color: var(--fd-primary);
-}
-
-.admin-link:focus-visible {
-  outline: var(--border-width-medium) solid var(--fd-primary);
-  outline-offset: var(--spacing-2);
-}
 
 .theme-toggle-btn {
   width: var(--spacing-32);

@@ -1,7 +1,7 @@
 @if (!isLoading()) {
   <main class="project-page issue-page">
-    <a class="fd-back-link" [routerLink]="['/projects', projectId]"
-      ><app-icon name="back" /> Back to project</a
+    <app-anchor [routerLink]="['/projects', projectId]"
+      ><app-icon name="back" /> Back to project</app-anchor
     >
 
     @if (issue(); as i) {
@@ -9,36 +9,22 @@
         <div class="issue-heading">
           <div class="issue-title-group">
             <span class="issue-key">{{ i.key }}</span>
-            @if (canManageIssues()) {
-              <input
-                id="issue-title"
-                class="issue-title-input"
-                aria-label="Issue title"
-                [value]="i.title"
-                [disabled]="isUpdating()"
-                (change)="onTextFieldChange('title', $event)"
-              />
-            } @else {
-              <h1 id="issue-title">{{ i.title }}</h1>
-            }
+            <h1 id="issue-title">{{ i.title }}</h1>
           </div>
           @if (canManageIssues()) {
-            <label class="priority-control">
-              <span class="visually-hidden">Priority</span>
-
-              <select
-                [value]="i.priority"
-                (change)="onPriorityChange($event)"
-                [disabled]="isUpdating()"
-                class="fd-select"
-              >
-                @for (priority of priorities; track priority) {
-                  <option [value]="priority" [selected]="priority === i.priority">
-                    {{ priority }}
-                  </option>
-                }
-              </select>
-            </label>
+            <div class="issue-heading-actions">
+              <app-badge [variant]="i.priority">
+                <app-icon [name]="ISSUE_PRIORITY_ICONS[i.priority]" />
+                {{ i.priority }}
+              </app-badge>
+              <app-button
+                icon="edit"
+                label="Edit Issue"
+                ariaLabel="Edit Issue"
+                variant="secondary"
+                (clicked)="openEditDrawer()"
+              />
+            </div>
           } @else {
             <app-badge [variant]="i.priority">
               <app-icon [name]="ISSUE_PRIORITY_ICONS[i.priority]" />
@@ -47,81 +33,30 @@
           }
         </div>
 
-        @if (canManageIssues()) {
-          <textarea
-            class="issue-description issue-description-input"
-            aria-label="Issue description"
-            [value]="i.description || ''"
-            [disabled]="isUpdating()"
-            rows="2"
-            placeholder="Add a description"
-            (change)="onTextFieldChange('description', $event)"
-          ></textarea>
-        } @else {
-          <p class="issue-description">{{ i.description || 'No description.' }}</p>
-        }
+        <p class="issue-description">{{ i.description || 'No description.' }}</p>
 
         <div class="issue-meta">
-          <label class="meta-field">
-            <span>Status <app-icon [name]="ISSUE_STATUS_ICONS[i.status]" /></span>
-            <select
-              [value]="i.status"
-              (change)="onStatusChange($event)"
-              [disabled]="isUpdating() || !canManageIssues()"
-              class="fd-select"
-            >
-              @for (s of statuses; track $index) {
-                <option [value]="s" [selected]="s === i.status">{{ s }}</option>
-              }
-            </select>
-          </label>
-          @if (canManageIssues()) {
-            <label class="meta-field">
-              <span>Assignee</span>
-              <select
-                [value]="i.assigneeId ?? ''"
-                (change)="onAssigneeChange($event)"
-                [disabled]="isUpdating()"
-                class="fd-select"
-              >
-                <option value="" [selected]="i.assigneeId === null">Unassigned</option>
-                @for (member of members(); track member.userId) {
-                  <option [value]="member.userId" [selected]="member.userId === i.assigneeId">
-                    {{ member.name }}
-                  </option>
-                }
-              </select>
-            </label>
-          } @else {
-            <div class="meta-person">
-              <span class="meta-label">Assignee</span>
-              <span>{{ i.assigneeName || 'Unassigned' }}</span>
-            </div>
-          }
+          <div class="meta-person">
+            <span class="meta-label">Status</span>
+            <app-badge [variant]="i.status">
+              <app-icon [name]="ISSUE_STATUS_ICONS[i.status]" />
+              {{ i.status }}
+            </app-badge>
+          </div>
+          <div class="meta-person">
+            <span class="meta-label">Assignee</span>
+            <span>{{ i.assigneeName || 'Unassigned' }}</span>
+          </div>
           <div class="meta-person">
             <span class="meta-label">Reporter</span>
             <span>{{ i.reporterName }}</span>
           </div>
-          <label class="meta-field due-date" for="issueDueDate" [class.overdue]="i.isOverdue">
+          <div class="meta-person due-date" [class.overdue]="i.isOverdue">
             <span class="meta-label">Due date</span>
-            @if (canManageIssues()) {
-              <input
-                id="issueDueDate"
-                type="date"
-                class="fd-input"
-                [value]="i.dueDate?.slice(0, 10) ?? ''"
-                [disabled]="isUpdating()"
-                (change)="onDueDateChange($event)"
-              />
-            } @else {
-              <span>{{ i.dueDate ? (i.dueDate | date: 'mediumDate') : 'Not set' }}</span>
-            }
-          </label>
+            <span>{{ i.dueDate ? (i.dueDate | date: 'mediumDate') : 'Not set' }}</span>
+          </div>
         </div>
       </section>
-      @if (updateError()) {
-        <p class="update-error" role="alert">{{ updateError() }}</p>
-      }
       <section class="comments-section" aria-labelledby="comments-title">
         <div class="comments-heading">
           <h2 id="comments-title">Comments</h2>
@@ -333,3 +268,23 @@
     </output>
   </main>
 }
+
+<app-right-drawer
+  [isOpen]="isEditDrawerOpen()"
+  [showAction]="canManageIssues()"
+  headerTitle="Edit Issue"
+  actionLabel="Save Changes"
+  actionLoadingLabel="Saving…"
+  [isActionLoading]="issueEditForm.isSubmitting()"
+  (closed)="closeEditDrawer()"
+  (actionClicked)="issueEditForm.onSubmit()"
+>
+  <app-drawer-container>
+    <app-create-issue
+      #issueEditForm
+      [projectId]="projectId"
+      [issueToEdit]="issue()"
+      (updated)="onIssueUpdated($event)"
+    />
+  </app-drawer-container>
+</app-right-drawer>

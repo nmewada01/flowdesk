@@ -9,10 +9,12 @@ import {
 } from '@flowdesk/shared';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { AdminAccessApiService } from '../../services/admin-access-api.service';
+import { IconComponent } from '../../../../shared/atoms/icon/icon.component';
+import { AnchorTagComponent } from '../../../../shared/atoms/anchor-tag/anchor-tag.component';
 
 @Component({
   selector: 'app-admin-access',
-  imports: [RouterLink],
+  imports: [RouterLink, IconComponent, AnchorTagComponent],
   templateUrl: './admin-access.component.html',
   styleUrl: './admin-access.component.scss',
 })

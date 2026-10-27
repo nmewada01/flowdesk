@@ -95,33 +95,6 @@ textarea {
   font-weight: var(--font-weight-semibold);
 }
 
-.fd-back-link {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--spacing-8);
-  min-height: var(--control-height-md);
-  padding: 0 var(--spacing-12);
-  border: var(--border-width-thin) solid var(--fd-border);
-  border-radius: var(--radius-sm);
-  background: var(--fd-surface);
-  color: var(--fd-text);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-  line-height: 1;
-  text-decoration: none;
-}
-
-.fd-back-link:hover {
-  border-color: var(--fd-primary);
-  background: var(--fd-surface-alt);
-  color: var(--fd-primary);
-}
-
-.fd-back-link:focus-visible {
-  outline: var(--border-width-medium) solid var(--fd-primary);
-  outline-offset: var(--spacing-2);
-}
-
 .fd-field {
   display: flex;
   flex-direction: column;
@@ -185,51 +158,6 @@ textarea {
 
 .fd-textarea {
   resize: vertical;
-}
-
-.issue-page .issue-title-input {
-  min-width: min(16ch, 100%);
-  max-width: 100%;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--fd-text);
-  font: inherit;
-  font-size: var(--font-size-22);
-  font-weight: var(--font-weight-semibold);
-  line-height: var(--line-height-tight);
-}
-
-.issue-page .issue-title-input:focus-visible {
-  outline: var(--border-width-medium) solid var(--fd-primary);
-  outline-offset: var(--spacing-4);
-}
-
-.issue-page .issue-description-input {
-  box-sizing: border-box;
-  width: 100%;
-  min-height: var(--spacing-56);
-  border-inline: 0;
-  border-bottom: 0;
-  background: transparent;
-  font: inherit;
-  resize: vertical;
-}
-
-.issue-page .priority-control select {
-  min-width: var(--spacing-100);
-  text-transform: capitalize;
-}
-
-.issue-page .meta-field input {
-  max-width: 100%;
-  min-height: var(--control-height-md);
-  padding: var(--spacing-4) var(--spacing-8);
-  border: var(--border-width-thin) solid var(--fd-border-strong);
-  border-radius: var(--radius-sm);
-  background: var(--fd-surface);
-  color: var(--fd-text);
-  font: inherit;
 }
 
 .issue-page .comment-actions,

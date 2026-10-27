@@ -18,6 +18,7 @@ import { SkeletonComponent } from '../../../../shared/atoms/skeleton/skeleton.co
 import { WorkloadChartComponent } from '../../components/workload-chart/workload-chart.component';
 import { getAvatarColorIndex, getInitials } from '../../../../shared/utils/get-initials';
 import { ISSUE_PRIORITY_ICONS, ISSUE_STATUS_ICONS } from '../../../../shared/icons/app-icons';
+import { AnchorTagComponent } from '../../../../shared/atoms/anchor-tag/anchor-tag.component';
 @Component({
   selector: 'app-project-overview',
   imports: [
@@ -31,6 +32,7 @@ import { ISSUE_PRIORITY_ICONS, ISSUE_STATUS_ICONS } from '../../../../shared/ico
     ButtonComponent,
     EmptyStateComponent,
     IconComponent,
+    AnchorTagComponent,
     SkeletonComponent,
     WorkloadChartComponent,
   ],

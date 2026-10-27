@@ -13,6 +13,7 @@ import { AuthService } from '../../../../core/auth/auth.service';
 import { ButtonComponent } from '../../../../shared/atoms/button/button.component';
 import { ThemeToggleComponent } from '../../../../shared/atoms/theme-toggle/theme-toggle.component';
 import { getError } from '@flowdesk/shared';
+import { AnchorTagComponent } from '../../../../shared/atoms/anchor-tag/anchor-tag.component';
 
 function passwordsMatchValidator(group: AbstractControl): ValidationErrors | null {
   const password = group.get('password')?.value;
@@ -23,7 +24,14 @@ function passwordsMatchValidator(group: AbstractControl): ValidationErrors | nul
 
 @Component({
   selector: 'app-register',
-  imports: [CommonModule, ReactiveFormsModule, RouterModule, ButtonComponent, ThemeToggleComponent],
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    RouterModule,
+    ButtonComponent,
+    ThemeToggleComponent,
+    AnchorTagComponent,
+  ],
   templateUrl: './register.component.html',
   styleUrl: './register.component.scss',
 })

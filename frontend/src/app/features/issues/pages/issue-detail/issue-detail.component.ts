@@ -1,5 +1,13 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  OnInit,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -7,9 +15,6 @@ import {
   IComment,
   IIssueDetail,
   IProjectMember,
-  IssuePriority,
-  IssueStatus,
-  IUpdateIssueRequest,
   Permission,
 } from '@flowdesk/shared';
 import { CommentsApiService } from '../../comments-api.service';
@@ -24,6 +29,10 @@ import { getAvatarColorIndex, getInitials } from '../../../../shared/utils/get-i
 import { CommentThread, MentionState } from '../../interface/issue-detail.interface';
 import { IconComponent } from '../../../../shared/atoms/icon/icon.component';
 import { ISSUE_PRIORITY_ICONS, ISSUE_STATUS_ICONS } from '../../../../shared/icons/app-icons';
+import { CreateIssueComponent } from '../create-issue/create-issue.component';
+import { DrawerContainerComponent } from '../../../../shared/atoms/drawer-container/drawer-container.component';
+import { RightDrawerComponent } from '../../../../shared/atoms/right-drawer/right-drawer.component';
+import { AnchorTagComponent } from '../../../../shared/atoms/anchor-tag/anchor-tag.component';
 
 @Component({
   selector: 'app-issue-detail',
@@ -36,6 +45,10 @@ import { ISSUE_PRIORITY_ICONS, ISSUE_STATUS_ICONS } from '../../../../shared/ico
     ButtonComponent,
     EmptyStateComponent,
     SkeletonComponent,
+    CreateIssueComponent,
+    DrawerContainerComponent,
+    RightDrawerComponent,
+    AnchorTagComponent,
   ],
   templateUrl: './issue-detail.component.html',
   styleUrl: './issue-detail.component.scss',
@@ -52,8 +65,6 @@ export class IssueDetailComponent implements OnInit {
   members = signal<IProjectMember[]>([]);
   isLoading = signal(true);
   loadError = signal<string | null>(null);
-  isUpdating = signal(false);
-  updateError = signal<string | null>(null);
   isPostingComment = signal(false);
   isPostingReply = signal(false);
   isDeletingCommentId = signal<number | null>(null);
@@ -61,10 +72,10 @@ export class IssueDetailComponent implements OnInit {
   replyingTo = signal<number | null>(null);
   mentionState = signal<MentionState | null>(null);
   highlightedCommentId = signal<number | null>(null);
+  isEditDrawerOpen = signal(false);
   private pendingCommentFragment: string | null = null;
   projectId = 0;
-  statuses: IssueStatus[] = ['todo', 'in-progress', 'qa', 'done'];
-  priorities: IssuePriority[] = ['low', 'medium', 'high', 'urgent'];
+  private readonly issueEditForm = viewChild.required(CreateIssueComponent);
 
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
@@ -110,113 +121,20 @@ export class IssueDetailComponent implements OnInit {
     }
   }
 
-  async onStatusChange(event: Event): Promise<void> {
-    const target = event.target;
-    if (!(target instanceof HTMLSelectElement)) return;
-    const status = this.statuses.find((candidate) => candidate === target.value);
-    if (!status) return;
-    const current = this.issue();
-    if (!current) return;
-    this.isUpdating.set(true);
-    this.updateError.set(null);
-    try {
-      this.issue.set(
-        await this.issuesApi.update(this.projectId, current.issueId, {
-          status,
-        }),
-      );
-    } catch (error) {
-      this.updateError.set(error instanceof Error ? error.message : 'Could not update issue');
-    } finally {
-      this.isUpdating.set(false);
-    }
+  async openEditDrawer(): Promise<void> {
+    if (!this.canManageIssues()) return;
+    this.isEditDrawerOpen.set(true);
+    await this.issueEditForm().reloadMembers(this.projectId);
   }
 
-  async onAssigneeChange(event: Event): Promise<void> {
-    const current = this.issue();
-    if (!current) return;
-    const select = event.target as HTMLSelectElement;
-    this.isUpdating.set(true);
-    this.updateError.set(null);
-    try {
-      this.issue.set(
-        await this.issuesApi.update(this.projectId, current.issueId, {
-          assigneeId: select.value ? Number(select.value) : null,
-        }),
-      );
-    } catch (error) {
-      select.value = current.assigneeId?.toString() ?? '';
-      this.updateError.set(error instanceof Error ? error.message : 'Could not update assignee');
-    } finally {
-      this.isUpdating.set(false);
-    }
+  closeEditDrawer(): void {
+    this.issueEditForm().cancelAiDraftRequest();
+    this.isEditDrawerOpen.set(false);
   }
 
-  async onPriorityChange(event: Event): Promise<void> {
-    const target = event.target;
-    if (!(target instanceof HTMLSelectElement)) return;
-    const priority = this.priorities.find((candidate) => candidate === target.value);
-
-    const current = this.issue();
-    if (!priority || !current) return;
-    this.isUpdating.set(true);
-    this.updateError.set(null);
-    try {
-      this.issue.set(await this.issuesApi.update(this.projectId, current.issueId, { priority }));
-    } catch (error) {
-      target.value = current.priority;
-      this.updateError.set(error instanceof Error ? error.message : 'Could not update priority');
-    } finally {
-      this.isUpdating.set(false);
-    }
-  }
-
-  async onDueDateChange(event: Event): Promise<void> {
-    const target = event.target;
-    if (!(target instanceof HTMLInputElement)) return;
-    await this.updateIssueField(
-      { dueDate: target.value || null },
-      target,
-      this.issue()?.dueDate ?? '',
-    );
-  }
-
-  async onTextFieldChange(field: 'title' | 'description', event: Event): Promise<void> {
-    const target = event.target;
-    if (!(target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement)) return;
-    const value = target.value.trim();
-    const current = this.issue();
-    if (!current) return;
-    if (field === 'title' && !value) {
-      target.value = current.title;
-      return;
-    }
-    const payload: Partial<IUpdateIssueRequest> =
-      field === 'title' ? { title: value } : { description: value };
-    await this.updateIssueField(
-      payload,
-      target,
-      field === 'title' ? current.title : (current.description ?? ''),
-    );
-  }
-
-  private async updateIssueField(
-    payload: Partial<IUpdateIssueRequest>,
-    target: HTMLInputElement | HTMLTextAreaElement,
-    previousValue: string,
-  ): Promise<void> {
-    const current = this.issue();
-    if (!current) return;
-    this.isUpdating.set(true);
-    this.updateError.set(null);
-    try {
-      this.issue.set(await this.issuesApi.update(this.projectId, current.issueId, payload));
-    } catch (error) {
-      target.value = previousValue;
-      this.updateError.set(error instanceof Error ? error.message : 'Could not update issue');
-    } finally {
-      this.isUpdating.set(false);
-    }
+  onIssueUpdated(issue: IIssueDetail): void {
+    this.issue.set(issue);
+    this.closeEditDrawer();
   }
 
   async onPostComment(): Promise<void> {

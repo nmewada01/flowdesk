@@ -138,9 +138,87 @@
 .ai-actions,
 .ai-preview-actions {
   display: flex;
-  gap: var(--spacing-8);
   align-items: center;
   flex-wrap: wrap;
+  gap: var(--spacing-8);
+}
+
+.fd-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-8);
+  min-height: var(--control-height-md);
+  padding: var(--spacing-8) var(--spacing-14);
+  border: var(--border-width-thin) solid transparent;
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-size: var(--font-size-14);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+  transition:
+    background-color var(--transition-fast),
+    box-shadow var(--transition-fast),
+    transform var(--transition-fast);
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.65;
+  }
+
+  &:focus-visible {
+    outline: var(--border-width-medium) solid var(--fd-primary);
+    outline-offset: var(--spacing-2);
+  }
+}
+
+.fd-button.primary,
+.suggestions-button {
+  background: var(--fd-primary);
+  color: var(--fd-primary-contrast);
+}
+
+.fd-button.primary:hover:not(:disabled),
+.suggestions-button:hover:not(:disabled) {
+  background: var(--fd-primary-strong);
+}
+
+.fd-button.secondary {
+  border-color: var(--fd-border-strong);
+  background: var(--fd-surface);
+  color: var(--fd-text);
+}
+
+.fd-button.secondary:hover:not(:disabled) {
+  background: var(--fd-surface-muted);
+}
+
+.fd-button.cancel-suggestion {
+  border-color: color-mix(in srgb, var(--fd-warning) 45%, var(--fd-border));
+  background: var(--fd-warning-soft);
+  color: var(--fd-warning);
+}
+
+.fd-button.cancel-suggestion:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--fd-warning) 18%, var(--fd-surface));
+}
+
+.suggestions-button {
+  font-weight: var(--font-weight-bold);
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--fd-primary) 30%, transparent);
+  animation: suggestions-glow 2.8s ease-in-out infinite;
+}
+
+@keyframes suggestions-glow {
+  50% {
+    box-shadow: 0 0 0 var(--spacing-6) color-mix(in srgb, var(--fd-primary) 10%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .suggestions-button {
+    animation: none;
+  }
 }
 
 .ai-error,

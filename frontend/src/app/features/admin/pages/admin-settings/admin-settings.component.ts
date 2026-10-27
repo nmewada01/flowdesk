@@ -2,6 +2,8 @@ import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { IFeatureSetting, SettingCategory } from '@flowdesk/shared';
 import { RouterLink } from '@angular/router';
 import { SettingsApiService } from '../../services/settings-api.service';
+import { IconComponent } from '../../../../shared/atoms/icon/icon.component';
+import { AnchorTagComponent } from '../../../../shared/atoms/anchor-tag/anchor-tag.component';
 
 const CATEGORY_LABELS: Record<SettingCategory, string> = {
   project: 'Projects',
@@ -16,7 +18,7 @@ type ToggleField = 'emailEnabled' | 'activityEnabled' | 'aiEnabled';
 
 @Component({
   selector: 'app-admin-settings',
-  imports: [RouterLink],
+  imports: [RouterLink, IconComponent, AnchorTagComponent],
   templateUrl: './admin-settings.component.html',
   styleUrl: './admin-settings.component.scss',
 })

@@ -6,6 +6,7 @@ import { BadgeComponent } from '../../../../shared/atoms/badge/badge.component';
 import { getAvatarColorIndex, getInitials } from '../../../../shared/utils/get-initials';
 import { AssigneeOption } from '../../interface/issues-table.interface';
 import { IconComponent } from '../../../../shared/atoms/icon/icon.component';
+import { AnchorTagComponent } from '../../../../shared/atoms/anchor-tag/anchor-tag.component';
 import {
   AppIconName,
   ISSUE_PRIORITY_ICONS,
@@ -16,7 +17,7 @@ type IssueSortField = 'key' | 'title' | 'status' | 'priority' | 'assignee' | 'du
 
 @Component({
   selector: 'app-issues-table',
-  imports: [CommonModule, RouterModule, BadgeComponent, IconComponent],
+  imports: [CommonModule, RouterModule, BadgeComponent, IconComponent, AnchorTagComponent],
   templateUrl: './issues-table.component.html',
   styleUrl: './issues-table.component.scss',
 })

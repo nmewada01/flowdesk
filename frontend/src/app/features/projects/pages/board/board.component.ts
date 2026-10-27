@@ -36,6 +36,8 @@ import { BoardColumn } from '../../interface/board.interface';
 import { IssueStatusChangedEvent } from '../../interface/board-socket.interface';
 import { IconComponent } from '../../../../shared/atoms/icon/icon.component';
 import { ISSUE_PRIORITY_ICONS, ISSUE_STATUS_ICONS } from '../../../../shared/icons/app-icons';
+import { ButtonComponent } from '../../../../shared/atoms/button/button.component';
+import { AnchorTagComponent } from '../../../../shared/atoms/anchor-tag/anchor-tag.component';
 
 @Component({
   selector: 'app-board',
@@ -45,6 +47,8 @@ import { ISSUE_PRIORITY_ICONS, ISSUE_STATUS_ICONS } from '../../../../shared/ico
     DragDropModule,
     BadgeComponent,
     IconComponent,
+    ButtonComponent,
+    AnchorTagComponent,
     SkeletonComponent,
     IssuesTableComponent,
     IssueViewToggleComponent,
@@ -73,7 +77,6 @@ export class BoardComponent implements OnInit, OnDestroy {
   view = signal<IssueView>('board');
   issues = signal<IIssueDetail[]>([]);
   isCreateIssueDrawerOpen = signal(false);
-  createIssueStatus = signal<IssueStatus>('todo');
   readonly getInitials = getInitials;
   readonly getAvatarColorIndex = getAvatarColorIndex;
   columns = signal<BoardColumn[]>(
@@ -179,8 +182,7 @@ export class BoardComponent implements OnInit, OnDestroy {
     }
   }
 
-  async openCreateIssueDrawer(status: IssueStatus): Promise<void> {
-    this.createIssueStatus.set(status);
+  async openCreateIssueDrawer(): Promise<void> {
     this.isCreateIssueDrawerOpen.set(true);
     await this.createIssueForm().reloadMembers();
   }
@@ -190,21 +192,8 @@ export class BoardComponent implements OnInit, OnDestroy {
     this.isCreateIssueDrawerOpen.set(false);
   }
 
-  async onIssueCreated(issue: IIssueDetail): Promise<void> {
-    let createdIssue = issue;
-    const targetStatus = this.createIssueStatus();
-    if (targetStatus !== issue.status) {
-      try {
-        createdIssue = await this.issuesApi.update(this.projectId, issue.issueId, {
-          status: targetStatus,
-        });
-      } catch (error) {
-        this.errorMessage.set(
-          `Issue created in To Do, but it could not be moved to ${targetStatus}: ${getError(error).message}`,
-        );
-      }
-    }
-    this.issues.update((issues) => [createdIssue, ...issues]);
+  onIssueCreated(issue: IIssueDetail): void {
+    this.issues.update((issues) => [issue, ...issues]);
     this.columns.set(this.groupIssuesByStatus(this.issues()));
     this.closeCreateIssueDrawer();
   }

@@ -13,6 +13,7 @@ import { ButtonComponent } from '../../../shared/atoms/button/button.component';
 import { IconComponent } from '../../../shared/atoms/icon/icon.component';
 import { ThemeToggleComponent } from '../../../shared/atoms/theme-toggle/theme-toggle.component';
 import { ThemeService } from '../../services/theme.service';
+import { AnchorTagComponent } from '../../../shared/atoms/anchor-tag/anchor-tag.component';
 
 @Component({
   selector: 'app-shell',
@@ -26,6 +27,7 @@ import { ThemeService } from '../../services/theme.service';
     ButtonComponent,
     IconComponent,
     ThemeToggleComponent,
+    AnchorTagComponent,
   ],
   templateUrl: './app-shell.component.html',
   styleUrl: './app-shell.component.scss',

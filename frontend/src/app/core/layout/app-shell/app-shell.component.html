@@ -9,20 +9,20 @@
       [iconOnly]="true"
       (clicked)="openMenu()"
     />
-    <a routerLink="/dashboard" class="topbar-brand">FlowDesk</a>
+    <app-anchor routerLink="/dashboard">FlowDesk</app-anchor>
   </div>
 
   <div class="topbar-right">
     @if (hasAdminAccess()) {
-      <a
+      <app-anchor
         routerLink="/admin/access"
-        class="admin-link"
-        aria-label="Admin access control"
+        ariaLabel="Admin access control"
         title="Admin access control"
+        [iconOnly]="true"
         (click)="isUserMenuOpen.set(false)"
       >
         <app-icon name="adminSettings" />
-      </a>
+      </app-anchor>
     }
     <app-theme-toggle />
     <app-notification-bell />

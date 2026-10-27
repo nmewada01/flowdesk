@@ -85,11 +85,9 @@
           <tr>
             <td class="issue-key-cell">{{ issue.key }}</td>
             <td>
-              <a
-                class="table-issue-title"
-                [routerLink]="['/projects', issue.projectId, 'issues', issue.issueId]"
-                >{{ issue.title }}</a
-              >
+              <app-anchor [routerLink]="['/projects', issue.projectId, 'issues', issue.issueId]">
+                {{ issue.title }}
+              </app-anchor>
             </td>
             <td>
               <app-badge [variant]="issue.status">

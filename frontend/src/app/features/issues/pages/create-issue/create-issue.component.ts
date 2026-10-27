@@ -6,7 +6,9 @@ import {
   IAiCapabilities,
   IIssueDetail,
   IIssueDraft,
+  IUpdateIssueRequest,
   IssuePriority,
+  IssueStatus,
 } from '@flowdesk/shared';
 import { AiApiService } from '../../../ai/services/ai-api.service';
 import { ProjectsApiService } from '../../../projects/services/projects-api.service';
@@ -25,9 +27,17 @@ export class CreateIssueComponent {
     { value: 'high', label: 'High' },
     { value: 'urgent', label: 'Urgent' },
   ];
+  readonly statuses: { value: IssueStatus; label: string }[] = [
+    { value: 'todo', label: 'To Do' },
+    { value: 'in-progress', label: 'In Progress' },
+    { value: 'qa', label: 'QA' },
+    { value: 'done', label: 'Done' },
+  ];
 
   projectId = input.required<number>();
+  issueToEdit = input<IIssueDetail | null>(null);
   created = output<IIssueDetail>();
+  updated = output<IIssueDetail>();
 
   isSubmitting = signal(false);
   errorMessage = signal<string | null>(null);
@@ -54,6 +64,7 @@ export class CreateIssueComponent {
   form = this.fb.group({
     title: ['', [Validators.required, Validators.maxLength(255)]],
     description: [''],
+    status: ['todo' as IssueStatus],
     priority: ['medium' as IssuePriority],
     assigneeId: [null as number | null],
     dueDate: [''],
@@ -64,7 +75,11 @@ export class CreateIssueComponent {
   }
 
   get aiSectionVisible(): boolean {
-    return this.aiCapabilityLoaded() && this.aiCapabilities()?.issueDrafting === true;
+    return (
+      !this.issueToEdit() &&
+      this.aiCapabilityLoaded() &&
+      this.aiCapabilities()?.issueDrafting === true
+    );
   }
 
   get aiDraftLength(): number {
@@ -76,18 +91,23 @@ export class CreateIssueComponent {
     return length >= 10 && length <= 1000;
   }
 
-  get hasExistingText(): boolean {
-    return Boolean(
-      this.form.get('title')?.value?.toString().trim() ||
-      this.form.get('description')?.value?.toString().trim(),
-    );
-  }
-
   constructor() {
     effect(() => {
       const projectId = this.projectId();
+      const issue = this.issueToEdit();
       this.cancelAiDraftRequest();
-      this.form.reset({ priority: 'medium' });
+      this.form.reset(
+        issue
+          ? {
+              title: issue.title,
+              description: issue.description ?? '',
+              status: issue.status,
+              priority: issue.priority,
+              assigneeId: issue.assigneeId,
+              dueDate: issue.dueDate?.slice(0, 10) ?? '',
+            }
+          : { status: 'todo', priority: 'medium' },
+      );
       this.resetAiState();
       void this.reloadMembers(projectId);
       void this.loadAiCapabilities(projectId);
@@ -104,15 +124,30 @@ export class CreateIssueComponent {
     this.errorMessage.set(null);
     try {
       const raw = this.form.getRawValue();
-      const issue = await this.issuesApi.create(this.projectId(), {
-        title: raw.title!,
-        description: raw.description || undefined,
-        priority: raw.priority ?? 'medium',
-        assigneeId: raw.assigneeId ? Number(raw.assigneeId) : undefined,
-        dueDate: raw.dueDate || undefined,
-      });
-      this.created.emit(issue);
-      this.form.reset({ priority: 'medium' });
+      const editIssue = this.issueToEdit();
+      if (editIssue) {
+        const request: IUpdateIssueRequest = {
+          title: raw.title!,
+          description: raw.description ?? '',
+          status: raw.status ?? 'todo',
+          priority: raw.priority ?? 'medium',
+          assigneeId: raw.assigneeId ? Number(raw.assigneeId) : null,
+          dueDate: raw.dueDate || null,
+        };
+        this.updated.emit(
+          await this.issuesApi.update(this.projectId(), editIssue.issueId, request),
+        );
+      } else {
+        const issue = await this.issuesApi.create(this.projectId(), {
+          title: raw.title!,
+          description: raw.description || undefined,
+          priority: raw.priority ?? 'medium',
+          assigneeId: raw.assigneeId ? Number(raw.assigneeId) : undefined,
+          dueDate: raw.dueDate || undefined,
+        });
+        this.created.emit(issue);
+        this.form.reset({ priority: 'medium' });
+      }
     } catch (error) {
       this.errorMessage.set(getError(error).message);
     } finally {

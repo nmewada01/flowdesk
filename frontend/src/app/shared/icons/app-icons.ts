@@ -40,6 +40,7 @@ export const APP_ICONS = {
   assignee: 'fa-solid fa-user',
   activity: 'fa-solid fa-clock-rotate-left',
   board: 'fa-solid fa-table-columns',
+  dashboard: 'fa-solid fa-house',
   list: 'fa-solid fa-list',
   chart: 'fa-solid fa-chart-column',
   showPassword: 'fa-solid fa-eye',
@@ -49,6 +50,7 @@ export const APP_ICONS = {
   sort: 'fa-solid fa-sort',
   sortAscending: 'fa-solid fa-sort-up',
   sortDescending: 'fa-solid fa-sort-down',
+  key: 'fa-solid fa-key',
 } as const;
 
 export type AppIconName = keyof typeof APP_ICONS;
