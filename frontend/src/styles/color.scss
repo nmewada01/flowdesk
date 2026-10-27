@@ -152,3 +152,77 @@
   --fd-blue-strong: var(--primary-c-v1);
   --fd-blue-soft: var(--primary-c-v6);
 }
+
+:root[data-theme='dark'] {
+  --fd-bg: #11151b;
+  --fd-surface: #1a2028;
+  --fd-surface-alt: #222c32;
+  --fd-surface-muted: #252c35;
+  --fd-border: #39434f;
+  --fd-border-strong: #526170;
+  --fd-text: #edf2f7;
+  --fd-text-muted: #b0bac6;
+  --fd-text-soft: #d0d7e0;
+  --fd-card-bg: var(--fd-surface);
+  --fd-panel-bg: var(--fd-surface);
+
+  --fd-primary: #64d5a0;
+  --fd-primary-soft: #254537;
+  --fd-primary-strong: #7de1b2;
+  --fd-primary-hover: #345b49;
+  --fd-primary-contrast: #10251b;
+  --fd-success: #72d6a5;
+  --fd-success-soft: #203d31;
+  --fd-warning: #e6c46b;
+  --fd-warning-soft: #40371f;
+  --fd-danger: #ff8175;
+  --fd-danger-strong: #ff6257;
+  --fd-danger-soft: #492b2d;
+  --fd-danger-border: #8f4c4a;
+  --fd-info: #8db9ff;
+  --fd-info-soft: #24374f;
+  --fd-disabled: #8793a1;
+
+  --fd-priority-low: #8db9ff;
+  --fd-priority-low-soft: #24374f;
+  --fd-priority-medium: #e6c46b;
+  --fd-priority-medium-soft: #40371f;
+  --fd-priority-high: #ff8c80;
+  --fd-priority-high-soft: #492b2d;
+  --fd-priority-urgent: #ff8175;
+  --fd-priority-urgent-soft: #492b2d;
+  --fd-priority-high-bg: var(--fd-priority-high-soft);
+  --fd-priority-high-text: var(--fd-priority-high);
+  --fd-priority-urgent-bg: var(--fd-priority-urgent-soft);
+  --fd-priority-urgent-text: var(--fd-priority-urgent);
+
+  --fd-status-todo: #aab4c0;
+  --fd-status-progress: #8db9ff;
+  --fd-status-review: #e6c46b;
+  --fd-status-done: #72d6a5;
+
+  --fd-avatar-bg-0: #254537;
+  --fd-avatar-fg-0: #a4ebc9;
+  --fd-avatar-bg-1: #24374f;
+  --fd-avatar-fg-1: #b4d2ff;
+  --fd-avatar-bg-2: #303b50;
+  --fd-avatar-fg-2: #c5d5ff;
+  --fd-avatar-bg-3: #40371f;
+  --fd-avatar-fg-3: #f3d991;
+  --fd-avatar-bg-4: #492b2d;
+  --fd-avatar-fg-4: #ffb0a7;
+  --fd-avatar-bg-5: #382d4a;
+  --fd-avatar-fg-5: #d7bbff;
+  --fd-avatar-bg-6: #2b493e;
+  --fd-avatar-fg-6: #a4ebc9;
+  --fd-avatar-bg-7: #303740;
+  --fd-avatar-fg-7: #d1d9e3;
+
+  --fd-overlay: color-mix(in srgb, #000000 64%, transparent);
+  --fd-shadow-soft: color-mix(in srgb, #000000 28%, transparent);
+  --fd-shadow-md: color-mix(in srgb, #000000 38%, transparent);
+  --fd-focus-ring: color-mix(in srgb, var(--fd-primary) 30%, transparent);
+  --fd-focus-ring-strong: color-mix(in srgb, var(--fd-primary) 42%, transparent);
+  --fd-blue-strong: #9cc4ff;
+  --fd-blue-soft: #293b53;
+}

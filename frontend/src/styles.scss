@@ -6,10 +6,8 @@ html {
   scroll-behavior: smooth;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    color-scheme: dark;
-  }
+:root[data-theme='dark'] {
+  color-scheme: dark;
 }
 
 body {
@@ -156,6 +154,10 @@ textarea {
   padding-right: var(--spacing-32);
 }
 
+:root[data-theme='dark'] .fd-select {
+  background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23b0bac6'%3E%3Cpath d='M6 8l4 4 4-4' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
 .fd-textarea {
   resize: vertical;
 }
@@ -187,12 +189,4 @@ textarea {
 .issue-skeleton {
   display: grid;
   gap: var(--spacing-16);
-}
-
-:root[data-theme='dark'] {
-  --fd-bg: #0f1115;
-  --fd-card-bg: #1a1d23;
-  --fd-border: #2a2d35;
-  --fd-text: #e5e7eb;
-  --fd-text-muted: #9ca3af;
 }

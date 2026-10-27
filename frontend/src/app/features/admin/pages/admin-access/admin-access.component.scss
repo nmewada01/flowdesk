@@ -347,9 +347,9 @@ h1 {
 .error-banner {
   margin-top: var(--spacing-18);
   padding: var(--spacing-11) var(--spacing-14);
-  color: var(--fd-danger, #a12b24);
-  background: var(--fd-danger-bg, #fff0ee);
-  border: var(--border-width-thin) solid currentColor;
+  color: var(--fd-danger);
+  background: var(--fd-danger-soft);
+  border: var(--border-width-thin) solid var(--fd-danger-border);
   border-radius: var(--radius-xs);
   font-size: var(--font-size-13);
 }

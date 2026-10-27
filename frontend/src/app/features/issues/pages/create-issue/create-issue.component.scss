@@ -226,8 +226,8 @@
   margin-top: var(--spacing-12);
   padding: var(--spacing-8) var(--spacing-10);
   border-radius: var(--radius-md);
-  background: rgba(var(--fd-danger-rgb, 220, 53, 69), 0.08);
-  color: var(--fd-error, #b42318);
+  background: var(--fd-danger-soft);
+  color: var(--fd-danger);
   font-size: var(--font-size-12);
 }
 

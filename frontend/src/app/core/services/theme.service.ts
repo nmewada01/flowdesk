@@ -14,9 +14,7 @@ export class ThemeService {
       '(prefers-color-scheme: dark)',
     ).matches;
     this.isDarkMode.set(storedTheme ? storedTheme === 'dark' : !!prefersDark);
-    if (storedTheme === 'dark' || storedTheme === 'light') {
-      this.document.documentElement.dataset['theme'] = storedTheme;
-    }
+    this.document.documentElement.dataset['theme'] = this.isDarkMode() ? 'dark' : 'light';
   }
 
   toggle(): void {
