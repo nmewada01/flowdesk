@@ -1,9 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { inspect } from 'node:util';
 import * as ejs from 'ejs';
-import * as nodemailer from 'nodemailer';
 import {
   ActivityEmailPayload,
   CommentEmailPayload,
@@ -21,6 +19,32 @@ const EMAIL_TEMPLATE_PATH = join(
   'notification-email.ejs',
 );
 const EMAIL_TEMPLATE = readFileSync(EMAIL_TEMPLATE_PATH, 'utf8');
+const SENDLIBERTY_API_URL = 'https://sendliberty.com/api/send';
+const SENDLIBERTY_TIMEOUT_MS = 10_000;
+
+export type EmailDeliveryErrorCategory =
+  | 'configuration'
+  | 'authentication'
+  | 'forbidden'
+  | 'validation'
+  | 'rate_limit'
+  | 'timeout'
+  | 'network'
+  | 'provider'
+  | 'unexpected';
+
+export class EmailDeliveryError extends Error {
+  constructor(
+    message: string,
+    readonly category: EmailDeliveryErrorCategory,
+    readonly retryable: boolean,
+    readonly httpStatus?: number,
+    readonly retryAfterMs?: number,
+  ) {
+    super(message);
+    this.name = EmailDeliveryError.name;
+  }
+}
 
 function renderEmail(
   payload: EmailPayload,
@@ -98,10 +122,11 @@ export function renderActivityEmail(
 @Injectable()
 export class EmailNotificationService {
   private readonly logger = new Logger(EmailNotificationService.name);
-  private transporter?: nodemailer.Transporter;
 
   isConfigured(): boolean {
-    return Boolean(process.env.SMTP_HOST && process.env.EMAIL_FROM);
+    return Boolean(
+      process.env.SENDLIBERTY_API_KEY?.trim() && process.env.EMAIL_FROM?.trim(),
+    );
   }
 
   async send(
@@ -109,20 +134,13 @@ export class EmailNotificationService {
     payload: EmailPayload,
     messageId: string,
   ): Promise<void> {
-    if (!this.isConfigured()) {
-      throw new Error('SMTP_HOST and EMAIL_FROM must be configured');
-    }
-    const transporter = this.getTransporter();
+    // Keep the existing method signature; Sendliberty has no documented custom Message-ID field.
+    void messageId;
     const email =
       'kind' in payload
         ? renderActivityEmail(payload)
         : renderCommentEmail(payload);
-    await transporter.sendMail({
-      from: process.env.EMAIL_FROM,
-      to,
-      messageId,
-      ...email,
-    });
+    await this.sendThroughProvider(to, email);
   }
 
   async sendPasswordReset(
@@ -131,56 +149,115 @@ export class EmailNotificationService {
     resetUrl: string,
   ): Promise<void> {
     const applicationName = process.env.APPLICATION_NAME ?? 'FlowDesk';
-    await this.getTransporter().sendMail({
-      from: process.env.EMAIL_FROM,
-      to,
-      subject: `Reset your ${applicationName} password`,
-      text: [
-        `Hi ${recipientName || 'there'},`,
-        '',
-        `We received a request to reset your ${applicationName} password.`,
-        `Use this one-time link within 20 minutes: ${resetUrl}`,
-        '',
-        'If you did not request a password reset, you can ignore this email.',
-      ].join('\n'),
-    });
-    console.log('At The End ============>');
-  }
+    const greeting = recipientName || 'there';
+    const subject = `Reset your ${applicationName} password`;
+    const text = [
+      `Hi ${greeting},`,
+      '',
+      `We received a request to reset your ${applicationName} password.`,
+      `Use this one-time link within 20 minutes: ${resetUrl}`,
+      '',
+      'If you did not request a password reset, you can ignore this email.',
+    ].join('\n');
+    const html = ejs.render(
+      [
+        '<p>Hi <%= greeting %>,</p>',
+        '<p>We received a request to reset your <%= applicationName %> password.</p>',
+        '<p>Use this one-time link within 20 minutes: <a href="<%= resetUrl %>"><%= resetUrl %></a></p>',
+        '<p>If you did not request a password reset, you can ignore this email.</p>',
+      ].join(''),
+      { greeting, applicationName, resetUrl },
+    );
 
-  private getTransporter(): nodemailer.Transporter {
-    if (!this.isConfigured()) {
-      throw new Error('SMTP_HOST and EMAIL_FROM must be configured');
-    }
-    this.transporter ??= this.createTransporter();
-    return this.transporter;
-  }
-
-  private createTransporter(): nodemailer.Transporter {
-    const port = Number(process.env.SMTP_PORT ?? 587);
-    return nodemailer.createTransport({
-      host: process.env.SMTP_HOST,
-      port,
-      secure: port === 465,
-      ...(process.env.SMTP_USER
-        ? {
-            auth: {
-              user: process.env.SMTP_USER,
-              pass: process.env.SMTP_PASSWORD ?? '',
-            },
-          }
-        : {}),
-    });
+    await this.sendThroughProvider(to, { subject, text, html });
   }
 
   logDeliveryFailure(outboxId: number, error: unknown): void {
-    let details: string;
-    if (error instanceof Error) {
-      details = error.stack ?? error.message;
-    } else if (typeof error === 'string') {
-      details = error;
-    } else {
-      details = inspect(error, { depth: 3 });
+    const details =
+      error instanceof EmailDeliveryError
+        ? `category=${error.category}${error.httpStatus ? ` status=${error.httpStatus}` : ''}`
+        : `category=unexpected errorType=${error instanceof Error ? error.name : typeof error}`;
+    this.logger.error(`Email outbox ${outboxId} delivery failed (${details})`);
+  }
+
+  private async sendThroughProvider(
+    to: string,
+    email: RenderedEmail,
+  ): Promise<void> {
+    const apiKey = process.env.SENDLIBERTY_API_KEY?.trim();
+    const from = process.env.EMAIL_FROM?.trim();
+    if (!apiKey || !from) {
+      throw new EmailDeliveryError(
+        'SENDLIBERTY_API_KEY and EMAIL_FROM must be configured',
+        'configuration',
+        false,
+      );
     }
-    this.logger.error(`Email outbox ${outboxId} delivery failed`, details);
+
+    let response: Response;
+    try {
+      response = await fetch(SENDLIBERTY_API_URL, {
+        method: 'POST',
+        redirect: 'error',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-key': apiKey,
+        },
+        body: JSON.stringify({ from, to, ...email }),
+        signal: AbortSignal.timeout(SENDLIBERTY_TIMEOUT_MS),
+      });
+    } catch (error) {
+      const timedOut =
+        error instanceof Error &&
+        (error.name === 'TimeoutError' || error.name === 'AbortError');
+      throw new EmailDeliveryError(
+        `Sendliberty request failed (${timedOut ? 'timeout' : 'network'})`,
+        timedOut ? 'timeout' : 'network',
+        true,
+      );
+    }
+
+    if (response.ok) {
+      try {
+        await response.json();
+      } catch {
+        throw new EmailDeliveryError(
+          'Sendliberty returned a malformed success response; acceptance is uncertain',
+          'unexpected',
+          false,
+          response.status,
+        );
+      }
+      return;
+    }
+
+    const status = response.status;
+    const category: EmailDeliveryErrorCategory =
+      status === 401
+        ? 'authentication'
+        : status === 403
+          ? 'forbidden'
+          : status === 429
+            ? 'rate_limit'
+            : status === 400 || status === 413
+              ? 'validation'
+              : status >= 500
+                ? 'provider'
+                : 'unexpected';
+    const retryable = status === 408 || status === 429 || status >= 500;
+    const retryAfter = response.headers.get('Retry-After');
+    const retryAfterSeconds = retryAfter ? Number(retryAfter) : NaN;
+    const retryAfterMs =
+      Number.isFinite(retryAfterSeconds) && retryAfterSeconds >= 0
+        ? Math.ceil(retryAfterSeconds * 1000)
+        : undefined;
+
+    throw new EmailDeliveryError(
+      `Sendliberty rejected the request (category=${category}, status=${status})`,
+      category,
+      retryable,
+      status,
+      retryAfterMs,
+    );
   }
 }

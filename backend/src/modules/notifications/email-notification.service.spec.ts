@@ -1,12 +1,11 @@
 import {
+  EmailDeliveryError,
   EmailNotificationService,
   renderActivityEmail,
   renderCommentEmail,
 } from './email-notification.service';
 import { CommentEmailPayload } from './interface/email-notification.types';
-import * as nodemailer from 'nodemailer';
-
-jest.mock('nodemailer', () => ({ createTransport: jest.fn() }));
+import { Logger } from '@nestjs/common';
 
 const emailPayload: CommentEmailPayload = {
   recipientName: 'John',
@@ -113,40 +112,187 @@ describe('renderCommentEmail', () => {
   });
 });
 
-describe('EmailNotificationService transport reuse', () => {
-  const originalSmtpHost = process.env.SMTP_HOST;
+describe('EmailNotificationService Sendliberty transport', () => {
+  const originalApiKey = process.env.SENDLIBERTY_API_KEY;
   const originalEmailFrom = process.env.EMAIL_FROM;
-  const originalSmtpPort = process.env.SMTP_PORT;
+  const originalFetch = global.fetch;
   const service = new EmailNotificationService();
-  const sendMail = jest.fn().mockResolvedValue(undefined);
+  const fetchMock = jest.fn() as jest.MockedFunction<typeof fetch>;
+
+  function mockResponse(
+    status: number,
+    body = '{}',
+    headers: Record<string, string> = {},
+  ): Response {
+    return new Response(body, {
+      status,
+      headers: { 'Content-Type': 'application/json', ...headers },
+    });
+  }
 
   beforeEach(() => {
-    process.env.SMTP_HOST = 'smtp.example.test';
+    process.env.SENDLIBERTY_API_KEY = 'test-secret-key';
     process.env.EMAIL_FROM = 'flowdesk@example.test';
-    process.env.SMTP_PORT = '587';
     jest.clearAllMocks();
-    sendMail.mockResolvedValue(undefined);
-    (nodemailer.createTransport as jest.Mock).mockReturnValue({ sendMail });
+    global.fetch = fetchMock;
+    fetchMock.mockResolvedValue(mockResponse(200));
   });
 
   afterAll(() => {
-    if (originalSmtpHost === undefined) delete process.env.SMTP_HOST;
-    else process.env.SMTP_HOST = originalSmtpHost;
+    if (originalApiKey === undefined) delete process.env.SENDLIBERTY_API_KEY;
+    else process.env.SENDLIBERTY_API_KEY = originalApiKey;
     if (originalEmailFrom === undefined) delete process.env.EMAIL_FROM;
     else process.env.EMAIL_FROM = originalEmailFrom;
-    if (originalSmtpPort === undefined) delete process.env.SMTP_PORT;
-    else process.env.SMTP_PORT = originalSmtpPort;
+    global.fetch = originalFetch;
   });
 
-  it('creates one configured transporter and reuses it for both email paths', async () => {
+  it('posts the rendered notification and preserves recipient and content', async () => {
     await service.send('john@example.test', emailPayload, 'message-1');
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [url, options] = fetchMock.mock.calls[0];
+    expect(url).toBe('https://sendliberty.com/api/send');
+    expect(options).toMatchObject({
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': 'test-secret-key',
+      },
+    });
+    const body = JSON.parse(options?.body as string) as Record<string, unknown>;
+    expect(body.from).toBe('flowdesk@example.test');
+    expect(body.to).toBe('john@example.test');
+    expect(body.subject).toBe(renderCommentEmail(emailPayload).subject);
+    expect(body.html).toContain('/projects/7/issues/123#comment-456');
+    expect(body.text).toContain('Hi John');
+    expect(body).not.toHaveProperty('messageId');
+  });
+
+  it('sends password resets through the same provider with text and HTML', async () => {
     await service.sendPasswordReset(
       'john@example.test',
       'John',
-      'https://example.test/reset',
+      'https://example.test/reset?token=abc',
     );
 
-    expect(nodemailer.createTransport).toHaveBeenCalledTimes(1);
-    expect(sendMail).toHaveBeenCalledTimes(2);
+    const body = JSON.parse(
+      fetchMock.mock.calls[0][1]?.body as string,
+    ) as Record<string, unknown>;
+    expect(body.to).toBe('john@example.test');
+    expect(body.subject).toBe('Reset your FlowDesk password');
+    expect(body.text).toContain('https://example.test/reset?token=abc');
+    expect(body.html).toContain('https://example.test/reset?token=abc');
+  });
+
+  it('treats authentication failures as permanent and does not include credentials', async () => {
+    fetchMock.mockResolvedValue(mockResponse(401, 'not-json'));
+
+    const error = await service
+      .send('john@example.test', emailPayload, 'message-1')
+      .catch((caught: unknown) => caught);
+
+    expect(error).toBeInstanceOf(EmailDeliveryError);
+    expect(error).toMatchObject({
+      category: 'authentication',
+      retryable: false,
+      httpStatus: 401,
+    });
+    expect((error as Error).message).not.toContain('test-secret-key');
+  });
+
+  it('uses the Retry-After value for rate-limit errors', async () => {
+    fetchMock.mockResolvedValue(
+      mockResponse(429, 'rate limited', { 'Retry-After': '4' }),
+    );
+
+    await expect(
+      service.send('john@example.test', emailPayload, 'message-1'),
+    ).rejects.toMatchObject({
+      category: 'rate_limit',
+      retryable: true,
+      httpStatus: 429,
+      retryAfterMs: 4000,
+    });
+  });
+
+  it('classifies request timeouts as retryable', async () => {
+    const timeout = Object.assign(new Error('timeout'), {
+      name: 'TimeoutError',
+    });
+    fetchMock.mockRejectedValue(timeout);
+
+    await expect(
+      service.send('john@example.test', emailPayload, 'message-1'),
+    ).rejects.toMatchObject({
+      category: 'timeout',
+      retryable: true,
+    });
+  });
+
+  it('classifies provider server errors as retryable', async () => {
+    fetchMock.mockResolvedValue(mockResponse(503, '{"message":'));
+
+    await expect(
+      service.send('john@example.test', emailPayload, 'message-1'),
+    ).rejects.toMatchObject({
+      category: 'provider',
+      retryable: true,
+      httpStatus: 503,
+    });
+  });
+
+  it('does not treat a malformed successful response as confirmed acceptance', async () => {
+    fetchMock.mockResolvedValue(mockResponse(200, 'not-json'));
+
+    await expect(
+      service.send('john@example.test', emailPayload, 'message-1'),
+    ).rejects.toMatchObject({
+      category: 'unexpected',
+      retryable: false,
+      httpStatus: 200,
+    });
+  });
+
+  it('handles malformed provider error bodies without logging their contents', async () => {
+    fetchMock.mockResolvedValue(
+      mockResponse(502, '<html>internal error</html>'),
+    );
+    const logError = jest.spyOn(Logger.prototype, 'error');
+
+    const error = await service
+      .send('john@example.test', emailPayload, 'message-1')
+      .catch((caught: unknown) => caught);
+    service.logDeliveryFailure(19, error);
+
+    expect(error).toMatchObject({
+      category: 'provider',
+      httpStatus: 502,
+    });
+    expect(logError).toHaveBeenCalledWith(
+      'Email outbox 19 delivery failed (category=provider status=502)',
+    );
+    expect(logError.mock.calls.flat().join(' ')).not.toContain(
+      'internal error',
+    );
+    logError.mockRestore();
+  });
+
+  it('does not send or expose a missing API key', async () => {
+    delete process.env.SENDLIBERTY_API_KEY;
+    const logError = jest.spyOn(Logger.prototype, 'error');
+
+    await expect(
+      service.send('john@example.test', emailPayload, 'message-1'),
+    ).rejects.toMatchObject({
+      category: 'configuration',
+      retryable: false,
+    });
+    service.logDeliveryFailure(20, new Error('test-secret-key'));
+
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(logError.mock.calls.flat().join(' ')).not.toContain(
+      'test-secret-key',
+    );
+    logError.mockRestore();
   });
 });

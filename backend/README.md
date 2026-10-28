@@ -30,27 +30,35 @@ $ npm run test:e2e
 $ npm run test:cov
 ```
 
-## Comment email delivery
+## Email delivery
 
-Comment notifications are written to the database outbox in the same transaction
-as the comment. The worker sends queued messages over SMTP when configured; if
-SMTP is not configured, messages remain queued and comment creation still works.
+Comment and activity notifications are written to the existing database outbox
+in the same transaction as the event. The worker sends queued messages through
+Sendliberty's HTTPS API; if Sendliberty is not configured, messages remain
+queued and the event still completes. Password-reset emails use the same
+provider transport directly.
 
 Configure these backend environment variables to enable delivery:
 
 ```env
-SMTP_HOST=smtp.example.com
-SMTP_PORT=587
-SMTP_USER=your-smtp-user
-SMTP_PASSWORD=your-smtp-password
-EMAIL_FROM=FlowDesk <notifications@example.com>
+SENDLIBERTY_API_KEY=your_sendliberty_api_key
+EMAIL_FROM="FlowDesk" <your-connected-gmail@gmail.com>
 APP_BASE_URL=https://flowdesk.example.com
 APPLICATION_NAME=FlowDesk
 ```
 
-`SMTP_USER` and `SMTP_PASSWORD` are optional for relays that do not require
-authentication. Port 465 uses implicit TLS. Failed deliveries retry with
-exponential backoff up to ten attempts.
+Create the API key in Sendliberty and keep it only in the backend environment
+(for example, Render), never in Angular or Cloudflare frontend configuration.
+`EMAIL_FROM` must use the Gmail address connected to Sendliberty; a display name
+is supported. A custom domain is not required for a connected Gmail account.
+Failed temporary deliveries retry with exponential backoff up to ten attempts;
+permanent authentication and validation errors are stopped for manual
+investigation.
+
+Sendliberty's current documentation lists Free-plan limits of 200 emails/day
+for a personal Gmail account, 1,000/day for Google Workspace, and 30 API
+requests/minute per API key. Successful API responses mean Gmail accepted the
+message, not that it reached the inbox.
 
 ## Deployment
 

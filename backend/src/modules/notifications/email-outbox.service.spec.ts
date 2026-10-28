@@ -5,7 +5,10 @@ jest.mock('@nestjs/sequelize', () => ({
 
 import { Sequelize } from 'sequelize-typescript';
 import { EmailOutboxModel } from './models/email-outbox.model';
-import { EmailNotificationService } from './email-notification.service';
+import {
+  EmailDeliveryError,
+  EmailNotificationService,
+} from './email-notification.service';
 import { EmailOutboxService } from './email-outbox.service';
 import { ClaimedEmail } from './interface/email-outbox.interface';
 
@@ -56,7 +59,7 @@ describe('EmailOutboxService', () => {
     );
   });
 
-  it('does not claim emails when SMTP is not configured', async () => {
+  it('does not claim emails when email delivery is not configured', async () => {
     emailService.isConfigured.mockReturnValue(false);
 
     await service.dispatchBatch();
@@ -130,5 +133,74 @@ describe('EmailOutboxService', () => {
     });
     expect(retryUpdate.availableAt).toBeInstanceOf(Date);
     expect(retryOptions).toEqual({ where: { emailOutboxId: 24 } });
+  });
+
+  it('stops retrying permanent provider errors', async () => {
+    const email: ClaimedEmail = {
+      email_outbox_id: 25,
+      recipient_email: 'person@example.com',
+      payload: {
+        kind: 'activity',
+        action: 'updated',
+        recipientName: 'Person',
+        actorName: 'Taylor',
+        entityName: 'FD-3',
+        projectName: 'FlowDesk',
+        projectId: 8,
+        timestamp: '2026-01-01T00:00:00.000Z',
+      },
+      attempts: 2,
+    };
+    const error = new EmailDeliveryError(
+      'Sendliberty rejected the request (category=authentication, status=401)',
+      'authentication',
+      false,
+      401,
+    );
+    sequelize.query.mockResolvedValue([[email], undefined]);
+    emailService.send.mockRejectedValue(error);
+
+    await service.dispatchBatch();
+
+    expect(updateCalls[0].values).toMatchObject({
+      attempts: 10,
+      lockedAt: null,
+      lastError: error.message,
+    });
+  });
+
+  it('honors provider Retry-After for rate-limited outbox deliveries', async () => {
+    const email: ClaimedEmail = {
+      email_outbox_id: 26,
+      recipient_email: 'person@example.com',
+      payload: {
+        kind: 'activity',
+        action: 'updated',
+        recipientName: 'Person',
+        actorName: 'Taylor',
+        entityName: 'FD-3',
+        projectName: 'FlowDesk',
+        projectId: 8,
+        timestamp: '2026-01-01T00:00:00.000Z',
+      },
+      attempts: 0,
+    };
+    const error = new EmailDeliveryError(
+      'Sendliberty rejected the request (category=rate_limit, status=429)',
+      'rate_limit',
+      true,
+      429,
+      4000,
+    );
+    sequelize.query.mockResolvedValue([[email], undefined]);
+    emailService.send.mockRejectedValue(error);
+
+    const before = Date.now();
+    await service.dispatchBatch();
+
+    expect(updateCalls[0].values.attempts).toBe(1);
+    expect(updateCalls[0].values.availableAt?.getTime()).toBeGreaterThanOrEqual(
+      before + 4000,
+    );
   });
 });

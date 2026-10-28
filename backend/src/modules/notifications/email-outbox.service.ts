@@ -7,7 +7,10 @@ import {
 import { InjectConnection, InjectModel } from '@nestjs/sequelize';
 import { Sequelize } from 'sequelize-typescript';
 import { EmailOutboxModel } from './models/email-outbox.model';
-import { EmailNotificationService } from './email-notification.service';
+import {
+  EmailDeliveryError,
+  EmailNotificationService,
+} from './email-notification.service';
 import { ClaimedEmail } from './interface/email-outbox.interface';
 
 const MAX_ATTEMPTS = 10;
@@ -29,7 +32,7 @@ export class EmailOutboxService implements OnModuleInit, OnModuleDestroy {
   onModuleInit(): void {
     if (!this.emailService.isConfigured()) {
       this.logger.warn(
-        'Email delivery is disabled; configure SMTP_HOST and EMAIL_FROM to send queued mail',
+        'Email delivery is disabled; configure SENDLIBERTY_API_KEY and EMAIL_FROM to send queued mail',
       );
       return;
     }
@@ -91,8 +94,13 @@ export class EmailOutboxService implements OnModuleInit, OnModuleDestroy {
       );
     } catch (error) {
       this.emailService.logDeliveryFailure(email.email_outbox_id, error);
-      const attempts = email.attempts + 1;
-      const delayMs = Math.min(60 * 60 * 1000, 1000 * 2 ** attempts);
+      const retryable =
+        !(error instanceof EmailDeliveryError) || error.retryable;
+      const attempts = retryable ? email.attempts + 1 : MAX_ATTEMPTS;
+      const delayMs =
+        error instanceof EmailDeliveryError && error.retryAfterMs !== undefined
+          ? error.retryAfterMs
+          : Math.min(60 * 60 * 1000, 1000 * 2 ** attempts);
       await this.outboxModel.update(
         {
           attempts,
