@@ -90,7 +90,7 @@ cd backend
 npm run migration:up
 ```
 
-The nine baseline migrations create:
+The eleven migrations create:
 
 | File                                            | Builds                                           |
 | ----------------------------------------------- | ------------------------------------------------ |
@@ -103,6 +103,8 @@ The nine baseline migrations create:
 | `007_create_notifications_and_email_outbox.sql` | Notifications and email outbox                   |
 | `008_create_feature_settings.sql`               | Feature settings and four defaults               |
 | `009_seed_roles_and_permissions.sql`            | Built-in roles, permissions, and grants          |
+| `010_add_ai_toggle_to_feature_settings.sql`     | AI enable/disable toggle for feature settings     |
+| `011_create_ai_usage_log.sql`                   | AI usage status, token, and latency records       |
 
 To reset the database, drop the schema and apply the migrations again. This
 deletes all data in `flowdesk`:

@@ -1,4 +1,8 @@
-# Flowdesk local containers
+# Flowdesk
+
+Live demo: <https://flowdesk-frontend.pages.dev/>
+
+## Local containers
 
 Build and start the frontend, backend, PostgreSQL, and Redis locally:
 
@@ -17,7 +21,7 @@ migration command creates the `flowdesk` and migration-tracking schemas:
 docker compose exec -e DATABASE_URL=postgres://postgres:postgres@postgres:5432/flowdesk backend npm run migration:up --workspace=backend
 ```
 
-The nine migrations build:
+The eleven migrations build:
 
 | File                                            | Builds                                           |
 | ----------------------------------------------- | ------------------------------------------------ |
@@ -30,6 +34,8 @@ The nine migrations build:
 | `007_create_notifications_and_email_outbox.sql` | Notifications and email outbox                   |
 | `008_create_feature_settings.sql`               | Feature settings and four defaults               |
 | `009_seed_roles_and_permissions.sql`            | Built-in roles, permissions, and grants          |
+| `010_add_ai_toggle_to_feature_settings.sql`     | AI enable/disable toggle for feature settings     |
+| `011_create_ai_usage_log.sql`                   | AI usage status, token, and latency records       |
 
 To run migrations from `backend`, use `npm run migration:up`. To reset the local
 database schema, drop it and apply the migrations again:
