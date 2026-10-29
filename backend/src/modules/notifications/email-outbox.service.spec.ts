@@ -44,6 +44,9 @@ describe('EmailOutboxService', () => {
     send: jest.fn(),
     logDeliveryFailure: jest.fn(),
   };
+  const settingsService = {
+    isEmailNotificationEnabled: jest.fn(),
+  };
   let service: EmailOutboxService;
 
   beforeEach(() => {
@@ -51,11 +54,13 @@ describe('EmailOutboxService', () => {
     updateCalls.length = 0;
     emailService.isConfigured.mockReturnValue(true);
     emailService.send.mockResolvedValue(undefined);
+    settingsService.isEmailNotificationEnabled.mockResolvedValue(true);
     sequelize.query.mockResolvedValue([[], undefined]);
     service = new EmailOutboxService(
       outboxModel as unknown as typeof EmailOutboxModel,
       sequelize as unknown as Sequelize,
       emailService as unknown as EmailNotificationService,
+      settingsService as never,
     );
   });
 
@@ -202,5 +207,37 @@ describe('EmailOutboxService', () => {
     expect(updateCalls[0].values.availableAt?.getTime()).toBeGreaterThanOrEqual(
       before + 4000,
     );
+  });
+
+  it('discards queued project email when its admin setting is disabled', async () => {
+    const email: ClaimedEmail = {
+      email_outbox_id: 27,
+      recipient_email: 'person@example.com',
+      payload: {
+        kind: 'activity',
+        action: 'removed',
+        recipientName: 'Person',
+        actorName: 'Taylor',
+        entityName: 'Atlas',
+        projectName: 'Atlas',
+        projectId: 8,
+        timestamp: '2026-01-01T00:00:00.000Z',
+      },
+      attempts: 0,
+    };
+    sequelize.query.mockResolvedValue([[email], undefined]);
+    settingsService.isEmailNotificationEnabled.mockResolvedValue(false);
+
+    await service.dispatchBatch();
+
+    expect(settingsService.isEmailNotificationEnabled).toHaveBeenCalledWith(
+      'project',
+    );
+    expect(emailService.send).not.toHaveBeenCalled();
+    expect(updateCalls[0].values).toMatchObject({
+      attempts: 10,
+      lockedAt: null,
+      lastError: 'Email notifications are disabled for the project category',
+    });
   });
 });

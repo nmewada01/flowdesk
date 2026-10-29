@@ -12,6 +12,9 @@ import {
   EmailNotificationService,
 } from './email-notification.service';
 import { ClaimedEmail } from './interface/email-outbox.interface';
+import { SettingsService } from '../settings/settings.service';
+import { EmailPayload } from './interface/email-notification.types';
+import { SettingCategory } from '@flowdesk/shared';
 
 const MAX_ATTEMPTS = 10;
 const POLL_INTERVAL_MS = 5000;
@@ -27,6 +30,7 @@ export class EmailOutboxService implements OnModuleInit, OnModuleDestroy {
     private readonly outboxModel: typeof EmailOutboxModel,
     @InjectConnection() private readonly sequelize: Sequelize,
     private readonly emailService: EmailNotificationService,
+    private readonly settingsService: SettingsService,
   ) {}
 
   onModuleInit(): void {
@@ -83,6 +87,25 @@ export class EmailOutboxService implements OnModuleInit, OnModuleDestroy {
 
   private async deliver(email: ClaimedEmail): Promise<void> {
     try {
+      const category = this.emailCategory(email.payload);
+      if (
+        category &&
+        !(await this.settingsService.isEmailNotificationEnabled(category))
+      ) {
+        await this.outboxModel.update(
+          {
+            attempts: MAX_ATTEMPTS,
+            lockedAt: null,
+            lastError: `Email notifications are disabled for the ${category} category`,
+          },
+          { where: { emailOutboxId: email.email_outbox_id } },
+        );
+        this.logger.log(
+          `Email outbox ${email.email_outbox_id} skipped because ${category} email notifications are disabled`,
+        );
+        return;
+      }
+
       await this.emailService.send(
         email.recipient_email,
         email.payload,
@@ -113,6 +136,21 @@ export class EmailOutboxService implements OnModuleInit, OnModuleDestroy {
         },
         { where: { emailOutboxId: email.email_outbox_id } },
       );
+    }
+  }
+
+  private emailCategory(payload: EmailPayload): SettingCategory | null {
+    if (!('kind' in payload)) return 'comment';
+    if (payload.emailCategory) return payload.emailCategory;
+    switch (payload.action) {
+      case 'added':
+      case 'removed':
+        return 'project';
+      case 'assigned':
+      case 'updated':
+        return 'assignment';
+      case 'mentioned':
+        return 'issue';
     }
   }
 }

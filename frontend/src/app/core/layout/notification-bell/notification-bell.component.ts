@@ -1,5 +1,13 @@
 import { CommonModule } from '@angular/common';
-import { Component, ElementRef, HostListener, inject, OnInit, signal } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  HostListener,
+  inject,
+  OnDestroy,
+  OnInit,
+  signal,
+} from '@angular/core';
 import { Router } from '@angular/router';
 import { INotificationItem } from '@flowdesk/shared';
 import { NotificationsApiService } from '../../../features/notifications/services/notification-api.service';
@@ -12,7 +20,7 @@ import { IconComponent } from '../../../shared/atoms/icon/icon.component';
   templateUrl: './notification-bell.component.html',
   styleUrl: './notification-bell.component.scss',
 })
-export class NotificationBellComponent implements OnInit {
+export class NotificationBellComponent implements OnInit, OnDestroy {
   private readonly host = inject(ElementRef<HTMLElement>);
   private readonly notificationsApi = inject(NotificationsApiService);
   private readonly notificationsState = inject(NotificationsStateService);
@@ -24,7 +32,11 @@ export class NotificationBellComponent implements OnInit {
   loadFailed = signal(false);
 
   ngOnInit(): void {
-    this.notificationsState.refreshUnreadCount();
+    this.notificationsState.startRealtimeUpdates();
+  }
+
+  ngOnDestroy(): void {
+    this.notificationsState.stopRealtimeUpdates();
   }
 
   async toggleNotifications(event: MouseEvent): Promise<void> {

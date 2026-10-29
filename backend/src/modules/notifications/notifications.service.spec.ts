@@ -21,7 +21,14 @@ function asRecord(value: unknown): Record<string, unknown> {
 }
 
 describe('NotificationsService activity emails', () => {
-  const transaction = {} as Transaction;
+  const afterCommitCallbacks: Array<() => void> = [];
+  const afterCommit = jest.fn((callback: () => void) => {
+    afterCommitCallbacks.push(callback);
+    return transaction;
+  });
+  const transaction = {
+    afterCommit,
+  } as unknown as Transaction;
   const recipient = {
     userId: 2,
     name: 'Taylor Member',
@@ -48,10 +55,15 @@ describe('NotificationsService activity emails', () => {
     }),
   };
   const settingsService = { isEmailNotificationEnabled: jest.fn() };
+  const notificationRealtimeEvents = {
+    publishUnreadCountChanged: jest.fn(),
+  };
   const sequelize = {
     transaction: jest.fn(
-      (callback: (activeTransaction: Transaction) => Promise<void>) =>
-        callback(transaction),
+      async (callback: (activeTransaction: Transaction) => Promise<void>) => {
+        await callback(transaction);
+        afterCommitCallbacks.splice(0).forEach((publish) => publish());
+      },
     ),
   };
   const service = new NotificationsService(
@@ -60,11 +72,13 @@ describe('NotificationsService activity emails', () => {
     notificationModel as unknown as typeof NotificationModel,
     emailOutboxModel as unknown as typeof EmailOutboxModel,
     settingsService as unknown as SettingsService,
+    notificationRealtimeEvents as never,
   );
 
   beforeEach(() => {
     jest.clearAllMocks();
     emailOutboxCalls.length = 0;
+    afterCommitCallbacks.length = 0;
     notificationModel.create.mockResolvedValue({ notificationId: 91 });
     settingsService.isEmailNotificationEnabled.mockResolvedValue(true);
     userModel.findByPk.mockImplementation((userId: number) =>
@@ -72,14 +86,21 @@ describe('NotificationsService activity emails', () => {
     );
   });
 
-  it.each(['added', 'removed', 'assigned', 'mentioned', 'updated'] as const)(
-    'creates an in-app notification and outbox email for %s',
-    async (action) => {
+  it.each([
+    ['added', 'project'],
+    ['removed', 'project'],
+    ['assigned', 'assignment'],
+    ['mentioned', 'issue'],
+    ['updated', 'issue'],
+  ] as const)(
+    'creates an in-app notification and outbox email for %s when %s email is enabled',
+    async (action, emailCategory) => {
       await service.notifyUser(2, 1, 'Activity happened', {
         projectId: 7,
         issueId:
           action === 'assigned' || action === 'mentioned' ? 123 : undefined,
         email: {
+          category: emailCategory,
           action,
           projectName: 'Atlas',
           entityName:
@@ -96,12 +117,19 @@ describe('NotificationsService activity emails', () => {
       });
       expect(emailPayload).toMatchObject({
         kind: 'activity',
+        emailCategory,
         action,
         recipientName: recipient.name,
         actorName: actor.name,
         projectId: 7,
       });
       expect(emailOutboxCalls[0].options).toEqual({ transaction });
+      expect(settingsService.isEmailNotificationEnabled).toHaveBeenCalledWith(
+        emailCategory,
+      );
+      expect(
+        notificationRealtimeEvents.publishUnreadCountChanged,
+      ).toHaveBeenCalledWith(2);
       expect(sequelize.transaction).toHaveBeenCalledTimes(1);
     },
   );
@@ -115,17 +143,57 @@ describe('NotificationsService activity emails', () => {
 
     await service.notifyUser(2, 1, 'You were added', {
       projectId: 7,
-      email: { action: 'added', projectName: 'Atlas', entityName: 'Atlas' },
+      email: {
+        category: 'project',
+        action: 'added',
+        projectName: 'Atlas',
+        entityName: 'Atlas',
+      },
     });
 
     expect(notificationModel.create).toHaveBeenCalledTimes(1);
     expect(emailOutboxModel.create).not.toHaveBeenCalled();
   });
 
+  it.each([
+    ['added', 'project'],
+    ['assigned', 'assignment'],
+    ['updated', 'issue'],
+  ] as const)(
+    'keeps the in-app activity notification when %s email is disabled',
+    async (action, emailCategory) => {
+      settingsService.isEmailNotificationEnabled.mockResolvedValue(false);
+
+      await service.notifyUser(2, 1, 'Activity happened', {
+        projectId: 7,
+        email: {
+          category: emailCategory,
+          action,
+          projectName: 'Atlas',
+          entityName: 'FD-123',
+        },
+      });
+
+      expect(notificationModel.create).toHaveBeenCalledTimes(1);
+      expect(emailOutboxModel.create).not.toHaveBeenCalled();
+      expect(settingsService.isEmailNotificationEnabled).toHaveBeenCalledWith(
+        emailCategory,
+      );
+      expect(
+        notificationRealtimeEvents.publishUnreadCountChanged,
+      ).toHaveBeenCalledWith(2);
+    },
+  );
+
   it('does not notify or queue an email for the actor', async () => {
     await service.notifyUser(1, 1, 'Self action', {
       projectId: 7,
-      email: { action: 'updated', projectName: 'Atlas', entityName: 'FD-123' },
+      email: {
+        category: 'issue',
+        action: 'updated',
+        projectName: 'Atlas',
+        entityName: 'FD-123',
+      },
     });
 
     expect(sequelize.transaction).not.toHaveBeenCalled();
@@ -168,6 +236,11 @@ describe('NotificationsService activity emails', () => {
       { transaction },
     );
     expect(emailOutboxModel.create).not.toHaveBeenCalled();
+    expect(afterCommit).toHaveBeenCalledTimes(1);
+    afterCommitCallbacks.splice(0).forEach((publish) => publish());
+    expect(
+      notificationRealtimeEvents.publishUnreadCountChanged,
+    ).toHaveBeenCalledWith(2);
   });
 
   it('creates comment email payloads with mention names and reporter-specific content', async () => {
@@ -263,6 +336,9 @@ describe('NotificationsService activity emails', () => {
     await service.markAsRead(5, 2);
     expect(notification.isRead).toBe(true);
     expect(notification.save).toHaveBeenCalledTimes(1);
+    expect(
+      notificationRealtimeEvents.publishUnreadCountChanged,
+    ).toHaveBeenCalledWith(2);
     await expect(service.markAsRead(5, 2)).rejects.toBeInstanceOf(
       ForbiddenException,
     );
@@ -275,5 +351,8 @@ describe('NotificationsService activity emails', () => {
       { isRead: true },
       { where: { recipientId: 2, isRead: false } },
     );
+    expect(
+      notificationRealtimeEvents.publishUnreadCountChanged,
+    ).toHaveBeenCalledWith(2);
   });
 });

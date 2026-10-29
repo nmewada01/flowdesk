@@ -8,6 +8,7 @@ import { EmailNotificationService } from './email-notification.service';
 import { EmailOutboxService } from './email-outbox.service';
 import { UserModel } from '../users/models/user.model';
 import { SettingsModule } from '../settings/settings.module';
+import { NotificationRealtimeEvents } from './notification-realtime-events.service';
 
 @Module({
   imports: [
@@ -23,8 +24,12 @@ import { SettingsModule } from '../settings/settings.module';
     NotificationsService,
     EmailNotificationService,
     EmailOutboxService,
-    NotificationsService,
+    NotificationRealtimeEvents,
   ],
-  exports: [NotificationsService, EmailNotificationService],
+  exports: [
+    NotificationsService,
+    EmailNotificationService,
+    NotificationRealtimeEvents,
+  ],
 })
 export class NotificationsModule {}

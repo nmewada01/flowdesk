@@ -318,6 +318,7 @@ export class ProjectsService {
       {
         projectId,
         email: {
+          category: 'project',
           action: 'added',
           projectName: project.name,
           entityName: project.name,
@@ -379,6 +380,7 @@ export class ProjectsService {
       {
         projectId,
         email: {
+          category: 'project',
           action: 'removed',
           projectName: project.name,
           entityName: project.name,

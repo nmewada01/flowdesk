@@ -1,6 +1,6 @@
 import { ForbiddenException, Injectable } from '@nestjs/common';
 import { InjectConnection, InjectModel } from '@nestjs/sequelize';
-import { INotificationItem } from '@flowdesk/shared';
+import { INotificationItem, SettingCategory } from '@flowdesk/shared';
 import { Transaction } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
 import { CommentNotificationType } from '../comments/comment-recipient-resolver';
@@ -15,6 +15,7 @@ import { EmailOutboxModel } from './models/email-outbox.model';
 import { NotificationModel } from './models/notification.model';
 import { SettingsService } from '../settings/settings.service';
 import { CreateCommentNotificationsEvent } from './interface/comment-notification.interface';
+import { NotificationRealtimeEvents } from './notification-realtime-events.service';
 
 const RECENT_NOTIFICATIONS_LIMIT = 20;
 
@@ -29,6 +30,7 @@ export class NotificationsService {
     @InjectModel(EmailOutboxModel)
     private readonly emailOutboxModel: typeof EmailOutboxModel,
     private readonly settingsService: SettingsService,
+    private readonly notificationRealtimeEvents: NotificationRealtimeEvents,
   ) {}
 
   // Called from IssuesService/ProjectsService whenever something happens
@@ -43,6 +45,7 @@ export class NotificationsService {
       projectId?: number;
       issueId?: number;
       email?: {
+        category: SettingCategory;
         action: ActivityEmailAction;
         projectName: string;
         entityName: string;
@@ -65,7 +68,18 @@ export class NotificationsService {
         { transaction },
       );
 
+      transaction.afterCommit(() => {
+        this.notificationRealtimeEvents.publishUnreadCountChanged(recipientId);
+      });
+
       if (!context?.email || !context.projectId) return;
+      if (
+        !(await this.settingsService.isEmailNotificationEnabled(
+          context.email.category,
+        ))
+      )
+        return;
+
       const [recipient, actor] = await Promise.all([
         this.userModel.findByPk(recipientId, {
           attributes: ['userId', 'name', 'email'],
@@ -80,9 +94,11 @@ export class NotificationsService {
       ]);
       if (!recipient?.email) return;
 
+      const { category, ...emailContent } = context.email;
       const payload: ActivityEmailPayload = {
         kind: 'activity',
-        ...context.email,
+        ...emailContent,
+        emailCategory: category,
         recipientName: recipient.name || 'there',
         actorName: actor?.name || 'A FlowDesk user',
         projectId: context.projectId,
@@ -108,7 +124,9 @@ export class NotificationsService {
   ): Promise<void> {
     const isEmailEnabled =
       await this.settingsService.isEmailNotificationEnabled('comment');
+    const recipientIds = new Set<number>();
     for (const recipient of event.recipients) {
+      recipientIds.add(recipient.userId);
       const isIssueReporter = recipient.userId === event.issue.reporterId;
       const message = this.commentMessage(
         recipient.type,
@@ -163,6 +181,13 @@ export class NotificationsService {
           { transaction },
         );
       }
+    }
+    if (recipientIds.size) {
+      transaction.afterCommit(() => {
+        recipientIds.forEach((userId) =>
+          this.notificationRealtimeEvents.publishUnreadCountChanged(userId),
+        );
+      });
     }
   }
 
@@ -219,6 +244,7 @@ export class NotificationsService {
     }
     notification.isRead = true;
     await notification.save();
+    this.notificationRealtimeEvents.publishUnreadCountChanged(userId);
   }
 
   async markAllAsRead(userId: number): Promise<void> {
@@ -226,5 +252,6 @@ export class NotificationsService {
       { isRead: true },
       { where: { recipientId: userId, isRead: false } },
     );
+    this.notificationRealtimeEvents.publishUnreadCountChanged(userId);
   }
 }

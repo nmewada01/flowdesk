@@ -1,4 +1,5 @@
 import { CommentNotificationType } from '../../comments/interface/comment-recipient.interface';
+import type { SettingCategory } from '@flowdesk/shared';
 
 export interface CommentEmailPayload {
   recipientName: string;
@@ -20,6 +21,7 @@ export interface CommentEmailPayload {
 
 export interface ActivityEmailPayload {
   kind: 'activity';
+  emailCategory?: SettingCategory;
   action: ActivityEmailAction;
   recipientName: string;
   actorName: string;

@@ -42,7 +42,7 @@ Configure these backend environment variables to enable delivery:
 
 ```env
 SENDLIBERTY_API_KEY=your_sendliberty_api_key
-EMAIL_FROM="FlowDesk" <your-connected-gmail@gmail.com>
+EMAIL_FROM=your-connected-gmail@gmail.com
 APP_BASE_URL=https://flowdesk.example.com
 APPLICATION_NAME=FlowDesk
 ```
@@ -50,7 +50,8 @@ APPLICATION_NAME=FlowDesk
 Create the API key in Sendliberty and keep it only in the backend environment
 (for example, Render), never in Angular or Cloudflare frontend configuration.
 `EMAIL_FROM` must use the Gmail address connected to Sendliberty; a display name
-is supported. A custom domain is not required for a connected Gmail account.
+is optional (for example, `"FlowDesk" <your-connected-gmail@gmail.com>`). A
+custom domain is not required for a connected Gmail account.
 Failed temporary deliveries retry with exponential backoff up to ten attempts;
 permanent authentication and validation errors are stopped for manual
 investigation.

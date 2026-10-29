@@ -110,6 +110,7 @@ export class IssuesService {
           projectId,
           issueId: issue.issueId,
           email: {
+            category: 'assignment',
             action: 'assigned',
             projectName: project.name,
             entityName: issueKey,
@@ -240,6 +241,7 @@ export class IssuesService {
             projectId,
             issueId: issue.issueId,
             email: {
+              category: 'assignment',
               action: 'updated',
               projectName,
               entityName: issue.issueKey,
@@ -266,6 +268,7 @@ export class IssuesService {
           projectId,
           issueId: issue.issueId,
           email: {
+            category: 'assignment',
             action: 'assigned',
             projectName,
             entityName: issue.issueKey,
