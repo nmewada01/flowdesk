@@ -7,6 +7,10 @@
   margin-top: var(--spacing-20);
 }
 
+.chart-grid.single-chart {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .chart-panel {
   min-width: 0;
 }
@@ -37,6 +41,16 @@
 .donut-chart,
 .trend-chart {
   height: var(--chart-height);
+}
+
+.activity-empty {
+  display: grid;
+  min-height: var(--chart-height);
+  margin: 0;
+  place-items: center;
+  color: var(--fd-text-muted);
+  font-size: var(--font-size-14);
+  text-align: center;
 }
 
 .donut-total {
