@@ -4,16 +4,15 @@ import { ProjectModel } from '../projects/models/project.model';
 import { ProjectsService } from '../projects/projects.service';
 import { SettingsService } from '../settings/settings.service';
 import { AiUsageService } from './ai-usage.service';
-import { aiConfig } from './config/ai.config';
 import { GeminiLlmClient } from './llm/gemini-llm.client';
 import { LlmTimeoutError } from './llm/llm-client';
 import { AiService } from './ai.service';
 import { buildIssueDraftPrompt } from './prompts/issue-draft.prompt';
 
 jest.mock('./config/ai.config', () => ({
-  aiConfig: {
+  createAiConfig: () => ({
     provider: 'gemini',
-    apiKey: '',
+    apiKey: 'unit-test-only',
     model: 'gemini-3.8-flash',
     timeoutMs: 100,
     maxOutputTokens: 500,
@@ -21,8 +20,11 @@ jest.mock('./config/ai.config', () => ({
     thinkingLevel: 'LOW',
     timingLogEnabled: false,
     dailyLimitPerUser: 30,
-  },
+  }),
   isAiConfigured: () => true,
+}));
+jest.mock('@nestjs/config', () => ({
+  ConfigService: class ConfigService {},
 }));
 jest.mock('@nestjs/sequelize', () => ({
   InjectModel: () => () => undefined,
@@ -60,15 +62,6 @@ describe('AiService', () => {
   let llmClient: { complete: jest.Mock };
 
   beforeEach(() => {
-    aiConfig.apiKey = 'unit-test-only';
-    aiConfig.model = 'gemini-3.8-flash';
-    aiConfig.timeoutMs = 100;
-    aiConfig.maxOutputTokens = 500;
-    aiConfig.retryBackoffMs = 10;
-    aiConfig.thinkingLevel = 'LOW';
-    aiConfig.timingLogEnabled = false;
-    aiConfig.dailyLimitPerUser = 30;
-
     projectModel = {
       findByPk: jest.fn().mockResolvedValue({ name: 'Sample project' }),
     };
@@ -99,6 +92,7 @@ describe('AiService', () => {
       settingsService as unknown as SettingsService,
       aiUsageService as unknown as AiUsageService,
       llmClient,
+      { get: jest.fn() } as never,
     );
   });
 
@@ -150,7 +144,9 @@ describe('AiService', () => {
       );
 
     const startedAt = Date.now();
-    const request = new GeminiLlmClient().complete('system', 'user', {
+    const request = new GeminiLlmClient({
+      get: jest.fn(),
+    } as never).complete('system', 'user', {
       timeoutMs: 50,
       retryBackoffMs: 10,
       retryLimit: 9,
@@ -169,7 +165,9 @@ describe('AiService', () => {
       .mockImplementation(() => new Promise<Response>(() => undefined));
 
     const startedAt = Date.now();
-    const request = new GeminiLlmClient().complete('system', 'user', {
+    const request = new GeminiLlmClient({
+      get: jest.fn(),
+    } as never).complete('system', 'user', {
       timeoutMs: 50,
       retryLimit: 0,
     });

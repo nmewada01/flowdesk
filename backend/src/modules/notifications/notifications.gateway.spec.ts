@@ -1,6 +1,9 @@
 jest.mock('@nestjs/jwt', () => ({
   JwtService: class JwtService {},
 }));
+jest.mock('@nestjs/config', () => ({
+  ConfigService: class ConfigService {},
+}));
 
 import { JwtService } from '@nestjs/jwt';
 import { NotificationsGateway } from './notifications.gateway';
@@ -19,6 +22,7 @@ describe('NotificationsGateway', () => {
   const gateway = new NotificationsGateway(
     jwtService as unknown as JwtService,
     events as NotificationRealtimeEvents,
+    { get: jest.fn().mockReturnValue('http://localhost:4200') } as never,
   );
 
   beforeEach(() => {

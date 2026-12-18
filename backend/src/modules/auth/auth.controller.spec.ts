@@ -5,6 +5,9 @@ jest.mock('./guards/jwt-auth.guard', () => ({
 jest.mock('./guards/permissions.guard', () => ({
   PermissionsGuard: class PermissionsGuard {},
 }));
+jest.mock('@nestjs/config', () => ({
+  ConfigService: class ConfigService {},
+}));
 
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
@@ -25,7 +28,12 @@ describe('AuthController', () => {
 
   beforeEach(() => {
     jest.resetAllMocks();
-    controller = new AuthController(authService as unknown as AuthService);
+    controller = new AuthController(
+      authService as unknown as AuthService,
+      {
+        get: jest.fn(),
+      } as never,
+    );
     response = { cookie: jest.fn(), clearCookie: jest.fn() };
   });
 

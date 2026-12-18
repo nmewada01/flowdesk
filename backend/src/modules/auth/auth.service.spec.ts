@@ -15,6 +15,9 @@ import { PasswordResetToken } from './models/password-reset-token.model';
 import { RefreshToken } from './models/refresh-token.model';
 
 jest.mock('@nestjs/jwt', () => ({ JwtService: class JwtService {} }));
+jest.mock('@nestjs/config', () => ({
+  ConfigService: class ConfigService {},
+}));
 jest.mock('@nestjs/sequelize', () => ({
   InjectConnection: () => () => undefined,
   InjectModel: () => () => undefined,
@@ -127,6 +130,9 @@ describe('AuthService', () => {
       userModel as unknown as typeof UserModel,
       sequelize,
       emailService as unknown as EmailNotificationService,
+      {
+        get: jest.fn(),
+      } as never,
     );
   });
 

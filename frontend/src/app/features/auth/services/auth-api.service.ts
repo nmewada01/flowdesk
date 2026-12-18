@@ -75,6 +75,17 @@ export class AuthApiService {
     }
   }
 
+  async getGoogleClientId(): Promise<string> {
+    try {
+      const response = await this.httpService.getRequest<
+        IResponse<{ clientId: string }>
+      >(AUTH_API.GOOGLE_CLIENT_ID_URL);
+      return response.data?.clientId ?? '';
+    } catch (error) {
+      throw getError(error);
+    }
+  }
+
   async requestPasswordReset(email: string): Promise<void> {
     try {
       const payload: IPasswordResetRequest = { email };

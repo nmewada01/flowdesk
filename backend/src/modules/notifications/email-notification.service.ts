@@ -1,4 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import * as ejs from 'ejs';
@@ -51,8 +52,8 @@ function renderEmail(
   content: EmailTemplateContent,
   actionUrl: string,
   actionLabel: string,
+  applicationName: string,
 ): RenderedEmail {
-  const applicationName = process.env.APPLICATION_NAME ?? 'FlowDesk';
   const view = {
     recipientName: payload.recipientName,
     ...content,
@@ -95,37 +96,50 @@ function renderEmail(
 
 export function renderCommentEmail(
   payload: CommentEmailPayload,
+  appBaseUrl = 'http://localhost:4200',
+  applicationName = 'FlowDesk',
 ): RenderedEmail {
-  const baseUrl = (process.env.APP_BASE_URL ?? 'http://localhost:4200').replace(
-    /\/$/,
-    '',
-  );
+  const baseUrl = appBaseUrl.replace(/\/$/, '');
   const issueUrl = `${baseUrl}/projects/${payload.projectId}/issues/${payload.issueId}#comment-${payload.commentId}`;
   const content = resolveEmailTemplate(payload);
-  return renderEmail(payload, content, issueUrl, 'View conversation');
+  return renderEmail(
+    payload,
+    content,
+    issueUrl,
+    'View conversation',
+    applicationName,
+  );
 }
 
 export function renderActivityEmail(
   payload: ActivityEmailPayload,
+  appBaseUrl = 'http://localhost:4200',
+  applicationName = 'FlowDesk',
 ): RenderedEmail {
-  const baseUrl = (process.env.APP_BASE_URL ?? 'http://localhost:4200').replace(
-    /\/$/,
-    '',
-  );
+  const baseUrl = appBaseUrl.replace(/\/$/, '');
   const entityUrl = payload.issueId
     ? `${baseUrl}/projects/${payload.projectId}/issues/${payload.issueId}`
     : `${baseUrl}/projects/${payload.projectId}`;
   const content = resolveEmailTemplate(payload);
-  return renderEmail(payload, content, entityUrl, 'View details');
+  return renderEmail(
+    payload,
+    content,
+    entityUrl,
+    'View details',
+    applicationName,
+  );
 }
 
 @Injectable()
 export class EmailNotificationService {
   private readonly logger = new Logger(EmailNotificationService.name);
 
+  constructor(private readonly configService: ConfigService) {}
+
   isConfigured(): boolean {
     return Boolean(
-      process.env.SENDLIBERTY_API_KEY?.trim() && process.env.EMAIL_FROM?.trim(),
+      this.configService.get<string>('SENDLIBERTY_API_KEY')?.trim() &&
+      this.configService.get<string>('EMAIL_FROM')?.trim(),
     );
   }
 
@@ -136,10 +150,15 @@ export class EmailNotificationService {
   ): Promise<void> {
     // Keep the existing method signature; Sendliberty has no documented custom Message-ID field.
     void messageId;
+    const appBaseUrl =
+      this.configService.get<string>('APP_BASE_URL') ??
+      'http://localhost:4200';
+    const applicationName =
+      this.configService.get<string>('APPLICATION_NAME') ?? 'FlowDesk';
     const email =
       'kind' in payload
-        ? renderActivityEmail(payload)
-        : renderCommentEmail(payload);
+        ? renderActivityEmail(payload, appBaseUrl, applicationName)
+        : renderCommentEmail(payload, appBaseUrl, applicationName);
     await this.sendThroughProvider(to, email);
   }
 
@@ -148,7 +167,8 @@ export class EmailNotificationService {
     recipientName: string,
     resetUrl: string,
   ): Promise<void> {
-    const applicationName = process.env.APPLICATION_NAME ?? 'FlowDesk';
+    const applicationName =
+      this.configService.get<string>('APPLICATION_NAME') ?? 'FlowDesk';
     const greeting = recipientName || 'there';
     const subject = `Reset your ${applicationName} password`;
     const text = [
@@ -184,8 +204,10 @@ export class EmailNotificationService {
     to: string,
     email: RenderedEmail,
   ): Promise<void> {
-    const apiKey = process.env.SENDLIBERTY_API_KEY?.trim();
-    const from = process.env.EMAIL_FROM?.trim();
+    const apiKey = this.configService
+      .get<string>('SENDLIBERTY_API_KEY')
+      ?.trim();
+    const from = this.configService.get<string>('EMAIL_FROM')?.trim();
     if (!apiKey || !from) {
       throw new EmailDeliveryError(
         'SENDLIBERTY_API_KEY and EMAIL_FROM must be configured',

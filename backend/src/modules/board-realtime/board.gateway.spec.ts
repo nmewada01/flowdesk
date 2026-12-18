@@ -4,6 +4,9 @@ jest.mock('@nestjs/jwt', () => ({
 jest.mock('../projects/projects.service', () => ({
   ProjectsService: class ProjectsService {},
 }));
+jest.mock('@nestjs/config', () => ({
+  ConfigService: class ConfigService {},
+}));
 
 import { WsException } from '@nestjs/websockets';
 import { JwtService } from '@nestjs/jwt';
@@ -28,6 +31,7 @@ describe('BoardGateway', () => {
       issueStatusChanged$: issueStatusChanged.asObservable(),
       memberRemoved$: memberRemoved.asObservable(),
     } as never,
+    { get: jest.fn().mockReturnValue('http://localhost:4200') } as never,
   );
 
   beforeEach(() => {

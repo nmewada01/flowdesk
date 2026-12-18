@@ -1,19 +1,49 @@
 import { AiConfig } from '@flowdesk/shared';
+import { ConfigService } from '@nestjs/config';
 
-export const aiConfig: AiConfig = {
-  provider: (process.env.AI_PROVIDER ?? '').trim().toLowerCase(),
-  apiKey: (process.env.AI_API_KEY ?? '').trim(),
-  model: (process.env.AI_MODEL ?? '').trim(),
-  timeoutMs: Number(process.env.AI_TIMEOUT_MS ?? 10000),
-  maxOutputTokens: Number(process.env.AI_MAX_OUTPUT_TOKENS ?? 500),
-  retryBackoffMs: Number(process.env.AI_RETRY_BACKOFF_MS ?? 250),
-  thinkingLevel: (process.env.AI_THINKING_LEVEL ?? 'LOW').trim().toUpperCase(),
-  timingLogEnabled: process.env.AI_TIMING_LOG === 'true',
-  dailyLimitPerUser: Number(process.env.AI_DAILY_LIMIT_PER_USER ?? 30),
-};
+function numberConfig(
+  configService: ConfigService,
+  key: string,
+  defaultValue: number,
+): number {
+  const value = configService.get<string>(key);
+  if (!value) return defaultValue;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : defaultValue;
+}
 
-export function isAiConfigured(): boolean {
+export function createAiConfig(configService: ConfigService): AiConfig {
+  return {
+    provider:
+      configService.get<string>('AI_PROVIDER')?.trim().toLowerCase() ?? '',
+    apiKey: configService.get<string>('AI_API_KEY')?.trim() ?? '',
+    model: configService.get<string>('AI_MODEL')?.trim() ?? '',
+    timeoutMs: numberConfig(configService, 'AI_TIMEOUT_MS', 10_000),
+    maxOutputTokens: numberConfig(
+      configService,
+      'AI_MAX_OUTPUT_TOKENS',
+      500,
+    ),
+    retryBackoffMs: numberConfig(
+      configService,
+      'AI_RETRY_BACKOFF_MS',
+      250,
+    ),
+    thinkingLevel:
+      configService.get<string>('AI_THINKING_LEVEL')?.trim().toUpperCase() ??
+      'LOW',
+    timingLogEnabled:
+      configService.get<string>('AI_TIMING_LOG') === 'true',
+    dailyLimitPerUser: numberConfig(
+      configService,
+      'AI_DAILY_LIMIT_PER_USER',
+      30,
+    ),
+  };
+}
+
+export function isAiConfigured(config: AiConfig): boolean {
   return Boolean(
-    aiConfig.provider === 'gemini' && aiConfig.apiKey && aiConfig.model,
+    config.provider === 'gemini' && config.apiKey && config.model,
   );
 }

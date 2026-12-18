@@ -7,6 +7,9 @@ jest.mock('@nestjs/passport', () => ({
 jest.mock('@nestjs/sequelize', () => ({
   InjectModel: () => () => undefined,
 }));
+jest.mock('@nestjs/config', () => ({
+  ConfigService: class ConfigService {},
+}));
 jest.mock('../../users/models/user.model', () => ({
   UserModel: class UserModel {},
 }));
@@ -27,7 +30,9 @@ describe('JwtStrategy', () => {
 
   beforeEach(() => {
     jest.resetAllMocks();
-    strategy = new JwtStrategy(userModel as never);
+    strategy = new JwtStrategy(userModel as never, {
+      getOrThrow: jest.fn().mockReturnValue('test-jwt-secret'),
+    } as never);
   });
 
   it('rejects missing and disabled accounts', async () => {

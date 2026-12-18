@@ -1,13 +1,16 @@
-import * as dotenv from 'dotenv';
-dotenv.config();
+import { ConfigService } from '@nestjs/config';
 
-export const databaseConfig = {
-  dialect: 'postgres' as const,
-  host: process.env.DB_SERVER,
-  port: Number(process.env.DB_PORT),
-  username: process.env.DB_USERNAME,
-  password: process.env.DB_PASSWORD,
-  database: process.env.DB_NAME,
-  databaseUrl: process.env.DATABASE_URL,
-  dialectOptions: process.env.DB_SSL === 'true' ? { ssl: true } : undefined,
-};
+export function createDatabaseConfig(configService: ConfigService) {
+  return {
+    dialect: 'postgres' as const,
+    host: configService.getOrThrow<string>('DB_SERVER'),
+    port: Number(configService.getOrThrow<string>('DB_PORT')),
+    username: configService.getOrThrow<string>('DB_USERNAME'),
+    password: configService.getOrThrow<string>('DB_PASSWORD'),
+    database: configService.getOrThrow<string>('DB_NAME'),
+    dialectOptions:
+      configService.get<string>('DB_SSL') === 'true'
+        ? { ssl: true }
+        : undefined,
+  };
+}

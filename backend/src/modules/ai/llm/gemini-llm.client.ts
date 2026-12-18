@@ -1,5 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import { aiConfig } from '../config/ai.config';
+import { ConfigService } from '@nestjs/config';
+import { AiConfig } from '@flowdesk/shared';
+import { createAiConfig } from '../config/ai.config';
 import {
   LlmClient,
   LlmProviderError,
@@ -31,14 +33,14 @@ function waitBeforeRetry(delayMs: number, signal: AbortSignal): Promise<void> {
   });
 }
 
-function validateConfiguration(): void {
-  if (aiConfig.provider !== 'gemini') {
+function validateConfiguration(config: AiConfig): void {
+  if (config.provider !== 'gemini') {
     throw new Error('Unsupported AI provider configured');
   }
-  if (!aiConfig.apiKey) {
+  if (!config.apiKey) {
     throw new Error('No AI API key configured');
   }
-  if (!aiConfig.model) {
+  if (!config.model) {
     throw new Error('No AI model configured');
   }
 }
@@ -47,6 +49,7 @@ function createRequestBody(
   systemPrompt: string,
   userMessage: string,
   options: LlmRequestOptions,
+  config: AiConfig,
 ): string {
   return JSON.stringify({
     systemInstruction: {
@@ -60,10 +63,10 @@ function createRequestBody(
     ],
     generationConfig: {
       temperature: options.temperature ?? 0.1,
-      maxOutputTokens: options.maxTokens ?? aiConfig.maxOutputTokens,
+      maxOutputTokens: options.maxTokens ?? config.maxOutputTokens,
       responseMimeType: 'application/json',
       thinkingConfig: {
-        thinkingLevel: options.thinkingLevel ?? aiConfig.thinkingLevel,
+        thinkingLevel: options.thinkingLevel ?? config.thinkingLevel,
       },
       ...(options.useResponseSchema === false
         ? {}
@@ -100,6 +103,7 @@ async function retryAfterTransientFailure(
   timeoutMs: number,
   requestStartedAt: number,
   signal: AbortSignal,
+  config: AiConfig,
 ): Promise<number | null> {
   if (
     (response.status !== 429 && response.status !== 503) ||
@@ -108,7 +112,7 @@ async function retryAfterTransientFailure(
     return null;
   }
   const delayMs = Math.min(
-    options.retryBackoffMs ?? aiConfig.retryBackoffMs,
+    options.retryBackoffMs ?? config.retryBackoffMs,
     Math.max(0, timeoutMs - (Date.now() - requestStartedAt)),
   );
   await waitBeforeRetry(delayMs, signal);
@@ -150,20 +154,33 @@ async function parseCompletion(
 
 @Injectable()
 export class GeminiLlmClient extends LlmClient {
+  private readonly aiConfig: AiConfig;
+
+  constructor(configService: ConfigService) {
+    super();
+    this.aiConfig = createAiConfig(configService);
+  }
+
   async complete(
     systemPrompt: string,
     userMessage: string,
     options: LlmRequestOptions = {},
   ): Promise<LlmCompletionResult> {
-    validateConfiguration();
-    const model = (options.model ?? aiConfig.model).replace(/^models\//, '');
+    validateConfiguration(this.aiConfig);
+    const model = (options.model ?? this.aiConfig.model).replace(
+      /^models\//,
+      '',
+    );
     const controller = new AbortController();
     const onCallerAbort = () => controller.abort();
     options.signal?.addEventListener('abort', onCallerAbort, { once: true });
     if (options.signal?.aborted) {
       controller.abort();
     }
-    const timeoutMs = Math.max(0, options.timeoutMs ?? aiConfig.timeoutMs);
+    const timeoutMs = Math.max(
+      0,
+      options.timeoutMs ?? this.aiConfig.timeoutMs,
+    );
     let rejectTimeout!: (error: LlmTimeoutError) => void;
     const timeout = new Promise<never>((_, reject) => {
       rejectTimeout = reject;
@@ -182,17 +199,20 @@ export class GeminiLlmClient extends LlmClient {
     );
 
     try {
-      return await this.completeWithRetries({
-        systemPrompt,
-        userMessage,
-        options,
-        model,
-        controller,
-        timeout,
-        timeoutMs,
-        retryLimit,
-        requestStartedAt,
-      });
+      return await this.completeWithRetries(
+        {
+          systemPrompt,
+          userMessage,
+          options,
+          model,
+          controller,
+          timeout,
+          timeoutMs,
+          retryLimit,
+          requestStartedAt,
+        },
+        this.aiConfig,
+      );
     } catch (error) {
       if (error instanceof Error && error.name === 'AbortError') {
         throw new LlmTimeoutError();
@@ -206,6 +226,7 @@ export class GeminiLlmClient extends LlmClient {
 
   private async completeWithRetries(
     context: GeminiRequestContext,
+    config: AiConfig,
   ): Promise<LlmCompletionResult> {
     const {
       systemPrompt,
@@ -219,7 +240,7 @@ export class GeminiLlmClient extends LlmClient {
       requestStartedAt,
     } = context;
     let retryCount = 0;
-    const body = createRequestBody(systemPrompt, userMessage, options);
+    const body = createRequestBody(systemPrompt, userMessage, options, config);
     while (true) {
       const response = await Promise.race([
         fetch(
@@ -228,7 +249,7 @@ export class GeminiLlmClient extends LlmClient {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
-              'x-goog-api-key': aiConfig.apiKey,
+              'x-goog-api-key': config.apiKey,
             },
             signal: controller.signal,
             body,
@@ -245,6 +266,7 @@ export class GeminiLlmClient extends LlmClient {
           timeoutMs,
           requestStartedAt,
           controller.signal,
+          config,
         );
         if (nextRetryCount !== null) {
           retryCount = nextRetryCount;

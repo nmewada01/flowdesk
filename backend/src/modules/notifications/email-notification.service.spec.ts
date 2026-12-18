@@ -1,3 +1,7 @@
+jest.mock('@nestjs/config', () => ({
+  ConfigService: class ConfigService {},
+}));
+
 import {
   EmailDeliveryError,
   EmailNotificationService,
@@ -113,10 +117,12 @@ describe('renderCommentEmail', () => {
 });
 
 describe('EmailNotificationService Sendliberty transport', () => {
-  const originalApiKey = process.env.SENDLIBERTY_API_KEY;
-  const originalEmailFrom = process.env.EMAIL_FROM;
   const originalFetch = global.fetch;
-  const service = new EmailNotificationService();
+  const configValues: Record<string, string | undefined> = {};
+  const configService = {
+    get: jest.fn((key: string) => configValues[key]),
+  };
+  const service = new EmailNotificationService(configService as never);
   const fetchMock = jest.fn() as jest.MockedFunction<typeof fetch>;
 
   function mockResponse(
@@ -131,18 +137,14 @@ describe('EmailNotificationService Sendliberty transport', () => {
   }
 
   beforeEach(() => {
-    process.env.SENDLIBERTY_API_KEY = 'test-secret-key';
-    process.env.EMAIL_FROM = 'flowdesk@example.test';
+    configValues.SENDLIBERTY_API_KEY = 'test-secret-key';
+    configValues.EMAIL_FROM = 'flowdesk@example.test';
     jest.clearAllMocks();
     global.fetch = fetchMock;
     fetchMock.mockResolvedValue(mockResponse(200));
   });
 
   afterAll(() => {
-    if (originalApiKey === undefined) delete process.env.SENDLIBERTY_API_KEY;
-    else process.env.SENDLIBERTY_API_KEY = originalApiKey;
-    if (originalEmailFrom === undefined) delete process.env.EMAIL_FROM;
-    else process.env.EMAIL_FROM = originalEmailFrom;
     global.fetch = originalFetch;
   });
 
@@ -278,7 +280,7 @@ describe('EmailNotificationService Sendliberty transport', () => {
   });
 
   it('does not send or expose a missing API key', async () => {
-    delete process.env.SENDLIBERTY_API_KEY;
+    delete configValues.SENDLIBERTY_API_KEY;
     const logError = jest.spyOn(Logger.prototype, 'error');
 
     await expect(

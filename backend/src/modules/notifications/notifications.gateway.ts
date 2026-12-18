@@ -1,4 +1,5 @@
 import { JwtService } from '@nestjs/jwt';
+import { ConfigService } from '@nestjs/config';
 import { OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import {
   OnGatewayConnection,
@@ -10,6 +11,10 @@ import { DefaultEventsMap, Namespace, Socket } from 'socket.io';
 import { Subscription } from 'rxjs';
 import { JwtPayload } from '../../common/interface/identity.interface';
 import { NotificationRealtimeEvents } from './notification-realtime-events.service';
+import {
+  configureCorsOrigins,
+  corsOrigin,
+} from '../../common/config/cors-origin';
 
 type NotificationSocketData = { user?: JwtPayload };
 type NotificationSocket = Socket<
@@ -25,15 +30,10 @@ type NotificationsNamespace = Namespace<
   NotificationSocketData
 >;
 
-const allowedOrigins = (process.env.CORS_ORIGINS ?? 'http://localhost:4200')
-  .split(',')
-  .map((origin) => origin.trim())
-  .filter(Boolean);
-
 @WebSocketGateway({
   namespace: '/notifications',
   path: '/api/socket.io',
-  cors: { origin: allowedOrigins, credentials: true },
+  cors: { origin: corsOrigin, credentials: true },
 })
 export class NotificationsGateway
   implements
@@ -50,7 +50,10 @@ export class NotificationsGateway
   constructor(
     private readonly jwtService: JwtService,
     private readonly notificationEvents: NotificationRealtimeEvents,
-  ) {}
+    configService: ConfigService,
+  ) {
+    configureCorsOrigins(configService);
+  }
 
   afterInit(server: NotificationsNamespace): void {
     server.use((client, next) => {

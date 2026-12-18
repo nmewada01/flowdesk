@@ -2,6 +2,9 @@ jest.mock('@nestjs/sequelize', () => ({
   InjectConnection: () => () => undefined,
   InjectModel: () => () => undefined,
 }));
+jest.mock('@nestjs/config', () => ({
+  ConfigService: class ConfigService {},
+}));
 
 import { Sequelize } from 'sequelize-typescript';
 import { EmailOutboxModel } from './models/email-outbox.model';

@@ -12,6 +12,7 @@ import {
   Logger,
   UnauthorizedException,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { InjectConnection, InjectModel } from '@nestjs/sequelize';
 import * as bcrypt from 'bcrypt';
@@ -49,6 +50,7 @@ export class AuthService {
     private readonly userModel: typeof UserModel,
     @InjectConnection() private readonly sequelize: Sequelize,
     private readonly emailNotificationService: EmailNotificationService,
+    private readonly configService: ConfigService,
   ) {}
 
   async register(dto: RegisterDto): Promise<IUserProfile> {
@@ -254,7 +256,8 @@ export class AuthService {
     });
 
     const baseUrl = (
-      process.env.APP_BASE_URL ?? 'http://localhost:4200'
+      this.configService.get<string>('APP_BASE_URL') ??
+      'http://localhost:4200'
     ).replace(/\/$/, '');
     const resetUrl = `${baseUrl}/auth/reset-password?token=${encodeURIComponent(rawToken)}`;
     void this.emailNotificationService
@@ -464,7 +467,7 @@ export class AuthService {
       // We never trust a bare email supplied by the frontend.
       const ticket = await this.googleClient.verifyIdToken({
         idToken,
-        audience: process.env.GOOGLE_CLIENT_ID,
+        audience: this.configService.get<string>('GOOGLE_CLIENT_ID'),
       });
 
       const payload = ticket.getPayload();

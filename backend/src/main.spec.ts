@@ -1,6 +1,9 @@
 jest.mock('@nestjs/core', () => ({
   NestFactory: { create: jest.fn() },
 }));
+jest.mock('@nestjs/config', () => ({
+  ConfigService: class ConfigService {},
+}));
 jest.mock('./app.module', () => ({ AppModule: class AppModule {} }));
 jest.mock('cookie-parser', () => () => jest.fn());
 
@@ -16,13 +19,19 @@ describe('backend bootstrap', () => {
       useGlobalFilters: jest.fn(),
       enableCors: jest.fn(),
       listen: jest.fn().mockResolvedValue(undefined),
+      get: jest.fn().mockReturnValue({
+        get: jest.fn((key: string, defaultValue?: string) =>
+          key === 'CORS_ORIGINS'
+            ? ' https://app.example.com, , http://localhost:4200 '
+            : key === 'PORT'
+              ? '4321'
+              : defaultValue,
+        ),
+      }),
     };
     const createMock = jest
       .spyOn(NestFactory, 'create')
       .mockResolvedValue(app as never);
-    process.env.CORS_ORIGINS =
-      ' https://app.example.com, , http://localhost:4200 ';
-    process.env.PORT = '4321';
     const log = jest.spyOn(console, 'log').mockImplementation();
 
     try {
@@ -48,8 +57,6 @@ describe('backend bootstrap', () => {
       expect(app.listen).toHaveBeenCalledWith('4321');
     } finally {
       log.mockRestore();
-      delete process.env.CORS_ORIGINS;
-      delete process.env.PORT;
     }
   });
 });

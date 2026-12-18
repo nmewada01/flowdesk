@@ -1,8 +1,10 @@
 import { Module } from '@nestjs/common';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 import { SequelizeModule } from '@nestjs/sequelize';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
-import { databaseConfig } from './db_config/database.config';
+import { createDatabaseConfig } from './db_config/database.config';
+import { validateEnvironment } from './config/env.validation';
 import { modelsList } from './models';
 import { UsersModule } from './modules/users/users.module';
 import { RolesModule } from './modules/roles/roles.module';
@@ -19,14 +21,23 @@ import { AiModule } from './modules/ai/ai.module';
 
 @Module({
   imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+      envFilePath: ['backend/.env', '.env'],
+      validate: validateEnvironment,
+    }),
     ScheduleModule.forRoot(),
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 200 }]),
-    SequelizeModule.forRoot({
-      ...databaseConfig,
-      models: modelsList,
-      synchronize: false,
-      autoLoadModels: true,
-      logging: false,
+    SequelizeModule.forRootAsync({
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: (configService: ConfigService) => ({
+        ...createDatabaseConfig(configService),
+        models: modelsList,
+        synchronize: false,
+        autoLoadModels: true,
+        logging: false,
+      }),
     }),
     UsersModule,
     RolesModule,
@@ -39,6 +50,9 @@ import { AiModule } from './modules/ai/ai.module';
     AiModule,
   ],
   controllers: [AppController],
-  providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }, AppService],
+  providers: [
+    { provide: APP_GUARD, useClass: ThrottlerGuard },
+    AppService,
+  ],
 })
 export class AppModule {}

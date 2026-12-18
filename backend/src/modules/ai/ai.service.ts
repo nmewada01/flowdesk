@@ -8,14 +8,15 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
+import { ConfigService } from '@nestjs/config';
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
-import { IIssueDraft } from '@flowdesk/shared';
+import { AiConfig, IIssueDraft } from '@flowdesk/shared';
 import { ProjectModel } from '../projects/models/project.model';
 import { ProjectsService } from '../projects/projects.service';
 import { SettingsService } from '../settings/settings.service';
 import { AiUsageService } from './ai-usage.service';
-import { aiConfig, isAiConfigured } from './config/ai.config';
+import { createAiConfig, isAiConfigured } from './config/ai.config';
 import { IssueDraftOutputDto } from './dto/issue-draft-output.dto';
 import {
   AI_LLM_CLIENT,
@@ -86,6 +87,7 @@ function createEmptyTimings(): DraftTimings {
 @Injectable()
 export class AiService {
   private readonly logger = new Logger(AiService.name);
+  private readonly aiConfig: AiConfig;
 
   constructor(
     @InjectModel(ProjectModel)
@@ -95,11 +97,14 @@ export class AiService {
     private readonly aiUsageService: AiUsageService,
     @Inject(AI_LLM_CLIENT)
     private readonly llmClient: LlmClient,
-  ) {}
+    configService: ConfigService,
+  ) {
+    this.aiConfig = createAiConfig(configService);
+  }
 
   async getCapabilities(): Promise<{ issueDrafting: boolean }> {
     const issueDrafting =
-      isAiConfigured() &&
+      isAiConfigured(this.aiConfig) &&
       (await this.settingsService.isAiEnabledForCategory('issue'));
     return { issueDrafting };
   }
@@ -144,8 +149,9 @@ export class AiService {
     }
 
     const timeoutMs =
-      Number.isFinite(aiConfig.timeoutMs) && aiConfig.timeoutMs > 0
-        ? Math.min(aiConfig.timeoutMs, 10000)
+      Number.isFinite(this.aiConfig.timeoutMs) &&
+      this.aiConfig.timeoutMs > 0
+        ? Math.min(this.aiConfig.timeoutMs, 10000)
         : 10000;
     let timeoutId!: ReturnType<typeof setTimeout>;
     const deadline = new Promise<never>((_, reject) => {
@@ -344,14 +350,14 @@ export class AiService {
       timings.preCallChecksMs = Date.now() - checksStartedAt;
     }
 
-    if (!isAiConfigured() || !isFeatureEnabled) {
+    if (!isAiConfigured(this.aiConfig) || !isFeatureEnabled) {
       throw new ServiceUnavailableException(
         'AI issue drafting is unavailable right now. Please try again later.',
       );
     }
-    if (usageCount >= aiConfig.dailyLimitPerUser) {
+    if (usageCount >= this.aiConfig.dailyLimitPerUser) {
       throw new HttpException(
-        `AI issue drafting limit reached for today (${aiConfig.dailyLimitPerUser} requests).`,
+        `AI issue drafting limit reached for today (${this.aiConfig.dailyLimitPerUser} requests).`,
         HttpStatus.TOO_MANY_REQUESTS,
       );
     }
@@ -382,7 +388,7 @@ export class AiService {
     let completion: LlmCompletionResult;
     try {
       completion = await this.llmClient.complete(systemPrompt, userMessage, {
-        maxTokens: aiConfig.maxOutputTokens,
+        maxTokens: this.aiConfig.maxOutputTokens,
         timeoutMs: Math.max(1, timeoutMs - (Date.now() - providerStartedAt)),
         signal,
       });
@@ -443,7 +449,7 @@ export class AiService {
       thinkingTokens: number | null;
     },
   ): void {
-    if (!aiConfig.timingLogEnabled) {
+    if (!this.aiConfig.timingLogEnabled) {
       return;
     }
 

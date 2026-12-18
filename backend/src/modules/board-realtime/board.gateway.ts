@@ -1,5 +1,6 @@
 // JWTs are verified at handshake time because a socket is an authenticated connection, unlike per-request HTTP authentication.
 import { JwtService } from '@nestjs/jwt';
+import { ConfigService } from '@nestjs/config';
 import { OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import {
   ConnectedSocket,
@@ -23,6 +24,10 @@ import type {
   BoardSocketData,
   ProjectRoomPayload,
 } from './interface/board-gateway.interface';
+import {
+  configureCorsOrigins,
+  corsOrigin,
+} from '../../common/config/cors-origin';
 
 type BoardSocket = Socket<
   DefaultEventsMap,
@@ -37,15 +42,10 @@ type BoardNamespace = Namespace<
   BoardSocketData
 >;
 
-const allowedOrigins = (process.env.CORS_ORIGINS ?? 'http://localhost:4200')
-  .split(',')
-  .map((origin) => origin.trim())
-  .filter(Boolean);
-
 @WebSocketGateway({
   namespace: '/board',
   path: '/api/socket.io',
-  cors: { origin: allowedOrigins, credentials: true },
+  cors: { origin: corsOrigin, credentials: true },
 })
 export class BoardGateway
   implements OnGatewayInit<BoardNamespace>, OnModuleInit, OnModuleDestroy
@@ -59,7 +59,10 @@ export class BoardGateway
     private readonly jwtService: JwtService,
     private readonly projectsService: ProjectsService,
     private readonly boardRealtimeEvents: BoardRealtimeEvents,
-  ) {}
+    configService: ConfigService,
+  ) {
+    configureCorsOrigins(configService);
+  }
 
   afterInit(server: BoardNamespace): void {
     server.use((client, next) => {

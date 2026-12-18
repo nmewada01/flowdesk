@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
 import { SequelizeModule } from '@nestjs/sequelize';
@@ -21,7 +22,13 @@ import { NotificationsModule } from '../notifications/notifications.module';
     NotificationsModule,
     PassportModule,
     SequelizeModule.forFeature([RefreshToken, PasswordResetToken, UserModel]),
-    JwtModule.register({ secret: process.env.JWT_SECRET }),
+    JwtModule.registerAsync({
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: (configService: ConfigService) => ({
+        secret: configService.getOrThrow<string>('JWT_SECRET'),
+      }),
+    }),
   ],
   controllers: [AuthController],
   providers: [
@@ -30,7 +37,9 @@ import { NotificationsModule } from '../notifications/notifications.module';
     PermissionsGuard,
     {
       provide: 'GOOGLE_CLIENT',
-      useFactory: () => new OAuth2Client(process.env.GOOGLE_CLIENT_ID),
+      inject: [ConfigService],
+      useFactory: (configService: ConfigService) =>
+        new OAuth2Client(configService.getOrThrow<string>('GOOGLE_CLIENT_ID')),
     },
   ],
   exports: [PermissionsGuard, JwtModule],

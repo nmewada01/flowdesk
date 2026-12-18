@@ -1,5 +1,6 @@
 import 'dotenv/config';
-import { aiConfig } from '../src/modules/ai/config/ai.config';
+import { ConfigService } from '@nestjs/config';
+import { createAiConfig } from '../src/modules/ai/config/ai.config';
 import { GeminiLlmClient } from '../src/modules/ai/llm/gemini-llm.client';
 import {
   LlmCompletionResult,
@@ -9,11 +10,15 @@ import {
 import { buildIssueDraftPrompt } from '../src/modules/ai/prompts/issue-draft.prompt';
 import { AI_LATENCY_BENCHMARK_CONSTANTS } from '../src/common/interface/ai.interface';
 
-const ALTERNATIVE_MODEL = process.env.AI_BENCHMARK_ALTERNATIVE_MODEL ?? '';
+const configService = new ConfigService();
+const aiConfig = createAiConfig(configService);
+const ALTERNATIVE_MODEL =
+  configService.get<string>('AI_BENCHMARK_ALTERNATIVE_MODEL') ?? '';
 const ALTERNATIVE_THINKING_LEVEL =
-  process.env.AI_BENCHMARK_THINKING_LEVEL ?? aiConfig.thinkingLevel;
+  configService.get<string>('AI_BENCHMARK_THINKING_LEVEL') ??
+  aiConfig.thinkingLevel;
 const REQUEST_PAUSE_MS = Number(
-  process.env.AI_BENCHMARK_PAUSE_MS ??
+  configService.get<string>('AI_BENCHMARK_PAUSE_MS') ??
     AI_LATENCY_BENCHMARK_CONSTANTS.DEFAULT_REQUEST_PAUSE_MS,
 );
 
@@ -366,7 +371,7 @@ async function main(): Promise<void> {
     names.push('after');
   }
 
-  const client = new GeminiLlmClient();
+  const client = new GeminiLlmClient(configService);
   const { summaries, afterFailedTargets } = await runProfiles(client, names);
 
   console.table(summaries);
