@@ -30,9 +30,12 @@ describe('JwtStrategy', () => {
 
   beforeEach(() => {
     jest.resetAllMocks();
-    strategy = new JwtStrategy(userModel as never, {
-      getOrThrow: jest.fn().mockReturnValue('test-jwt-secret'),
-    } as never);
+    strategy = new JwtStrategy(
+      userModel as never,
+      {
+        getOrThrow: jest.fn().mockReturnValue('test-jwt-secret'),
+      } as never,
+    );
   });
 
   it('rejects missing and disabled accounts', async () => {

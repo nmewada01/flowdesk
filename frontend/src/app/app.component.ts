@@ -9,6 +9,7 @@ import {
 } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { OverflowTooltipDirective } from './shared/directives/overflow-tooltip.directive';
+import { ServerWakeService } from './core/services/server-wake.service';
 
 @Component({
   selector: 'app-root',
@@ -22,10 +23,14 @@ export class App {
 
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly serverWake = inject(ServerWakeService);
   private showTimer: ReturnType<typeof setTimeout> | undefined;
   isNavigating = signal(false);
+  protected readonly isWaking = this.serverWake.isWaking;
 
   constructor() {
+    this.serverWake.wake();
+
     this.router.events.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((event) => {
       if (event instanceof NavigationStart) {
         this.clearShowTimer();

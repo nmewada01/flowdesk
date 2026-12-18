@@ -48,6 +48,10 @@ class EnvironmentVariables {
 
   @IsOptional()
   @IsString()
+  FRONTEND_URL?: string;
+
+  @IsOptional()
+  @IsString()
   DATABASE_URL?: string;
 
   @IsOptional()

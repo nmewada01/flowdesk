@@ -32,6 +32,21 @@
   animation: route-progress-travel 1.1s ease-in-out infinite;
 }
 
+.server-wake-banner {
+  position: fixed;
+  z-index: var(--z-index-overlay);
+  right: var(--spacing-16);
+  bottom: var(--spacing-16);
+  max-width: calc(100vw - var(--spacing-32));
+  padding: var(--spacing-12) var(--spacing-16);
+  border: var(--border-width-thin) solid var(--fd-border);
+  border-radius: var(--radius-md);
+  background: var(--fd-card-bg);
+  color: var(--fd-text);
+  box-shadow: var(--shadow-md);
+  font-size: var(--font-size-sm);
+}
+
 @keyframes route-progress-travel {
   to {
     transform: translateX(300%);

@@ -151,8 +151,7 @@ export class EmailNotificationService {
     // Keep the existing method signature; Sendliberty has no documented custom Message-ID field.
     void messageId;
     const appBaseUrl =
-      this.configService.get<string>('APP_BASE_URL') ??
-      'http://localhost:4200';
+      this.configService.get<string>('APP_BASE_URL') ?? 'http://localhost:4200';
     const applicationName =
       this.configService.get<string>('APPLICATION_NAME') ?? 'FlowDesk';
     const email =

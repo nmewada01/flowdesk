@@ -17,9 +17,14 @@ async function bootstrap() {
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
   app.useGlobalInterceptors(new TransformInterceptor());
   app.useGlobalFilters(new AllExceptionsFilter());
-  const allowedOrigins = parseCorsOrigins(
-    configService.get<string>('CORS_ORIGINS') ?? 'http://localhost:4200',
-  );
+  const configuredOrigins = [
+    configService.get<string>('FRONTEND_URL'),
+    configService.get<string>('CORS_ORIGINS'),
+    'http://localhost:4200',
+  ]
+    .filter((origin): origin is string => Boolean(origin))
+    .join(',');
+  const allowedOrigins = parseCorsOrigins(configuredOrigins);
   app.enableCors({ origin: allowedOrigins, credentials: true });
   const port = configService.get<string>('PORT') ?? '3000';
   await app.listen(port);

@@ -18,6 +18,7 @@ import { SettingsModule } from './modules/settings/settings.module';
 import { ScheduleModule } from '@nestjs/schedule';
 import { MaintenanceModule } from './modules/maintenance/maintenance.module';
 import { AiModule } from './modules/ai/ai.module';
+import { HealthModule } from './modules/health/health.module';
 
 @Module({
   imports: [
@@ -48,11 +49,9 @@ import { AiModule } from './modules/ai/ai.module';
     SettingsModule,
     MaintenanceModule,
     AiModule,
+    HealthModule,
   ],
   controllers: [AppController],
-  providers: [
-    { provide: APP_GUARD, useClass: ThrottlerGuard },
-    AppService,
-  ],
+  providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }, AppService],
 })
 export class AppModule {}

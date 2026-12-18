@@ -149,8 +149,7 @@ export class AiService {
     }
 
     const timeoutMs =
-      Number.isFinite(this.aiConfig.timeoutMs) &&
-      this.aiConfig.timeoutMs > 0
+      Number.isFinite(this.aiConfig.timeoutMs) && this.aiConfig.timeoutMs > 0
         ? Math.min(this.aiConfig.timeoutMs, 10000)
         : 10000;
     let timeoutId!: ReturnType<typeof setTimeout>;

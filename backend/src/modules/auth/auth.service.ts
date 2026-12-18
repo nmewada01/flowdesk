@@ -256,8 +256,7 @@ export class AuthService {
     });
 
     const baseUrl = (
-      this.configService.get<string>('APP_BASE_URL') ??
-      'http://localhost:4200'
+      this.configService.get<string>('APP_BASE_URL') ?? 'http://localhost:4200'
     ).replace(/\/$/, '');
     const resetUrl = `${baseUrl}/auth/reset-password?token=${encodeURIComponent(rawToken)}`;
     void this.emailNotificationService

@@ -177,10 +177,7 @@ export class GeminiLlmClient extends LlmClient {
     if (options.signal?.aborted) {
       controller.abort();
     }
-    const timeoutMs = Math.max(
-      0,
-      options.timeoutMs ?? this.aiConfig.timeoutMs,
-    );
+    const timeoutMs = Math.max(0, options.timeoutMs ?? this.aiConfig.timeoutMs);
     let rejectTimeout!: (error: LlmTimeoutError) => void;
     const timeout = new Promise<never>((_, reject) => {
       rejectTimeout = reject;

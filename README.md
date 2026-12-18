@@ -8,6 +8,11 @@ real-time collaboration, notifications, and optional AI-assisted issue drafting.
 
 **Live demo:** [Add your free deployment URL here]
 
+## Live demo note
+
+The demo backend and database run on free hosting, so the first request after
+inactivity may take up to a minute. [Wake up the server](https://flowdesk-api-mfrf.onrender.com/health/warm).
+
 ## What recruiters can evaluate
 
 - Clean separation between Angular, NestJS, shared contracts, and PostgreSQL schema

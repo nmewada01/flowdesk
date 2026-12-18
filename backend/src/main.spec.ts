@@ -21,11 +21,13 @@ describe('backend bootstrap', () => {
       listen: jest.fn().mockResolvedValue(undefined),
       get: jest.fn().mockReturnValue({
         get: jest.fn((key: string, defaultValue?: string) =>
-          key === 'CORS_ORIGINS'
-            ? ' https://app.example.com, , http://localhost:4200 '
-            : key === 'PORT'
-              ? '4321'
-              : defaultValue,
+          key === 'FRONTEND_URL'
+            ? ' https://app.example.com '
+            : key === 'CORS_ORIGINS'
+              ? ' https://legacy.example.com '
+              : key === 'PORT'
+                ? '4321'
+                : defaultValue,
         ),
       }),
     };
@@ -51,7 +53,11 @@ describe('backend bootstrap', () => {
       expect(app.useGlobalInterceptors).toHaveBeenCalledTimes(1);
       expect(app.useGlobalFilters).toHaveBeenCalledTimes(1);
       expect(app.enableCors).toHaveBeenCalledWith({
-        origin: ['https://app.example.com', 'http://localhost:4200'],
+        origin: [
+          'https://app.example.com',
+          'https://legacy.example.com',
+          'http://localhost:4200',
+        ],
         credentials: true,
       });
       expect(app.listen).toHaveBeenCalledWith('4321');

@@ -8,3 +8,8 @@
   aria-label="Loading page"
   [attr.aria-hidden]="!isNavigating()"
 ></div>
+@if (isWaking()) {
+  <div class="server-wake-banner" role="status" aria-live="polite">
+    Waking up the server (free hosting). This can take up to a minute…
+  </div>
+}
