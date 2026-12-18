@@ -28,7 +28,14 @@
 
           <div>
             <div class="project-name">{{ project.name }}</div>
-            <div class="project-desc">{{ project.description }}</div>
+            <div
+              class="project-description"
+              [attr.data-tooltip]="project.description"
+            >
+              <div class="project-desc" [attr.title]="project.description">
+                {{ project.description }}
+              </div>
+            </div>
           </div>
         </div>
 
