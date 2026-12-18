@@ -6,23 +6,54 @@ FlowDesk is a full-stack project and issue-management workspace built to demonst
 production-oriented Angular and NestJS engineering. It combines role-based access,
 real-time collaboration, notifications, and optional AI-assisted issue drafting.
 
-**Live demo:** [Add your free deployment URL here]
-
 ## Live demo note
 
 The demo backend and database run on free hosting, so the first request after
 inactivity may take up to a minute. [Wake up the server](https://flowdesk-api-mfrf.onrender.com/health/warm).
 
-## What recruiters can evaluate
+## Screenshots
 
-- Clean separation between Angular, NestJS, shared contracts, and PostgreSQL schema
-- JWT authentication with refresh-token rotation and reuse detection
-- Google OAuth verification performed on the backend
-- Role and permission guards across project and administrative actions
-- Real-time board and notification updates over Socket.IO
-- Comment mentions, email outbox delivery, and notification retry behavior
-- Optional AI issue drafting with provider retries, timeouts, token usage, and limits
-- PostgreSQL migrations, schema documentation, and focused unit tests
+Here are some screenshots of the flowdesk project :
+
+| Dashboard Dark Mode | Dashboard Light Mode |
+| :---: | :---: |
+| <img width="1280" height="832" alt="Screenshot 2026-12-18 at 6 49 12 PM" src="https://github.com/user-attachments/assets/fc93bc15-dd3f-4551-8094-9a7eeea952e9" /> | <img width="1280" height="832" alt="Screenshot 2026-12-18 at 6 17 20 PM" src="https://github.com/user-attachments/assets/488cac40-3224-4931-a15d-eb7eea9a6b7b" /> |
+
+
+| Kanban Board |
+| :---: |
+| <img width="1280" height="832" alt="Screenshot 2026-12-18 at 6 08 22 PM" src="https://github.com/user-attachments/assets/4f2549b9-1a5e-4343-b764-a978533eba02" /> |
+
+
+| AI Issue Drafting | Issue Detail Page |
+| :---: | :---: |
+| <img width="1280" height="832" alt="Screenshot 2026-12-18 at 6 18 29 PM" src="https://github.com/user-attachments/assets/86b6afc5-cd17-41b2-b918-b158b5e69613" /> | <img width="1280" height="832" alt="Screenshot 2026-12-18 at 6 16 54 PM" src="https://github.com/user-attachments/assets/ce515c63-1c74-43c9-8c59-6b7cd816e2da" /> |
+
+
+| Permissions and Roles | All Notifications |
+| :---: | :---: |
+| <img width="1280" height="832" alt="Screenshot 2026-12-18 at 6 21 52 PM" src="https://github.com/user-attachments/assets/a5a17e65-ff59-4d9b-aca6-d009705bee6f" /> | <img width="1280" height="832" alt="Screenshot 2026-12-18 at 6 22 03 PM" src="https://github.com/user-attachments/assets/54d4d60b-5cc6-48c8-8062-7ca218886db1" /> |
+
+## Architecture
+
+The repository is organized as a small monorepo:
+
+```text
+flowdesk/
+├── frontend/       Angular application
+├── backend/        NestJS API and PostgreSQL migrations
+├── shared/         Shared TypeScript contracts and enums
+└── docker-compose.yml
+```
+
+The Angular app communicates with the NestJS API through typed HTTP and Socket.IO
+clients. The backend uses feature modules for authentication, users, roles,
+projects, issues, comments, notifications, settings, maintenance, and AI
+drafting. Shared contracts keep frontend and backend DTO shapes aligned.
+
+PostgreSQL is the source of truth. Sequelize models map to the schema created by
+numbered migrations. Authentication uses short-lived access tokens and rotating
+HTTP-only refresh tokens. Permission checks are enforced by NestJS guards.
 
 ## Features
 
@@ -63,36 +94,6 @@ inactivity may take up to a minute. [Wake up the server](https://flowdesk-api-mf
 - Jest
 - ESLint and Prettier
 - Shared TypeScript contracts
-
-## Architecture
-
-The repository is organized as a small monorepo:
-
-```text
-flowdesk/
-├── frontend/       Angular application
-├── backend/        NestJS API and PostgreSQL migrations
-├── shared/         Shared TypeScript contracts and enums
-└── docker-compose.yml
-```
-
-The Angular app communicates with the NestJS API through typed HTTP and Socket.IO
-clients. The backend uses feature modules for authentication, users, roles,
-projects, issues, comments, notifications, settings, maintenance, and AI
-drafting. Shared contracts keep frontend and backend DTO shapes aligned.
-
-PostgreSQL is the source of truth. Sequelize models map to the schema created by
-numbered migrations. Authentication uses short-lived access tokens and rotating
-HTTP-only refresh tokens. Permission checks are enforced by NestJS guards.
-
-## Screenshots
-
-Screenshots are intentionally left as placeholders for the public portfolio
-version:
-
-- `screenshots/dashboard.png` — project dashboard
-- `screenshots/board.png` — collaborative issue board
-- `screenshots/admin.png` — feature settings and access management
 
 ## Local setup
 
@@ -171,12 +172,3 @@ npm run build --workspace=backend
 npm run build --workspace=frontend
 npm test --workspace=backend -- --runInBand
 ```
-
-## Public repository safety
-
-The repository intentionally does not include `.env` files, private keys,
-database dumps, real user data, or live credentials. The backend validates
-required startup configuration with `@nestjs/config` and class-validator.
-
-Before publishing a fork or deployment, review the repository with gitleaks,
-rotate any key that may have been exposed, and clean Git history when needed.
